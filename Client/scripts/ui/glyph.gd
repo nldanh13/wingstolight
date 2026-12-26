@@ -123,6 +123,18 @@ func _draw() -> void:
 			_shape([50, 15, 60, 30, 63, 50, 60, 70, 50, 85, 40, 70, 37, 50, 40, 30], tint)
 			_shape([18, 36, 26, 50, 18, 64, 15, 50], tint)
 			_shape([82, 36, 74, 50, 82, 64, 85, 50], tint)
+		"moon":
+			# Hai cung chung hai đầu mút: vòng ngoài và vòng khoét, mở về phía trên bên phải.
+			var crescent: PackedVector2Array = []
+			for i: int in 25:
+				crescent.append((Vector2(48, 52) + Vector2.from_angle(-PI / 4 + lerpf(0.96, TAU - 0.96, i / 24.0)) * 36) * _unit)
+			var carved: Vector2 = Vector2(48, 52) + Vector2.from_angle(-PI / 4) * 16.2
+			for i: int in 19:
+				crescent.append((carved + Vector2.from_angle(-PI / 4 + lerpf(TAU - 1.42, 1.42, (i + 1) / 20.0)) * 29.8) * _unit)
+			var rim: PackedVector2Array = crescent.duplicate()
+			rim.append(crescent[0])
+			draw_polyline(rim, dark, 13 * _unit, true)
+			draw_colored_polygon(crescent, tint)
 		"wave":
 			for y: float in [30.0, 52.0, 74.0] as Array[float]:
 				var crest: PackedVector2Array = []

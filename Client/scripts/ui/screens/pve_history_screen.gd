@@ -20,20 +20,27 @@ func _render(state: IslandState) -> void:
 
 
 func _row(battle: BattleState) -> Control:
-	var line: HBoxContainer = UiKit.row(14)
-	var outcome: Label = UiKit.label(I18n.t("ui.result.win" if battle.win else "ui.result.lose"), "HeadingLabel")
-	outcome.add_theme_color_override("font_color", Contrast.ink(Palette.SUCCESS_TEXT if battle.win else Palette.DANGER_TEXT))
-	outcome.custom_minimum_size.x = 100
-	line.add_child(outcome)
+	var line: HBoxContainer = UiKit.row(16)
 	var stage: PveCatalog.Stage = PveCatalog.p1().stage(battle.stage_id)
-	var title: Label = UiKit.label("%s  ·  %s" % [stage.title() if stage != null else battle.stage_id, BattleScreen.clock(battle.seconds)], "NumberLabel")
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	line.add_child(title)
+	if stage != null:
+		var foe: Control = EnemyPortrait.new(stage.main_enemy(), 84)
+		foe.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		UiKit.badge(foe, "check" if battle.win else "close", Palette.MOSS if battle.win else Palette.HUNGER)
+		line.add_child(foe)
+	var info: VBoxContainer = UiKit.column(2)
+	info.alignment = BoxContainer.ALIGNMENT_CENTER
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	info.add_child(UiKit.trimmed(UiKit.label(stage.title() if stage != null else battle.stage_id, "HeadingLabel")))
+	var outcome: Label = UiKit.label("%s · %s" % [I18n.t("ui.result.win" if battle.win else "ui.result.lose"), BattleScreen.clock(battle.seconds)], "NumberLabel")
+	outcome.add_theme_color_override("font_color", Contrast.ink(Palette.SUCCESS_TEXT if battle.win else Palette.DANGER_TEXT))
+	info.add_child(outcome)
+	line.add_child(info)
 	for id: String in battle.team:
 		var portrait: BattleState.Portrait = battle.portraits.get(id)
 		if portrait != null:
 			line.add_child(UiKit.sticker(UiKit.image(Art.species(portrait.species_id), 56)))
 	if not battle.events.is_empty():
-		line.add_child(UiKit.button(I18n.t("ui.replay.again"), BattleScreen.play.bind(battle, true)))
+		var again: Button = UiKit.button(I18n.t("ui.replay.again"), BattleScreen.play.bind(battle, true))
+		again.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		line.add_child(again)
 	return UiKit.panel("CardPanel", line)
