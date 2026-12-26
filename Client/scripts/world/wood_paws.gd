@@ -13,8 +13,8 @@ static func shadow(skeleton: Skeleton3D, body: MeshInstance3D, id: String) -> Me
 		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 		var coil := skeleton.find_bone("spine_04") >= 0
 		var core := "spine_04" if coil else "pelvis"
-		var size := Vector2(1.28, 1.25) if coil else Vector2(0.82, 1.08)
-		_spot(tool, body.skin, skeleton.find_bone(core), Vector2(0, -0.18 if coil else 0.02), size, false)
+		var stand := Rect2(-1.28, -1.43, 2.56, 2.5) if coil else _stance(skeleton)
+		_spot(tool, body.skin, skeleton.find_bone(core), stand.get_center(), stand.size / 2.0, false)
 		if id == "DRG_001":
 			# Tâm đế tiếp đất ở LOD0. Cổ chân nằm lùi sau các ngón chân.
 			_spot(tool, body.skin, skeleton.find_bone("leg_fl_foot"), Vector2(0.318, 0.546))
@@ -34,6 +34,18 @@ static func shadow(skeleton: Skeleton3D, body: MeshInstance3D, id: String) -> Me
 	shadow_range(contact, false)
 	skeleton.add_child(contact)
 	return contact
+
+
+## Khoảng đất bốn (hoặc hai) bàn chân đứng, nới ra cho vừa thân. Mỗi loài một cỡ mà mép mờ như nhau.
+static func _stance(skeleton: Skeleton3D) -> Rect2:
+	var feet := Rect2()
+	for title: String in ["leg_fl_foot", "leg_fr_foot", "leg_hl_foot", "leg_hr_foot", "fin_fl_foot", "fin_fr_foot", "fin_hl_foot", "fin_hr_foot", "leg_l_toes", "leg_r_toes"]:
+		var bone := skeleton.find_bone(title)
+		if bone >= 0:
+			var at := skeleton.get_bone_global_rest(bone).origin
+			var spot := Rect2(at.x, at.z, 0, 0)
+			feet = spot if feet == Rect2() else feet.merge(spot)
+	return feet.grow_individual(0.45, 0.6, 0.45, 0.6)
 
 
 ## Bộ mào tiến hóa đã thêm một lượt vẽ. Trên máy yếu chỉ giữ bóng của

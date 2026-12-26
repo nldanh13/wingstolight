@@ -68,6 +68,12 @@
 - Đòn đánh có lấy đà, chạm đúng lúc trúng rồi thu về. Trúng đòn thì giật lùi. Bàn chân đứng yên trên đất.
 - Hình và màu giữ nguyên, số lần vẽ không tăng. Bật giảm chuyển động thì đứng yên. Chưa thử trên điện thoại thật.
 
+## 27/12/2026 · Mỗi loài rồng một nét riêng, bóng mềm dưới chân đủ 30 loài
+
+- Theo góp ý của Duy Anh: bóng mềm nằm sát đất dưới chân cả 30 loài, trước đây chỉ 6 loài chạy thử có. Cỡ bóng theo khoảng bàn chân từng loài, đậm nhạt như nhau, rồng nhún thì bóng vẫn nằm yên trên đất.
+- 20 loài chung khung thân có thế đầu và cỡ sừng, mào, tai, cánh, chót đuôi riêng (`dragon_bearing.gd`): Rồng Sét ngẩng cao, Hắc Xà rình thấp, rồng 025 nghiêng đầu. Chỉ kéo giãn phần có sẵn trên lưới, không gắn thêm vật.
+- Mỗi rồng thêm một lượt vẽ khi nhìn gần. Chưa đo trên điện thoại thật.
+
 ## 27/12/2026 · Da rồng liền màu, hết mảng tam giác
 
 - Da rồng ghép từ hàng trăm mảnh ảnh, hai mảnh cạnh nhau hay lệch màu nên nhìn gần thấy mảng tam giác và đường ráp. Công cụ mới (`tools/art/heal_seams.py`) bù màu thật êm cho hai bên khớp nhau ở 29 loài. DRG_001 có ảnh màu vẽ riêng nên không cần.
@@ -141,6 +147,12 @@
 - Bảy núm chỉnh mới cho mỗi nguyên tố nằm trong `Client/data/battle_fx.json`, không phải sửa code. Bảng "muốn đổi gì thì sửa ở đâu" nằm trong `Client/scripts/world/fx/README.md`.
 - Hồi máu, khiên, dải chuyền máu, tia sét, chớp trúng đòn, lốc xoáy và vệt dưới đất cũng chuyển sang mảng phẳng cạnh gọn. Hồi máu không còn cột trắng che kín rồng.
 
+## 27/12/2026 · Khều rồng ngủ, cổ vũ rồng đang làm
+
+- Chạm con đang ngủ thì có nút Khều: lần đầu nó ngáp, lần hai quay đi dỗi, lần ba phì một hơi theo hệ, rồi lại ngủ tiếp. Chờ hơn 12 giây thì nó quên.
+- Chạm con đang làm việc thì có nút Cổ vũ: nó nhảy mừng rồi làm hăng hơn vài giây. Chỉ là hình ảnh, tốc độ sản xuất không đổi.
+- Mã ở `dragon_pranks.gd`, `dragon_menu.gd`, `dragon_view.gd`, bài kiểm ở `test_dragon_menu.gd`.
+
 ## 26/12/2026 · Ném bóng cho rồng nhặt
 
 - Thêm nút Ném bóng trên đầu con rồng vừa chạm. Bóng bay vòng cung rồi nảy hai cái, rồng dõi theo, chạy tới cúi ngậm, mang về chỗ cũ, nhả ra và mừng.
@@ -212,6 +224,13 @@
 - Android coi đây là ứng dụng mới: gỡ bản cũ rồi chạy `play-android.mjs --new`. Đảo chơi thử trên máy tính giữ nguyên.
 - Trên máy tính, lần mở đầu tiên game tự chuyển cài đặt và lệnh chưa gửi sang thư mục mới.
 - Sau khi cập nhật phải dựng lại máy chủ: `dotnet build -c Release Backend/IslandServer`. Secret ký thử đổi thành `WINGS_TRIAL_KEYSTORE`.
+
+## 27/12/2026 · Trận và đảo có thêm tiếng
+
+- Kỹ năng gây sát thương kêu theo nguyên tố của người đánh: lửa phụt, nước bắn, băng vỡ, sét giật, đất lở… Trước đây cả chín hệ dùng chung một tiếng. Đòn chí mạng nặng hơn đòn thường, các cú liền nhau lệch cao độ một chút.
+- Trùm sắp ra chiêu có tiếng báo riêng, cùng lúc với vùng cảnh báo trên sân.
+- Ban ngày trên đảo có chim gọi nhau và lá xào xạc, ban đêm vẫn là dế. Có bão, xem quần đảo hoặc vào trận thì lặng.
+- Mọi tiếng tự tổng hợp bằng `Client/tools/build-audio.mjs`, thêm khoảng 430 KB.
 
 ## 27/12/2026 · Đảo không khựng khi hiệu ứng hiện lần đầu
 

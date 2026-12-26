@@ -13,7 +13,7 @@ const AGE_HEAD: PackedFloat32Array = [1.22, 1.1, 1.0]
 const AGE_WING: PackedFloat32Array = [0.42, 0.72, 1.12]
 const AGE_HORN: PackedFloat32Array = [0.5, 0.78, 1.0]
 const STANDARD_TIP: PackedFloat32Array = [0.55, 0.8, 1.0]
-## Bóng riêng dưới chân và sừng, chót đuôi lớn chậm hơn: chỉ chạy thử trên một đại diện mỗi họ
+## Sừng, chót đuôi lớn chậm hơn: chỉ chạy thử trên một đại diện mỗi họ
 ## cho tới khi kiểm xong trên máy thật.
 const PILOTS: PackedStringArray = ["DRG_001", "DRG_006", "DRG_011", "DRG_016", "DRG_021", "DRG_026"]
 const AGE_CROWN: PackedFloat32Array = [0.42, 0.78, 1.15]
@@ -41,13 +41,13 @@ const FACE_FRAME: Dictionary[String, Vector3] = {
 	"DRG_016": Vector3(0.022, 0.0, 1.14),
 	"DRG_017": Vector3(0.0, 0.155, 0.0),
 	"DRG_018": Vector3(-0.02, 0.02, 0.92),
-	"DRG_019": Vector3(-0.035, 0.035, 0.83),
+	"DRG_019": Vector3(-0.035, 0.085, 0.89),
 	"DRG_021": Vector3(0.0, -0.045, 0.0),
 	"DRG_022": Vector3(-0.02, -0.03, 0.0),
 	"DRG_024": Vector3(-0.035, -0.005, 0.0),
 	"DRG_026": Vector3(0.06, -0.03, 0.96),
 	"DRG_027": Vector3(-0.045, 0.005, 0.0),
-	"DRG_028": Vector3(0.045, -0.09, 1.04),
+	"DRG_028": Vector3(0.045, -0.07, 1.06),
 	"DRG_029": Vector3(0.08, -0.12, 0.86),
 	"DRG_030": Vector3(0.04, 0.0, 0.87),
 }
@@ -160,12 +160,12 @@ func _init(species_id: String, age: DragonState.Age = DragonState.Age.ADULT, for
 	_grow(skeleton, "horns", AGE_CROWN[age] if pilot else AGE_HORN[age])
 	var tip_scale := AGE_TIP[age] if pilot else STANDARD_TIP[age]
 	_grow(skeleton, "tip", tip_scale)
+	DragonBearing.shape(skeleton, id)
 	_fire = TailFire.light(skeleton, id, age)
 	if _fire != null:
 		# Lửa gắn dưới xương tip và đã có chiều cao riêng cho từng tuổi.
 		_fire.scale /= tip_scale
-	if pilot:
-		_contact = WoodPaws.shadow(skeleton, body, id)
+	_contact = WoodPaws.shadow(skeleton, body, id)
 	_player = model.get_node("Clips")
 	# Clip không ghi khớp nào thì khớp ấy về dáng nghỉ, để bàn chân đã dời trong bước đi trở lại chỗ cũ.
 	_player.deterministic = true
@@ -198,6 +198,11 @@ static func _book(id: String, family: int) -> AnimationLibrary:
 		book = AnimationLibrary.new()
 		for clip: StringName in shared.get_animation_list():
 			book.add_animation(clip, _fitted(shared.get_animation(clip), own.get_animation(clip)) if own.has_animation(clip) else shared.get_animation(clip))
+	if DragonBearing.OWN.has(id):
+		var plain: AnimationLibrary = book
+		book = AnimationLibrary.new()
+		for clip: StringName in plain.get_animation_list():
+			book.add_animation(clip, DragonBearing.pose(plain.get_animation(clip), id) if DragonBearing.CLIPS.has(clip) else plain.get_animation(clip))
 	_books[id] = book
 	return book
 

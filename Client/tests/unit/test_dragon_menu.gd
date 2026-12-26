@@ -146,3 +146,27 @@ func test_a_friend_races_for_the_ball() -> void:
 	check(one._clips.current_animation in [&"nose_touch", &"greet_bow"], "they greet: %s" % one._clips.current_animation)
 	scene.host.free()
 	Settings.reduced_motion = before
+
+
+func test_a_sleeping_dragon_can_be_poked_and_a_working_one_cheered() -> void:
+	var before := Settings.reduced_motion
+	Settings.reduced_motion = false
+	var scene := PranksTest.Scene.new()
+	var one := scene.add("DRG_006", Vector3.ZERO)
+	one.mood = MoodRules.Mood.ASLEEP
+	one.model().rest = &"sleep"
+	equal(scene.pranks.offers(one), PackedStringArray(["stroke", "nudge"]), "asleep: stroke or poke")
+	var seen: PackedStringArray = []
+	for i: int in 4:
+		scene.pranks.ask(one, "nudge")
+		seen.append(one._clips.current_animation)
+		equal(PackedStringArray(one._clips.get_queue()), PackedStringArray(["sleep"]), "goes back to sleep")
+	equal(seen, PackedStringArray(["yawn", "shy_turn", "breathe", "yawn"]), "grumpier each time, then calm again")
+	one.mood = MoodRules.Mood.WORKING
+	one.model().rest = &"work"
+	equal(scene.pranks.offers(one), PackedStringArray(["stroke", "cheer_on"]), "at work: stroke or cheer")
+	scene.pranks.ask(one, "cheer_on")
+	equal(one._clips.current_animation, "happy", "jumps for joy")
+	equal(PackedStringArray(one._clips.get_queue()), PackedStringArray(["work"]), "and goes on working")
+	scene.host.free()
+	Settings.reduced_motion = before
