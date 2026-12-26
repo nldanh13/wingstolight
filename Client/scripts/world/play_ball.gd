@@ -65,7 +65,7 @@ func _arc(part: float, from: Vector3, to: Vector3, high: float) -> void:
 ## Rồng ngậm bóng: từ đây bóng dính vào mũi nó, đầu quay tới đâu bóng theo tới đó.
 func carry(view: DragonView) -> void:
 	_carrier = view
-	_hook = view.model().hold(self)
+	_hook = view.model().hold(self, _radius * 0.65)
 
 
 func _let_go() -> void:
