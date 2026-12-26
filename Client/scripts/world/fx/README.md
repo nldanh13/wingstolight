@@ -52,7 +52,7 @@ Test `test_fx.gd` báo ngay nếu gõ sai tên hình, công thức hoặc khóa.
 
 Rồng, quái và sân là khối vẽ tay sắc nét, nên hiệu ứng cũng vậy: mảng màu phẳng, cạnh gọn, viền sẫm mỏng, tan bằng cách teo và đứt mảng chứ không mờ dần. `fx_matte.gdshaderinc` lo phần đó: `cut()` cắt mép, `matte()` chia ba mảng sáng tối. Không thêm khói mềm viền mờ.
 
-- `breath`, `blast` có dáng riêng theo `form`: lửa thành lưỡi, nước và gió thành dải, băng và đất thành mảnh có góc, tối thành đốm mực, sét gãy khúc. Riêng `blast`: sét là chùm tia (`sparks`), nước là vương miện nước bắn (`splash`).
+- `breath`, `blast` có dáng riêng theo `form`: lửa thành lưỡi, nước và gió thành dải, băng và đất thành mảnh có góc, tối thành đốm mực, sét gãy khúc. Riêng `blast`: sét là chùm tia (`sparks`), nước và bóng tối là vương miện nước bắn (`splash`), đất và băng là mảnh rời (`debris`).
 - Mục tiêu nằm ở 72% bề ngang luồng (`FxDirector.JET_CONTACT`), luồng dừng ngay sau đó để đọc được ô nào bị đánh.
 - Luồng và cú nổ đặt sau lưng mục tiêu (`FxPool.BEHIND`), nên luôn thấy dáng nó và lúc nó giật lùi.
 - `shard`, `rocks` là khối dựng sẵn, ảnh nhiều khung trong `assets/fx` do `tools/art/bake_fx.py` vẽ. Hình mới dùng ảnh phải khai trong `FxPool.BOOKS`.

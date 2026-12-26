@@ -38,6 +38,8 @@
 
 - Tiếng gầm là ba lớp sóng âm cong từ miệng, mang màu của rồng và trọn vẹn cả nửa dưới (trước đây chìm vào mặt đất nên giống mấy quả chuối vàng).
 - Sét nổ thành chùm tia thay cho tảng tím che mất địch. Nước bắn thành vương miện với các giọt rời ra, thay cho khối gai.
+- Đất và băng vỡ thành mảnh rời văng ra, không còn dựng thành tường che địch. Hố tối là ba lưỡi cong cuộn vào tâm thay cho cái vòng kín.
+- Hồi máu và khiên cho đồng đội là một đốm sáng bay từ miệng rồng, tới nơi rồi phần hồi máu mới nở ra.
 
 ## 27/12/2026 · Lõi Đảo thành cụm tinh thể giữa trời
 
