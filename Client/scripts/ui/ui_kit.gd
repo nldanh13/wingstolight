@@ -485,6 +485,22 @@ static func rewards(list: Array[Reward]) -> HFlowContainer:
 	return line
 
 
+## Dấu nhỏ trên nền sáng ở góc dưới phải của một hình.
+static func badge(art: Control, kind: String, tint: Color) -> void:
+	var plate: Panel = Panel.new()
+	var box: StyleBoxFlat = StyleBoxFlat.new()
+	box.bg_color = Palette.PANEL
+	box.set_corner_radius_all(16)
+	plate.add_theme_stylebox_override("panel", box)
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	plate.show_behind_parent = true
+	var mark: Glyph = Glyph.new(kind, tint, 26)
+	mark.add_child(plate)
+	fill(plate)
+	art.add_child(mark)
+	mark.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+
+
 ## Phần thưởng thành ô vuông có hình và số, tự xuống dòng. Chạm một ô để xem tên.
 ## Viền trắng bo góc quanh ảnh chân dung vuông, để góc ảnh không lộ ra trên ô bo tròn.
 static func sticker(art: Control) -> Control:
