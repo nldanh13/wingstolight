@@ -108,9 +108,7 @@ func _rest() -> void:
 
 
 func _think() -> void:
-	if _play != null:
-		return
-	if Settings.reduced_motion or Router.depth() > 0 or _camera.is_overview():
+	if _play != null or Settings.reduced_motion or Router.depth() > 0 or _camera.is_overview():
 		_clock.start(RETRY)
 		return
 	var jokers: Array[DragonView] = []
