@@ -48,6 +48,11 @@
 - Chỉ hiện trò con rồng làm được ngay lúc đó. Rồng đang ngủ, đang làm việc hoặc khi bật Giảm chuyển động thì còn Vuốt ve. Con rồng đứng lại chờ trong lúc bạn chọn.
 - Chỉ để vui, không đổi chỉ số và không gửi gì lên máy chủ. Mã ở `Client/scripts/ui/dragon_menu.gd`, bài kiểm ở `test_dragon_menu.gd`.
 
+## 26/12/2026 · Hơi thở ra từ giữa hai hàm
+
+- Luồng phun trong trận, trên đảo và lúc ngủ ra đúng khe miệng đang há của cả 30 loài, trước đây ra từ chót mũi; rồng thân rắn còn lệch xa khỏi đầu. Quả bóng rồng ngậm cũng nằm đúng miệng.
+- Số đo từng loài ở `Client/scripts/world/dragon_mouths.gd`. Nặn lại đầu rồng thì bài kiểm trong `test_fx.gd` báo số cần ghi lại.
+
 ## 26/12/2026 · Hiệu ứng chọc phá trên đảo cùng một chất với trong trận
 
 - Rồng phun nhau trên đảo giờ dùng đúng luồng hơi trong trận: hẹp ở miệng, dừng ở con bị trúng, mỗi hệ một dáng. Chỉnh màu trong `EFFECTS.bat` thì trên đảo đổi theo.
