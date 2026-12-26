@@ -4,6 +4,8 @@ extends GameWindow
 
 const FILTERS: Array[String] = ["all", "gear", "item", "can"]
 const NEEDS_SHOWN: int = 2
+## Cảnh đặt món đồ thấp nhất chừng này, còn trống thì tự cao lên.
+const STAND: float = 92.0
 
 var _picked: String = ""
 var _filter: String = "all"
@@ -134,7 +136,11 @@ func _detail(side: VBoxContainer, state: IslandState, recipe: Catalog.Recipe) ->
 	var most: int = CraftRules.max_quantity(recipe, state)
 	_quantity = clampi(_quantity, 1, most)
 	var info: VBoxContainer = UiKit.column(6)
-	info.add_child(_picture(recipe, 76))
+	if Settings.is_large_text():
+		info.add_child(_picture(recipe, 76)) # Chữ lớn cần chỗ hơn hình.
+	else:
+		info.add_child(CraftStand.new(_picture(recipe, 0), STAND))
+	info.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	info.add_child(UiKit.label("%s ×%d" % [CraftRules.output_name(recipe), recipe.qty * _quantity], "HeadingLabel", HORIZONTAL_ALIGNMENT_CENTER))
 	if not recipe.gear.is_empty():
 		info.add_child(UiKit.label(DragonGearTab.stat_text(Catalog.p1().gear(recipe.gear), 0), "SoftLabel", HORIZONTAL_ALIGNMENT_CENTER))
@@ -186,6 +192,7 @@ func _detail(side: VBoxContainer, state: IslandState, recipe: Catalog.Recipe) ->
 		return
 	var actions: HBoxContainer = UiKit.row(8)
 	actions.add_child(UiKit.flexible(UiKit.button(I18n.t("ui.craft.wear"), _dress.bind(spare.id, made)), 120))
+	craft.size_flags_stretch_ratio = 1.3
 	actions.add_child(UiKit.flexible(craft, 120))
 	side.add_child(actions)
 
