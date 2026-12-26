@@ -3,7 +3,7 @@
 Theo ảnh mẫu Duy Anh gửi ngày 26/12/2026. Nắng trên đảo làm màu da sáng và gắt hơn ảnh gốc mà gần như không tạo khối, nên
 phần chuyển sắc phải nằm trong ảnh màu. Mỗi điểm ảnh được kéo từ các màu gốc gần nó nhất sang màu mới tương ứng, còn nét
 vảy giữ nguyên. Ô mí đổi theo màu da ở tầm mắt, ô mắt giữ nguyên. Lưới, xương và clip không đổi.
-Chạy cuối cùng, sau paint_eyes.py. Mỗi tệp chỉ chạy được một lần.
+Chạy sau paint_eyes.py, trước heal_seams.py. Mỗi tệp chỉ chạy được một lần.
 Chạy: python tools/art/blend_colors.py DRG_001 [DRG_002 ...], bỏ trống là mọi loài chưa làm.
 """
 import io
