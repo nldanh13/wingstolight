@@ -225,3 +225,38 @@ func _puffs_during(breath: DragonBreath, model: DragonModel, clip: StringName) -
 			count += 1
 			from = breath._next
 	return count
+
+
+## Bảng miệng phải khớp với lưới đang dùng, và luồng phun nằm giữa hai hàm lúc há.
+func test_the_breath_starts_between_the_jaws() -> void:
+	for id: String in DragonMouths.LIPS:
+		var model: DragonModel = DragonModel.new(id)
+		Session.add_child(model)
+		var skeleton: Skeleton3D = model.find_child("Skeleton", true, false)
+		var lip: Vector2 = DragonMouths.measure(skeleton, skeleton.get_node("Body") as MeshInstance3D)
+		check(lip.distance_to(DragonMouths.LIPS[id]) < 0.02, "%s: ghi lại Vector2(%.2f, %.2f) trong dragon_mouths.gd" % [id, lip.x, lip.y])
+		model.free()
+
+
+## Bảng chỉnh phải mở được cho mọi chiêu, kể cả chiêu hồi máu, khiên và việc của kẻ địch.
+func test_the_lab_opens_for_every_move() -> void:
+	var before: Vector2i = Session.get_window().size
+	var state: IslandState = Session.state
+	var moving: bool = Settings.reduced_motion
+	var lab: Node = (load("res://tools/fx_lab.tscn") as PackedScene).instantiate()
+	Session.add_child(lab)
+	for who: String in ["DRG_006", "ENM_016", "ENM_022"]:
+		lab.set("_species", who)
+		lab.call("_open_arena")
+		for id: String in (lab.get("ACTS") as Dictionary).keys() + Array(lab.call("_skills") as PackedStringArray):
+			lab.set("_skill", id)
+			lab.call("_fill")
+			var rows: int = 0
+			for row: Node in (lab.get("_side") as Node).get_children():
+				if not row.is_queued_for_deletion():
+					rows += 1
+			check(rows > FxLibrary.KNOBS.size() + 3, "%s %s shows every slider" % [who, id])
+	lab.free()
+	Session.get_window().size = before
+	Session.state = state
+	Settings.reduced_motion = moving

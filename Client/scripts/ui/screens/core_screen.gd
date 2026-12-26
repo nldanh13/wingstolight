@@ -2,6 +2,8 @@ class_name CoreScreen
 extends GameWindow
 ## Lõi Đảo: chăm lõi, chờ bão, rồi đưa rồng ra chống hoặc trú. Bên trái là tình hình, bên phải là việc làm được lúc này.
 
+const STAGE: float = 130.0
+
 var _phase: CoreRules.Phase = CoreRules.Phase.CLOSED
 var _team: PackedStringArray = []
 ## Rỗng nghĩa là thủ lĩnh tự chăm.
@@ -56,10 +58,16 @@ static func _first_tender(state: IslandState, now: int) -> String:
 
 func _situation(side: VBoxContainer, state: IslandState, now: int) -> void:
 	var core: CoreState = state.core
-	var gem: Control = UiKit.clay("gem", 120)
-	gem.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	side.add_child(gem)
-	side.add_child(UiKit.centred(I18n.t(CoreRules.phase_key(_phase)), "HeadingLabel"))
+	# Cảnh lấy hết chỗ còn trống; chữ lớn cần chỗ thì cảnh thấp lại và cả cột cuộn.
+	var info: VBoxContainer = UiKit.column(10)
+	info.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var stage: CoreStage = CoreStage.new(_phase, STAGE)
+	if _phase == CoreRules.Phase.TENDING:
+		var keeper: Control = Showcase.portrait(state, 64) if state.dragon(core.tender_id) == null else UiKit.sticker(Portraits.image(state.dragon(core.tender_id), 64))
+		stage.add_child(keeper)
+		keeper.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 12)
+	info.add_child(stage)
+	info.add_child(UiKit.centred(I18n.t(CoreRules.phase_key(_phase)), "HeadingLabel"))
 	var ends: int = CoreRules.phase_ends_at(state, now)
 	if ends > now:
 		var bar: ProgressBar = UiKit.bar(0.0, " ")
@@ -68,13 +76,14 @@ func _situation(side: VBoxContainer, state: IslandState, now: int) -> void:
 		count_down(ends, func(left: int) -> void:
 			bar.value = clampf(1.0 - float(left) / span, 0.0, 1.0)
 			caption.text = I18n.t("ui.godot.time_left", {"t": I18n.countdown(left)}))
-		side.add_child(bar)
+		info.add_child(bar)
 	var facts: VBoxContainer = UiKit.column(6)
 	if not core.last_result.is_empty():
 		facts.add_child(UiKit.fact(I18n.t("ui.core.last"), I18n.t("ui.core.result." + core.last_result)))
 	facts.add_child(UiKit.fact(I18n.t("ui.core.defended"), str(core.defended)))
 	facts.add_child(UiKit.fact(I18n.t("ui.core.sheltered"), str(core.sheltered)))
-	side.add_child(keep_scroll("facts", facts))
+	info.add_child(facts)
+	side.add_child(keep_scroll("facts", info))
 	if core.last_battle != null and not core.last_battle.events.is_empty():
 		side.add_child(UiKit.button(I18n.t("ui.replay.again"), _replay))
 

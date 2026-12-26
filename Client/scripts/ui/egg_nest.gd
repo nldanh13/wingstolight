@@ -42,9 +42,9 @@ func _weave(on: Control, behind: bool) -> void:
 	var at: Vector2 = Vector2(size.x / 2, size.y * MIDDLE)
 	var room: Vector2 = NEST * size.y
 	if behind:
-		_oval(on, at + Vector2(0, room.y * 0.95), room * Vector2(1.12, 0.6), Color(Palette.TEXT, 0.16))
-		_oval(on, at, room, Palette.WOOD_DARK)
-		_oval(on, at + Vector2(0, room.y * 0.12), room * 0.8, Palette.WOOD_DARK.darkened(0.25))
+		oval(on, at + Vector2(0, room.y * 0.95), room * Vector2(1.12, 0.6), Color(Palette.TEXT, 0.16))
+		oval(on, at, room, Palette.WOOD_DARK)
+		oval(on, at + Vector2(0, room.y * 0.12), room * 0.8, Palette.WOOD_DARK.darkened(0.25))
 		return
 	var rim: PackedVector2Array = []
 	for i: int in TWIGS + 1:
@@ -62,7 +62,7 @@ func _weave(on: Control, behind: bool) -> void:
 			on.draw_line(from, to, tone, maxf(3.0, size.y * 0.022), true)
 
 
-static func _oval(on: Control, at: Vector2, room: Vector2, color: Color) -> void:
+static func oval(on: Control, at: Vector2, room: Vector2, color: Color) -> void:
 	on.draw_set_transform(at, 0.0, Vector2(1.0, room.y / room.x))
 	on.draw_circle(Vector2.ZERO, room.x, color, true, -1.0, true)
 	on.draw_set_transform(Vector2.ZERO)

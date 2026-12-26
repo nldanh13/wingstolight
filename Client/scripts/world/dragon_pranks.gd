@@ -12,6 +12,10 @@ const FROM: float = 9.0
 const PROVOKED_FROM: float = 3.6
 ## Đứng cách mũi con kia chừng này để phun.
 const GAP: float = 1.1
+## Bạn đứng trong tầm này thì đua theo nhặt bóng, chạy sau một nhịp và chậm hơn chút.
+const RACE_FROM: float = 6.0
+const RACE_LAG: float = 0.3
+const RACE_PACE: float = 0.92
 const LINGER: float = 7.0
 ## Rồng nước ở trong tầm này thì chạy tới nhờ, xa hơn thì ra biển.
 const HELP_FROM: float = 9.0
@@ -52,6 +56,7 @@ class Prank extends Node:
 	var ice: IceBlock
 	var ball: PlayBall
 	var steps: Tween
+	var aside: Tween
 	var on_break: Callable
 
 	## Có con nào bị người chơi nhấc đi, biến mất hoặc được gọi về tổ thì ngừng trò.
@@ -108,9 +113,7 @@ func _rest() -> void:
 
 
 func _think() -> void:
-	if _play != null:
-		return
-	if Settings.reduced_motion or Router.depth() > 0 or _camera.is_overview():
+	if _play != null or Settings.reduced_motion or Router.depth() > 0 or _camera.is_overview():
 		_clock.start(RETRY)
 		return
 	var jokers: Array[DragonView] = []
@@ -200,7 +203,7 @@ func _fetch(view: DragonView) -> void:
 	var spot: Vector3 = _far_spot(view)
 	view.take()
 	_begin(null, view)
-	var ball: PlayBall = PlayBall.new()
+	var ball: PlayBall = PlayBall.new(view.age())
 	_play.ball = ball
 	add_child(ball)
 	ball.throw(home + Vector3.BACK.rotated(Vector3.UP, deg_to_rad(DragonView.REST_YAW)) * 2.6 + Vector3.UP * 1.6, spot)
@@ -209,18 +212,54 @@ func _fetch(view: DragonView) -> void:
 	view.model().play(&"alert")
 	# Đứng lại trước bóng một mũi rồng để cúi là vừa tới.
 	var stop: Vector3 = spot - (spot - home).normalized() * view.model().reach * 0.9
+	var beside: Vector3 = _invite(view, spot)
 	_then(PlayBall.FLIGHT * 0.8, func() -> void:
-		view.dash(PackedVector3Array([stop]), PANIC[view.age()], _pick_up.bind(home)))
+		view.dash(PackedVector3Array([stop]), PANIC[view.age()], _pick_up.bind(home, beside)))
+	if _play.helper != null:
+		_play.helper.look_towards(spot)
+		_play.helper.watch(ball, 0.0, 6.0)
+		_play.helper.model().play(&"alert")
+		_later(PlayBall.FLIGHT * 0.8 + RACE_LAG, _race.bind(stop + beside, spot))
 
 
-func _pick_up(home: Vector3) -> void:
+## Rủ con rảnh gần nhất cùng đuổi bóng. Trả về chỗ của nó so với con nhặt: lệch hẳn một bên để hai con không giẫm lên nhau.
+func _invite(view: DragonView, spot: Vector3) -> Vector3:
+	var home: Vector3 = view.position
+	var across: Vector3 = (spot - home).normalized().rotated(Vector3.UP, PI / 2)
+	var least: float = RACE_FROM
+	var beside: Vector3 = Vector3.ZERO
+	for friend: DragonView in _herd.values() as Array[DragonView]:
+		var far: float = friend.position.distance_to(home)
+		if friend == view or not friend.can_be_petted() or far >= least:
+			continue
+		var side: Vector3 = across * view.closeness(friend) * (1.0 if (friend.position - home).dot(across) >= 0.0 else -1.0)
+		if _paths.clear_segment(friend.position, spot + side) and _paths.clear_segment(spot + side, home + side):
+			least = far
+			beside = side
+			_play.helper = friend
+	if _play.helper != null:
+		_play.helper.take()
+	return beside
+
+
+## Bạn chạy tới [param place] rồi quay nhìn về phía [param toward].
+func _race(place: Vector3, toward: Vector3) -> void:
+	var friend: DragonView = _play.helper
+	friend.dash(PackedVector3Array([place]), PANIC[friend.age()] * RACE_PACE, func() -> void:
+		friend.look_towards(toward)
+		friend.model().play(&"alert"))
+
+
+func _pick_up(home: Vector3, beside: Vector3) -> void:
 	var view: DragonView = _play.victim
 	view.model().play(&"eat")
 	_then(BITE, func() -> void:
 		_play.ball.carry(view)
 		_sounds.play_prank("paw", view)
 		_then(0.25, func() -> void:
-			view.dash(PackedVector3Array([home]), PANIC[view.age()] * 0.75, _bring_back)))
+			view.dash(PackedVector3Array([home]), PANIC[view.age()] * 0.75, _bring_back)
+			if _play.helper != null:
+				_later(RACE_LAG, _race.bind(home + beside, home))))
 
 
 func _bring_back() -> void:
@@ -230,7 +269,17 @@ func _bring_back() -> void:
 		_play.ball.drop(view.basis.z)
 		view.model().play(&"happy")
 		PrankFx.burst(self, PrankFx.Kind.HEART, view.position + Vector3.UP * view.model().height * 0.7, 1.0, 7, 0.7)
-		_then(view.model().duration(&"happy"), _stop))
+		_then(view.model().duration(&"happy"), _celebrate))
+
+
+## Bạn đã về tới thì hai con chào mừng nhau.
+func _celebrate() -> void:
+	var view: DragonView = _play.victim
+	var friend: DragonView = _play.helper
+	var together: bool = friend != null and view.position.distance_to(friend.position) < view.closeness(friend) * 1.2
+	_stop()
+	if together:
+		view.bond(friend)
 
 
 func _stroke(view: DragonView) -> void:
@@ -346,6 +395,14 @@ func _then(seconds: float, step: Callable) -> void:
 	_play.steps = _play.create_tween()
 	_play.steps.tween_interval(seconds)
 	_play.steps.tween_callback(_step.bind(step))
+
+
+## Việc của con thứ hai, chạy song song với chuỗi bước chính.
+func _later(seconds: float, step: Callable) -> void:
+	var wait: Tween = _play.create_tween()
+	wait.tween_interval(seconds)
+	wait.tween_callback(_step.bind(step))
+	_play.aside = wait
 
 
 ## Rồng có thể vừa rời đảo ngay trong khung hình này, nên xem lại trước mỗi bước.
@@ -624,6 +681,8 @@ func _stop() -> void:
 	over.queue_free()
 	if over.steps != null:
 		over.steps.kill()
+	if over.aside != null:
+		over.aside.kill()
 	for view: Variant in [over.joker, over.victim, over.helper]:
 		if view == null or not is_instance_valid(view):
 			continue

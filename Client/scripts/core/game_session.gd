@@ -120,6 +120,8 @@ func retry_now() -> void:
 	if _paused:
 		_retry_on_resume = true
 		return
+	# Thử ngay thay cho lần đã hẹn, tránh đồng bộ lần nữa khi vừa vào lại đảo.
+	_retry.stop()
 	_retry_count = 0
 	_lost_at_ms = -1
 	_set_link(Link.RECONNECTING if state != null else Link.CONNECTING, "")

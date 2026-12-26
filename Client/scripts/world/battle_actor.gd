@@ -95,7 +95,7 @@ static func foe(enemy: PveCatalog.Enemy) -> BattleActor:
 	actor._enemy = EnemyModel.new(enemy)
 	actor._enemy.rotation_degrees.y = FOE_TURN
 	actor.height = actor._enemy.height * actor._settle(actor._enemy, FOE_SCALE)
-	var body := actor._enemy.get_node("Body") as MeshInstance3D
+	var body := actor._enemy.find_child("Body", true, false) as MeshInstance3D
 	actor.element = enemy.element
 	actor.ranged = enemy.ranged
 	actor._rig.add_child(actor._enemy)
@@ -402,4 +402,4 @@ func _play(clip: StringName, rate: float = 1.0) -> void:
 	if _dragon != null:
 		_dragon.play(clip, rate)
 	else:
-		_enemy.play(clip)
+		_enemy.play(clip, rate)

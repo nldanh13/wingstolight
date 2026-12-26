@@ -25,6 +25,9 @@ func test_only_offers_what_the_dragon_can_do_now() -> void:
 	one.mood = MoodRules.Mood.FREE
 	scene.pranks.start(other, one)
 	check(scene.pranks.offers(one).is_empty(), "busy in a prank")
+	scene.pranks._clock.stop()
+	scene.pranks._think()
+	check(not scene.pranks._clock.is_stopped(), "keeps thinking of pranks after this one")
 	scene.pranks._stop()
 	Settings.reduced_motion = true
 	equal(scene.pranks.offers(one), PackedStringArray(["stroke"]), "reduced motion")
@@ -115,7 +118,31 @@ func test_a_dragon_fetches_the_ball_and_brings_it_home() -> void:
 	scene.pranks.ask(one, "fetch")
 	ball = scene.pranks._play.ball
 	ball.carry(one)
+	var grip: RemoteTransform3D = ball._hook.get_child(0)
+	one.rotation.y += 1.0
+	check(grip.get_node(grip.remote_path) == ball and grip.global_position.distance_to(DragonPranks.mouth(one)) < 0.2, "held at the tip of its nose")
 	scene.pranks._stop()
 	check(ball._carrier == null and not one.held, "stopping lets the ball go")
+	scene.host.free()
+	Settings.reduced_motion = before
+
+
+func test_a_friend_races_for_the_ball() -> void:
+	var before := Settings.reduced_motion
+	Settings.reduced_motion = false
+	var scene := PranksTest.Scene.new()
+	var one := scene.add("DRG_006", Vector3.ZERO)
+	var friend := scene.add("DRG_001", Vector3(2.8, 0, 0))
+	var home := one.position
+	scene.pranks.ask(one, "fetch")
+	check(friend.held and scene.pranks._play.helper == friend, "the friend joins in")
+	var seen: Dictionary[String, float] = {"far": 0.0, "close": INF}
+	scene.finish(func() -> void:
+		seen["far"] = maxf(seen["far"], friend.position.distance_to(home))
+		seen["close"] = minf(seen["close"], friend.position.distance_to(one.position)))
+	check(seen["far"] > 2.8, "it runs too: %.1f" % seen["far"])
+	check(seen["close"] > 0.9, "they never run through each other: %.1f" % seen["close"])
+	check(not one.held and not friend.held, "both are free")
+	check(one._clips.current_animation in [&"nose_touch", &"greet_bow"], "they greet: %s" % one._clips.current_animation)
 	scene.host.free()
 	Settings.reduced_motion = before

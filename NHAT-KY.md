@@ -13,6 +13,34 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 27/12/2026 · Lõi Đảo thành cụm tinh thể giữa trời
+
+- Màn Lõi Đảo có cảnh riêng (`CoreStage`): cụm tinh thể trên đỉnh đá. Trời đổi theo giai đoạn: yên thì nắng, sắp bão thì mây kéo và tuyết thưa, giữa bão thì tối và tuyết bay xiên, bão tan thì ráng cam.
+- Đang chăm lõi thì thấy chân dung người chăm trong cảnh.
+
+## 27/12/2026 · Kết quả trận có mặt cả đội rồng
+
+- Mỗi rồng một thẻ với chân dung lớn, phần gây, nhận, hồi máu và thanh XP, thay cho bảng số. Đội một, hai rồng dùng thẻ nằm ngang. Lên cấp thì chân dung có nhãn cấp mới.
+- Thắng thì thời gian trận đứng cạnh ruy băng, nên đội năm rồng vẫn thấy trọn ở cỡ chữ thường.
+- Tab Trang trí của màn Xây không còn tràn ngang khi chữ dài.
+
+## 27/12/2026 · Màn Chế tạo có cảnh đặt món đồ
+
+- Món đang chọn đặt trên gốc cây giữa cảnh đảo (`CraftStand`), tự cao thấp theo chỗ còn trống nên nguyên liệu và giá luôn thấy đủ ở cỡ chữ thường.
+- Nút "Kiếm thêm ở đâu?" không còn bị cắt chữ khi đứng cạnh nút Mặc cho rồng.
+
+## 27/12/2026 · Kẻ địch cử động bằng khớp, hết đứng như tượng
+
+- 25 loài kẻ địch PvE có khớp (`enemy_rig.gd`): thú vặn đầu, vẫy đuôi; người đá vung tay, vặn vai; chim vỗ cánh; cua và bọ giơ càng; rắn uốn thân. Trước đây cả khối chỉ phồng xẹp.
+- Đòn đánh có lấy đà, chạm đúng lúc trúng rồi thu về. Trúng đòn thì giật lùi. Bàn chân đứng yên trên đất.
+- Hình và màu giữ nguyên, số lần vẽ không tăng. Bật giảm chuyển động thì đứng yên. Chưa thử trên điện thoại thật.
+
+## 27/12/2026 · Da rồng liền màu, hết mảng tam giác
+
+- Da rồng ghép từ hàng trăm mảnh ảnh, hai mảnh cạnh nhau hay lệch màu nên nhìn gần thấy mảng tam giác và đường ráp. Công cụ mới (`tools/art/heal_seams.py`) bù màu thật êm cho hai bên khớp nhau ở 29 loài. DRG_001 có ảnh màu vẽ riêng nên không cần.
+- Vây và chân trước DRG_029 hết các mảng tối tô nhầm.
+- Chỉ ảnh màu thay đổi. Nét vảy, hình, xương và chuyển động giữ nguyên.
+
 ## 27/12/2026 · Phối lại màu cả 30 loài rồng
 
 - Theo ảnh mẫu Duy Anh gửi: mặt sáng và ấm, lưng sẫm hơn cùng tông, bụng kem, má hồng. Rồng Sét, Núi Lửa, Hắc Xà và Vực Sâu không có má hồng.
@@ -33,6 +61,12 @@
 - Đùi và vai của 24 loài có chân trước đây dính vào thân nên chỉ cẳng chân động đậy. Nay cả chân đi từ hông (`tools/art/free_legs.py`).
 - Cánh phải DRG_009, cánh và đuôi DRG_021 theo đúng xương của mình (`tools/art/seat_wings.py`). Bàn chân họ chim không còn bị kéo thành mảng khi đi, ngồi. Mí mắt DRG_001 lúc nhắm hết bị đen.
 
+## 27/12/2026 · Đòn thường và pha trùm rõ hơn
+
+- Đòn thường của địch và của rồng để lại vết cào nhỏ theo màu nguyên tố, đòn bắn xa nổ nhỏ ở chỗ trúng; trước đây gần như không thấy trúng lúc nào.
+- Trùm hồi máu không còn lộ khung chữ nhật, khiên của trùm không còn bị cắt phẳng ở mép.
+- `EFFECTS.bat` chọn được cả kẻ địch, đòn thường và ba pha của trùm để xem và chỉnh.
+
 ## 26/12/2026 · Rồng há được miệng, vểnh được tai
 
 - Cả 30 loài có hàm mở được, bên trong có khoang miệng và lưỡi. Rồng há miệng khi gầm, phun hơi, cắn, ăn, ngáp, và thở hé khi mệt.
@@ -47,6 +81,7 @@
 - Rồng rảnh lúc đứng, lúc ngồi, lúc nằm ườn, lúc nhấp nhổm, tùy tính cách. Trước đây phần lớn chỉ có một dáng đứng.
 - Rồng có cánh khép cánh ôm hai bên sườn khi nghỉ và đi, chỉ giang ra khi mừng, đánh, dọa. Lưng cong theo khi rẽ, mắt liếc tới trước rồi đầu mới quay theo.
 - Trong trận, cả sáu họ đứng thế thủ thay cho dáng nghỉ trên đảo.
+- Đứng chờ lượt, rồng dồn chân qua lại, nhô tới gầm dọa, quất đuôi và cào đất. Rồng không chân lắc lư rồi rướn cổ dọa.
 - Một con lấy đà thì cả đội ngoái đầu nhìn theo. Khi phun hơi, đầu rồng giữ hướng về phía địch.
 - Chưa đo trên điện thoại thật. Cách dựng lại: [Nhập rồng 3D](Docs/NHAP-RONG-3D.md).
 
@@ -55,6 +90,11 @@
 - Chạm một con rồng thì trên đầu nó hiện các nút: Vuốt ve, Trổ tài (phà hơi theo hệ), Trêu bạn (chọc con khác hệ ở gần) và Tắm biển (chạy ra biển bơi rồi vào rũ khô). Thẻ nhanh ở dưới giữ nguyên.
 - Chỉ hiện trò con rồng làm được ngay lúc đó. Rồng đang ngủ, đang làm việc hoặc khi bật Giảm chuyển động thì còn Vuốt ve. Con rồng đứng lại chờ trong lúc bạn chọn.
 - Chỉ để vui, không đổi chỉ số và không gửi gì lên máy chủ. Mã ở `Client/scripts/ui/dragon_menu.gd`, bài kiểm ở `test_dragon_menu.gd`.
+
+## 26/12/2026 · Hơi thở ra từ giữa hai hàm
+
+- Luồng phun trong trận, trên đảo và lúc ngủ ra đúng khe miệng đang há của cả 30 loài, trước đây ra từ chót mũi; rồng thân rắn còn lệch xa khỏi đầu. Quả bóng rồng ngậm cũng nằm đúng miệng.
+- Số đo từng loài ở `Client/scripts/world/dragon_mouths.gd`. Nặn lại đầu rồng thì bài kiểm trong `test_fx.gd` báo số cần ghi lại.
 
 ## 26/12/2026 · Hiệu ứng chọc phá trên đảo cùng một chất với trong trận
 
@@ -75,6 +115,8 @@
 - Mã ở `Client/scripts/world/play_ball.gd` và `dragon_pranks.gd`, bài kiểm ở `test_dragon_menu.gd`.
 - Sửa lỗi: rồng đang bị chọc mà tới lúc lai trứng thì không về tổ gặp bạn. Giờ trò chọc dừng lại, rồng đi về tổ ngay; con đang trên đường về tổ thì không bị rủ chơi.
 - Sửa lỗi: một con rồng rời đảo giữa lúc đang bị chọc thì trò dừng hẳn, không còn báo lỗi script.
+- Bóng dính chặt vào mũi rồng khi nó quay đầu chạy về, không còn trễ một nhịp. Rồng con được ném quả bóng nhỏ vừa miệng. Đã xem trên cả sáu dáng rồng, con và trưởng thành.
+- Có bạn rảnh đứng gần thì nó chạy đua theo, về cùng rồi hai con chào nhau. Đường của bạn bị vướng thì chỉ một con đi nhặt.
 
 ## 26/12/2026 · Rồng chọc phá nhau
 

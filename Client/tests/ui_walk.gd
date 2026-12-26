@@ -684,8 +684,8 @@ func _show_needs(view: DragonView) -> void:
 	for step: Array in [["beg_food", 15], ["happy", 90]]:
 		needs._fed_at[dragon.id] = Time.get_ticks_msec()
 		var shown: bool = false
-		# Con rồng có thể đang dạo ra khỏi khung hình: đi theo nó tới lúc nó đứng lại.
-		for i: int in 40:
+		# Con rồng có thể đang dạo ra khỏi khung hình hoặc ngủ tới 24 giây: đi theo nó tới lúc nó rảnh.
+		for i: int in 100:
 			eye.focus_on(view.position)
 			await _wait(0.6)
 			# Đảo mới từ máy chủ có thể tới giữa chừng và thay con rồng bằng bản có độ no thật.
@@ -2974,33 +2974,29 @@ func _meet_leader() -> void:
 	var camera: IslandCamera = _find(func(node: Node) -> bool: return node is IslandCamera)
 	people.leader.stop()
 	people._rest.stop()
-	var idle: Array = people._dragons.values().filter(func(view: DragonView) -> bool: return view.is_idle())
-	if not idle.is_empty():
-		var friend: DragonView = idle[0]
+	if people._dragons.values().any(func(view: DragonView) -> bool: return view.mood == MoodRules.Mood.FREE and view.roaming):
+		# Con vừa rảnh có thể bị bạn tới chào, bị chọc hoặc nằm ngủ. Ai sẵn sàng trước thì vuốt con đó ngay trong khung hình này.
+		var ready: Callable = func(view: DragonView) -> bool: return view.can_be_petted() and people._paths.is_free(IslandPaths.cell_of(view.position + Vector3(view.arm_length(), 0, 0)))
+		# stop() chỉ dừng bước chân. Phát lại pet khi đang vuốt con khác sẽ nối tiếp clip cũ.
+		await _until(func() -> bool: return not people.leader.model.is_acting() and people._dragons.values().any(ready), "The leader and dragon were never ready to pet", 60)
+		if _failed:
+			return
+		var friend: DragonView = people._dragons.values().filter(ready)[0]
 		friend._rest.start(20.0)
-		var beside: Vector3 = friend.position + Vector3(friend.arm_length(), 0, 0)
-		if people._paths.is_free(IslandPaths.cell_of(beside)):
-			people.leader.position = beside
-			camera.focus_on(friend.position, IslandCamera.NEAR_DISTANCE)
-			await _wait(0.6)
-			# stop() chỉ dừng bước chân. Phát lại pet khi đang vuốt con khác sẽ nối tiếp clip cũ.
-			await _until(func() -> bool: return not people.leader.model.is_acting() and friend.can_be_petted(), "The leader and dragon were never ready to pet")
-			if _failed:
-				return
-			friend._rest.start(20.0)
-			people.leader.stop()
-			people._rest.stop()
-			people.leader.position = friend.position + Vector3(friend.arm_length(), 0, 0)
-			people._pet(friend.dragon_id)
-			var clips: AnimationPlayer = people.leader.model.clips()
-			if clips.current_animation != "pet" or not is_zero_approx(clips.current_animation_position) or friend.clips().current_animation != "happy":
-				_fail("The leader and dragon did not start a new petting gesture together")
-				return
-			await _wait(0.8)
-			await _shot("leader_pet")
-			if clips.current_animation != "pet":
-				_fail("The leader stopped petting the dragon too soon")
-				return
+		people.leader.stop()
+		people._rest.stop()
+		people.leader.position = friend.position + Vector3(friend.arm_length(), 0, 0)
+		camera.focus_on(friend.position, IslandCamera.NEAR_DISTANCE)
+		people._pet(friend.dragon_id)
+		var clips: AnimationPlayer = people.leader.model.clips()
+		if clips.current_animation != "pet" or not is_zero_approx(clips.current_animation_position) or friend.clips().current_animation != "happy":
+			_fail("The leader and dragon did not start a new petting gesture together")
+			return
+		await _wait(0.8)
+		await _shot("leader_pet")
+		if clips.current_animation != "pet":
+			_fail("The leader stopped petting the dragon too soon")
+			return
 	# Ra chỗ trống. Thủ lĩnh nhường cú chạm cho rồng đi ngang sau lưng, nên có ai ở đó thì đổi chỗ khác.
 	var middle: Vector2i = IslandPaths.cell_of(camera._focus)
 	var mark: WorldTarget = people.leader.find_children("*", "WorldTarget", false, false)[0]
