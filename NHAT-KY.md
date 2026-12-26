@@ -39,6 +39,12 @@
 - Đùi và vai của 24 loài có chân trước đây dính vào thân nên chỉ cẳng chân động đậy. Nay cả chân đi từ hông (`tools/art/free_legs.py`).
 - Cánh phải DRG_009, cánh và đuôi DRG_021 theo đúng xương của mình (`tools/art/seat_wings.py`). Bàn chân họ chim không còn bị kéo thành mảng khi đi, ngồi. Mí mắt DRG_001 lúc nhắm hết bị đen.
 
+## 27/12/2026 · Đòn thường và pha trùm rõ hơn
+
+- Đòn thường của địch và của rồng để lại vết cào nhỏ theo màu nguyên tố, đòn bắn xa nổ nhỏ ở chỗ trúng; trước đây gần như không thấy trúng lúc nào.
+- Trùm hồi máu không còn lộ khung chữ nhật, khiên của trùm không còn bị cắt phẳng ở mép.
+- `EFFECTS.bat` chọn được cả kẻ địch, đòn thường và ba pha của trùm để xem và chỉnh.
+
 ## 26/12/2026 · Rồng há được miệng, vểnh được tai
 
 - Cả 30 loài có hàm mở được, bên trong có khoang miệng và lưỡi. Rồng há miệng khi gầm, phun hơi, cắn, ăn, ngáp, và thở hé khi mệt.
