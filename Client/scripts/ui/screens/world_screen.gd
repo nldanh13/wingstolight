@@ -4,6 +4,8 @@ extends GameWindow
 
 const PLACE: String = "place"
 const TEAMS: String = "teams"
+## Cảnh nơi đang chọn thấp nhất chừng này, còn trống thì tự cao lên.
+const SCENE: float = 110.0
 
 var _picked: String = ""
 var _tab: String = PLACE
@@ -74,10 +76,26 @@ func _place(side: VBoxContainer, state: IslandState, poi: WorldCatalog.Poi) -> v
 	var known: bool = ExpeditionRules.is_known(poi, state)
 	var job: String = ExpeditionRules.job_at(poi, state)
 	var tier: int = _tier if _tier > 0 else ExpeditionRules.next_tier(poi, state)
-	var info: VBoxContainer = UiKit.column(8)
-	info.add_child(UiKit.paragraph(ExpeditionRules.name_of(poi, state), "HeadingLabel"))
-	if known:
-		info.add_child(UiKit.paragraph(kind_text(poi), "SoftLabel"))
+	var info: VBoxContainer = UiKit.column(6)
+	info.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var title: Label = UiKit.paragraph(ExpeditionRules.name_of(poi, state), "HeadingLabel")
+	var kind: Label = UiKit.paragraph(kind_text(poi) if known else "", "SoftLabel")
+	kind.visible = known
+	if job == ExpeditionRules.COMBAT:
+		# Nơi có quái cần chỗ cho gợi ý và phần thưởng, nên chỉ có chân dung kẻ canh giữ cạnh tên.
+		var head: HBoxContainer = UiKit.row(8)
+		var words: VBoxContainer = UiKit.column(2)
+		words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		words.add_child(title)
+		words.add_child(kind)
+		head.add_child(words)
+		head.add_child(EnemyPortrait.new(PveCatalog.p1().stage(ExpeditionRules.stage_at(poi, tier)).main_enemy(), 72))
+		info.add_child(head)
+	else:
+		if not Settings.is_large_text(): # Chữ lớn cần chỗ hơn hình.
+			info.add_child(IsleScene.of(poi, known, SCENE))
+		info.add_child(title)
+		info.add_child(kind)
 	if poi.id == WorldCatalog.HOME:
 		info.add_child(UiKit.paragraph(I18n.t("ui.world.home_note"), "SoftLabel"))
 		side.add_child(keep_scroll(poi.id, info))
