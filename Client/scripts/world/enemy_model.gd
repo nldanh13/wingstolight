@@ -6,6 +6,8 @@ extends Node3D
 const FOLDER: String = "res://assets/models/enemies/"
 
 var height: float
+## Bề ngang và bề dài cả cánh, càng, đuôi.
+var spread: Vector2
 var _boss: bool
 var _rig: EnemyRig
 
@@ -21,7 +23,9 @@ func _init(enemy: PveCatalog.Enemy) -> void:
 	body.skeleton = ^".."
 	var size: float = 1.75 if _boss else 1.35
 	scale = Vector3.ONE * size
-	height = body.mesh.get_aabb().end.y * size
+	var box: AABB = body.mesh.get_aabb()
+	height = box.end.y * size
+	spread = Vector2(box.size.x, box.size.z) * size
 
 
 func _ready() -> void:
