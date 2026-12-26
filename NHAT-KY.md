@@ -19,6 +19,14 @@
 - Màu cũ gắt vì nắng trên đảo làm da sáng gấp rưỡi ảnh gốc. Bảng màu mới ghi màu muốn thấy trên đảo, công cụ tự bù phần nắng (`tools/art/blend_colors.py`).
 - Chỉ ảnh màu thay đổi. Hình, xương và chuyển động giữ nguyên.
 
+## 26/12/2026 · Màn chuẩn bị trận có bãi biển, thẻ ải thấy trọn phần thưởng
+
+- Màn chuẩn bị trận: sân là bãi biển cùng màu với vùng sắp đánh (`BeachBox`), ô đội mình viền xanh, ô địch viền đỏ như trên sân đấu. Chân dung rồng có viền trắng bo góc. Nút Bắt đầu trận luôn ở góc phải.
+- Thẻ ải trên bản đồ PvE: cả 20 ải thấy đủ phần thưởng ở cỡ chữ thường, trước đây hầu hết bị khuất. Gợi ý cấp nằm ngay dưới tên ải.
+- Lời giải thích khái niệm nằm trong thanh tiêu đề cửa sổ, không che nội dung và nút đóng.
+- Màn ấp và lai tạo: trứng nằm trong tổ giữa cảnh đảo (`EggNest`), thay cho biểu tượng trơ trên nền trống. Chân dung rồng ở mọi thẻ có viền trắng bo góc (`UiKit.sticker`).
+- Hồ sơ rồng chưa trưởng thành: ba chân dung tuổi lớn hơn, thẻ tổng quan bớt trống.
+
 ## 26/12/2026 · Rồng thở và bước bằng cả đùi, vai
 
 - Ngực và bụng phồng xẹp theo hơi thở, khớp với từng động tác: ngủ thở sâu, thủ thế nín hơi, hít căng ngực rồi mới phun. Là một phép đẩy da trong shader, không thêm khớp.
