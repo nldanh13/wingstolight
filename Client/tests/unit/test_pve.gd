@@ -15,7 +15,7 @@ func test_catalog_has_every_text_and_enemy() -> void:
 		for foe: PveCatalog.Foe in stage.foes:
 			check(I18n.has_key("ui.arena." + foe.enemy.id) and Art.element(foe.enemy.element) != null, foe.enemy.id)
 			var model: EnemyModel = EnemyModel.new(foe.enemy)
-			var body: Mesh = (model.get_node("Body") as MeshInstance3D).mesh
+			var body: Mesh = (model.find_child("Body", true, false) as MeshInstance3D).mesh
 			check(body.get_surface_count() <= 8 and body.get_aabb().size.y > 0.5 and model.height > 0.5, "model of " + foe.enemy.id)
 			model.free()
 	for tactic: String in PveRules.TACTICS:
@@ -489,7 +489,7 @@ func test_camera_keeps_enemy_feet_and_tails_between_hud_and_cutout() -> void:
 		var free := Rect2(24, 92, 1142, 532)
 		arena.frame(1280.0 / 720.0, Rect2(free.position / Vector2(host.size), free.size / Vector2(host.size)))
 		for index: int in range(battle.team.size(), arena.actors.size()):
-			var body := arena.actors[index]._enemy.get_node("Body") as MeshInstance3D
+			var body := arena.actors[index]._enemy.find_child("Body", true, false) as MeshInstance3D
 			check(_fits_body(arena.camera, body, free), "%s enemy %d fits the visible arena" % [stage, index])
 		host.free()
 
@@ -705,3 +705,41 @@ static func _ids(dragons: Array[DragonState]) -> String:
 	for dragon: DragonState in dragons:
 		out.append(dragon.id)
 	return ",".join(out)
+
+
+## Kẻ địch là khối liền, nên khớp phải kéo đúng phần: chân cắm đất, đầu và tay thì theo.
+func test_foes_move_with_joints_while_feet_stay() -> void:
+	var seen: Dictionary[String, bool] = {}
+	for stage: PveCatalog.Stage in PveCatalog.p1().stages:
+		for foe: PveCatalog.Foe in stage.foes:
+			seen[foe.enemy.id] = true
+	for id: String in seen:
+		var arrays: Array = (load("res://assets/models/enemies/%s.res" % id) as Mesh).surface_get_arrays(0)
+		var spots: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+		var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+		var rig: EnemyRig = EnemyRig.new(id)
+		check(rig.get_bone_count() >= 3 and bones.size() == spots.size() * 4, id + " has joints")
+		rig.pose(1.0, 1.0, 0.0)
+		var most: float = 0.0
+		var slid: float = 0.0
+		for i: int in range(0, spots.size(), 7):
+			var to: Vector3 = Vector3.ZERO
+			for k: int in 4:
+				var bone: int = bones[i * 4 + k]
+				check(bone < rig.get_bone_count(), id + " knows every bone")
+				to += rig.get_bone_global_pose(bone) * rig.get_bone_global_rest(bone).affine_inverse() * spots[i] * weights[i * 4 + k]
+			most = maxf(most, to.distance_to(spots[i]))
+			# Bụng nhện chạm đất nhưng nhấc theo thân.
+			if spots[i].y < 0.08 and absf(spots[i].z) < 0.4 and (id != "ENM_008" or absf(spots[i].x) > 0.45):
+				slid = maxf(slid, to.distance_to(spots[i]))
+		check(most > 0.12 and most < 1.2, "%s strikes, %.2f m" % [id, most])
+		check(slid < 0.06, "%s keeps its feet, %.2f m" % [id, slid])
+		rig.free()
+
+
+func test_foe_strike_lands_on_time() -> void:
+	equal(EnemyRig.swing(0.0), 0.0, "starts at rest")
+	check(EnemyRig.swing(EnemyRig.IMPACT * 0.6) < -0.9, "winds up")
+	check(is_equal_approx(EnemyRig.swing(EnemyRig.IMPACT), 1.0), "lands at the impact")
+	check(is_zero_approx(EnemyRig.swing(EnemyRig.STRIKE_SECONDS)), "comes back to rest")

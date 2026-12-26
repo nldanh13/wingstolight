@@ -13,6 +13,12 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 27/12/2026 · Kẻ địch cử động bằng khớp, hết đứng như tượng
+
+- 25 loài kẻ địch PvE có khớp (`enemy_rig.gd`): thú vặn đầu, vẫy đuôi; người đá vung tay, vặn vai; chim vỗ cánh; cua và bọ giơ càng; rắn uốn thân. Trước đây cả khối chỉ phồng xẹp.
+- Đòn đánh có lấy đà, chạm đúng lúc trúng rồi thu về. Trúng đòn thì giật lùi. Bàn chân đứng yên trên đất.
+- Hình và màu giữ nguyên, số lần vẽ không tăng. Bật giảm chuyển động thì đứng yên. Chưa thử trên điện thoại thật.
+
 ## 27/12/2026 · Da rồng liền màu, hết mảng tam giác
 
 - Da rồng ghép từ hàng trăm mảnh ảnh, hai mảnh cạnh nhau hay lệch màu nên nhìn gần thấy mảng tam giác và đường ráp. Công cụ mới (`tools/art/heal_seams.py`) bù màu thật êm cho hai bên khớp nhau ở 29 loài. DRG_001 có ảnh màu vẽ riêng nên không cần.
@@ -38,6 +44,12 @@
 - Ngực và bụng phồng xẹp theo hơi thở, khớp với từng động tác: ngủ thở sâu, thủ thế nín hơi, hít căng ngực rồi mới phun. Là một phép đẩy da trong shader, không thêm khớp.
 - Đùi và vai của 24 loài có chân trước đây dính vào thân nên chỉ cẳng chân động đậy. Nay cả chân đi từ hông (`tools/art/free_legs.py`).
 - Cánh phải DRG_009, cánh và đuôi DRG_021 theo đúng xương của mình (`tools/art/seat_wings.py`). Bàn chân họ chim không còn bị kéo thành mảng khi đi, ngồi. Mí mắt DRG_001 lúc nhắm hết bị đen.
+
+## 27/12/2026 · Đòn thường và pha trùm rõ hơn
+
+- Đòn thường của địch và của rồng để lại vết cào nhỏ theo màu nguyên tố, đòn bắn xa nổ nhỏ ở chỗ trúng; trước đây gần như không thấy trúng lúc nào.
+- Trùm hồi máu không còn lộ khung chữ nhật, khiên của trùm không còn bị cắt phẳng ở mép.
+- `EFFECTS.bat` chọn được cả kẻ địch, đòn thường và ba pha của trùm để xem và chỉnh.
 
 ## 26/12/2026 · Rồng há được miệng, vểnh được tai
 
@@ -87,6 +99,7 @@
 - Mã ở `Client/scripts/world/play_ball.gd` và `dragon_pranks.gd`, bài kiểm ở `test_dragon_menu.gd`.
 - Sửa lỗi: rồng đang bị chọc mà tới lúc lai trứng thì không về tổ gặp bạn. Giờ trò chọc dừng lại, rồng đi về tổ ngay; con đang trên đường về tổ thì không bị rủ chơi.
 - Sửa lỗi: một con rồng rời đảo giữa lúc đang bị chọc thì trò dừng hẳn, không còn báo lỗi script.
+- Bóng dính chặt vào mũi rồng khi nó quay đầu chạy về, không còn trễ một nhịp. Rồng con được ném quả bóng nhỏ vừa miệng. Đã xem trên cả sáu dáng rồng, con và trưởng thành.
 
 ## 26/12/2026 · Rồng chọc phá nhau
 
