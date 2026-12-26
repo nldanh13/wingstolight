@@ -11,9 +11,9 @@ Bốn lớp tách rời, nên nâng cấp lớp nào chỉ sửa đúng chỗ đ
 
 ## Phòng thử hiệu ứng
 
-Bấm đúp `EFFECTS.bat`, hoặc `godot --path Client res://tools/fx_lab.tscn`. Chọn rồng và chiêu, chiêu tự lặp lại, xem chậm tới 0,1×. Kéo thanh là thấy ngay, bấm **Lưu** thì ghi vào `data/battle_fx.json`. Tắt dấu chọn ở một lớp để xem riêng các lớp còn lại, việc này không ghi vào tệp. Phím cách để chạy lại.
+Bấm đúp `EFFECTS.bat`, hoặc `godot --path Client res://tools/fx_lab.tscn`. Chọn rồng hoặc kẻ địch, rồi chọn chiêu (có cả đòn thường và pha của trùm), chiêu tự lặp lại, xem chậm tới 0,1×. Kéo thanh là thấy ngay, bấm **Lưu** thì ghi vào `data/battle_fx.json`. Tắt dấu chọn ở một lớp để xem riêng các lớp còn lại, việc này không ghi vào tệp. Phím cách để chạy lại.
 
-Sửa tay tệp json hoặc shader khi phòng đang mở thì phòng tự nạp lại trong nửa giây. Chụp dải ảnh để so trước và sau: `godot --path Client res://tools/fx_lab.tscn -- anh.png DRG_006:SKL_001 DRG_015:SKL_014`.
+Sửa tay tệp json hoặc shader khi phòng đang mở thì phòng tự nạp lại trong nửa giây. Chụp dải ảnh để so trước và sau: `godot --path Client res://tools/fx_lab.tscn -- anh.png DRG_006:SKL_001 DRG_015:SKL_014 ENM_022:self_heal`.
 
 ## Muốn đổi gì thì sửa ở đâu
 
