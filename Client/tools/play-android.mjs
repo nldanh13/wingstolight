@@ -114,14 +114,14 @@ try {
   await server.stop();
 }
 
-// Máy ảo cho giả làm hệ thống, nên bắn thử một lời nhắc và đọc lại bảng thông báo. Điện thoại thật thì chỉ kiểm phần nhắc việc có trong APK.
+// Máy ảo cho giả làm hệ thống, nên bắn thử một lời nhắc và đọc lại bảng thông báo. Điện thoại thật thì bỏ qua.
+// `dumpsys package` không liệt kê bộ nhận tin không có intent-filter, nên việc nó có trong APK do check-android-apk.mjs kiểm.
 async function checkReminders() {
   const receiver = APP + '/com.wingstolight.reminders.ReminderReceiver';
-  if (!shell('dumpsys', 'package', APP).includes('com.wingstolight.reminders.ReminderReceiver')) throw Error('APK thiếu phần nhắc việc');
   if (!(process.env.ANDROID_SERIAL ?? adb('get-serialno').toString()).startsWith('emulator-')) return;
   shell('pm', 'grant', APP, 'android.permission.POST_NOTIFICATIONS');
-  shell('su', '0', 'am', 'broadcast', '-n', receiver, '--es', 'text', 'WingsReminderCheck', '--es', 'link', 'hatch', '--es', 'channel', 'Reminders');
-  if (!await until(20, () => shell('dumpsys', 'notification', '--noredact').includes('WingsReminderCheck'))) throw Error('Lời nhắc không hiện trên máy');
+  const sent = shell('su', '0', 'am', 'broadcast', '-n', receiver, '--es', 'text', 'WingsReminderCheck', '--es', 'link', 'hatch', '--es', 'channel', 'Reminders');
+  if (!await until(20, () => shell('dumpsys', 'notification', '--noredact').includes('WingsReminderCheck'))) throw Error('Lời nhắc không hiện trên máy: ' + sent);
   shell('cmd', 'statusbar', 'expand-notifications');
   await wait(3000);
   await shoot('3b-nhac-viec');
