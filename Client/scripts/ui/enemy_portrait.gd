@@ -2,6 +2,8 @@ class_name EnemyPortrait
 extends TextureRect
 ## Ảnh nhỏ của kẻ địch, chụp một lần từ chính hình 3D trên sân. Mỗi loại chỉ chụp một lần trong phiên.
 
+const TURN: float = -28.0
+
 static var _shots: Dictionary[String, Texture2D] = {}
 
 var _enemy: PveCatalog.Enemy
@@ -30,7 +32,7 @@ func _ready() -> void:
 	view.render_target_update_mode = SubViewport.UPDATE_ONCE
 	add_child(view)
 	var model: EnemyModel = EnemyModel.new(_enemy)
-	model.rotation_degrees.y = -28
+	model.rotation_degrees.y = TURN
 	view.add_child(model)
 	var sun: DirectionalLight3D = DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-45, 25, 0)
@@ -46,7 +48,9 @@ func _ready() -> void:
 	camera.environment.ambient_light_energy = 0.6
 	view.add_child(camera)
 	var middle: Vector3 = Vector3(0, model.height * 0.48, 0)
-	camera.look_at_from_position(middle + Vector3(0, 0.35, 1) * model.height * 2.9, middle)
+	# Con dang càng hay cánh rộng hơn chiều cao thì lùi máy ra cho đủ bề ngang.
+	var wide: float = model.spread.x * cos(deg_to_rad(TURN)) + model.spread.y * absf(sin(deg_to_rad(TURN)))
+	camera.look_at_from_position(middle + Vector3(0, 0.35, 1) * maxf(model.height, wide * 0.8) * 2.9, middle)
 	texture = view.get_texture()
 	# Giữ lại ảnh tĩnh rồi bỏ khung dựng, để không tốn thêm lượt vẽ.
 	await RenderingServer.frame_post_draw
