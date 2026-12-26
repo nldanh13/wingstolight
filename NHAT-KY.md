@@ -16,7 +16,7 @@
 ## 27/12/2026 · Mỗi nghiên cứu có hình của việc nó làm
 
 - 52 nghiên cứu ở Học viện dùng hình người chơi đã quen (quả mọng, đồng vàng, búa, tổ ấp, tháp canh) thay cho cùng một quyển sách. Khóa, đang chạy và đã xong là dấu nhỏ ở góc hình.
-- Hình đó cũng nằm ở thẻ chi tiết và ở việc đang chạy phía trên.
+- Hình đó cũng nằm ở thẻ chi tiết và ở việc đang chạy phía trên. Tên dài xuống dòng thay vì bị cắt.
 
 ## 27/12/2026 · Thẻ điểm đến ở quần đảo có hình
 

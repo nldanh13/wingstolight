@@ -231,7 +231,12 @@ func _cell(tech: ResearchCatalog.Tech, state: IslandState) -> Control:
 		note.add_theme_color_override("font_color", Contrast.ink(Palette.SUCCESS_TEXT))
 	var line: HBoxContainer = UiKit.row(8)
 	line.add_child(_marked(tech, status))
-	line.add_child(UiKit.caption(ResearchRules.name_of(tech.id), UiKit.trimmed(note)))
+	var words: VBoxContainer = UiKit.column(0)
+	words.alignment = BoxContainer.ALIGNMENT_CENTER
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words.add_child(_two_lines(ResearchRules.name_of(tech.id), "NumberLabel"))
+	words.add_child(UiKit.trimmed(note))
+	line.add_child(words)
 	if status == ResearchRules.Status.LATER:
 		line.modulate = Color(1, 1, 1, 0.62)
 	var node: Button = UiKit.cell(line, _pick.bind(tech.id), tech.id == _picked, 8)
