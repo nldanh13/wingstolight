@@ -329,6 +329,30 @@ function night() {
   return mix.reverb(0.84, 0.5);
 }
 
+/** Ngày trên đảo: hai loài chim gọi đáp nhau ở hai phía, xen những quãng lặng, và lá xào xạc. */
+function day() {
+  const seconds = 34, mix = new Mix(seconds, true);
+  const tweet = (at, base, pan, gain) => {
+    const count = 2 + Math.floor(random() * 3);
+    for (let i = 0; i < count; i++) {
+      const f = base * (0.96 + random() * 0.1), up = random() < 0.6;
+      mix.add(at + i * 0.15, 0.1, glide(up ? f : f * 1.22, up ? f * 1.25 : f, 0.1, { bright: 0.05 }), { gain, pan, send: 0.6 });
+    }
+  };
+  const whistle = (at, base, pan) => {
+    mix.add(at, 0.26, glide(base, base * 1.12, 0.26, { bright: 0.05 }), { gain: 0.16, pan, send: 0.7 });
+    mix.add(at + 0.32, 0.42, glide(base * 1.3, base * 0.98, 0.42, { bright: 0.05, wobble: 22, speed: 11 }), { gain: 0.18, pan, send: 0.7 });
+  };
+  for (const [at, base, pan, gain] of [[1.2, 3100, -0.7, 0.15], [3.1, 3500, 0.6, 0.1], [8.4, 3000, -0.6, 0.14], [9.6, 3450, 0.7, 0.1], [15.8, 3250, 0.3, 0.09], [21.5, 3100, -0.7, 0.15], [22.9, 3500, 0.6, 0.11], [29.7, 2900, -0.2, 0.1]])
+    tweet(at, base, pan, gain);
+  whistle(5.6, 1450, 0.5);
+  whistle(18.3, 1320, -0.5);
+  whistle(26.4, 1500, 0.2);
+  for (const [at, pan] of [[0.5, 0.4], [7, -0.5], [13, 0.5], [20.5, -0.1], [27.5, 0.3]])
+    mix.add(at, 4.2, hiss(900, 3600, t => Math.sin(Math.PI * Math.min(1, t / 4.2)) ** 2), { gain: 0.3, pan, send: 0.2 });
+  return mix.reverb(0.82, 0.4);
+}
+
 // ── Hiệu ứng ────────────────────────────────────────────────────────────────
 
 const sfx = (seconds, build, room = 0.7) => () => {
@@ -351,6 +375,8 @@ const SFX = {
   egg_start: [0.42, sfx(1.4, add => { add(0, 0.5, glide(300, 440, 0.5, { bright: 0.1 }), { gain: 0.35 }); chime(add, ['G4', 'D5', 'G5'], 0.14, 0.4); }, 0.8)],
   battle_start: [0.6, sfx(1.5, add => { add(0, 0.7, drum(170, 55, 0.25)); add(0.2, 0.7, drum(170, 55, 0.25), { gain: 0.9 }); for (const n of ['E4', 'B4', 'E5']) add(0.4, 0.8, flute(hz(n), 0.8), { gain: 0.22, send: 0.4 }); add(0.4, 0.8, drum(190, 60, 0.3)); }, 0.8)],
   hit: [0.5, sfx(0.35, add => { add(0, 0.25, drum(320, 85, 0.07)); add(0, 0.08, hiss(700, 5000, t => strike(t, 0.02)), { gain: 1.2 }); })],
+  crit: [0.6, sfx(0.7, add => { add(0, 0.4, drum(240, 48, 0.13)); add(0, 0.12, hiss(900, 7500, t => strike(t, 0.03)), { gain: 1.5 }); for (const f of [1244, 1865]) add(0.01, 0.4, marimba(f), { gain: 0.3 }); }, 0.68)],
+  warn: [0.5, sfx(1.3, add => { for (const [at, n] of [[0, 'E3'], [0.3, 'F3']]) { add(at, 0.8, drum(110, 48, 0.2), { gain: 0.8 }); add(at, 0.5, strings(hz(n)), { gain: 0.5 }); add(at, 0.42, flute(hz(n) * 2, 0.42), { gain: 0.35, send: 0.4 }); } }, 0.8)],
   skill: [0.5, sfx(0.9, add => { add(0, 0.5, hiss(400, t => 1200 + 9000 * t, t => Math.sin(Math.PI * Math.min(1, t / 0.5)) ** 2), { gain: 1.4 }); chime(add, ['E5', 'B5', 'E6'], 0.06, 0.35); }, 0.78)],
   heal: [0.4, sfx(1.1, add => chime(add, ['C5', 'E5', 'G5', 'C6'], 0.08, 0.4), 0.82)],
   shield: [0.42, sfx(0.9, add => { for (const f of [392, 587, 1046]) add(0, 0.7, musicBox(f), { gain: 0.35, send: 0.4 }); add(0, 0.15, drum(260, 140, 0.06), { gain: 0.5 }); }, 0.78)],
@@ -407,6 +433,22 @@ const VOICES = {
 };
 for (const [element, build] of Object.entries(VOICES)) SFX['voice_' + element] = [0.36, sfx(0.7, build)];
 
+/** Kỹ năng trúng đích theo nguyên tố của người đánh, kèm một cú đập ngắn để nghe ra là đòn trúng. */
+const BLASTS = {
+  fire: add => { add(0, 0.65, hiss(180, t => 3800 * Math.exp(-t * 4) + 500, t => strike(t, 0.2)), { gain: 1.7 }); for (const at of [0.12, 0.19, 0.29, 0.36]) add(at, 0.03, hiss(1800, 7000, t => strike(t, 0.006)), { gain: 1.2, pan: at * 2 - 0.5 }); },
+  water: add => { add(0, 0.45, hiss(500, t => 4800 * Math.exp(-t * 5) + 700, t => strike(t, 0.13)), { gain: 1.3 }); for (const [at, f] of [[0.08, 380], [0.15, 560], [0.23, 470], [0.3, 740]]) add(at, 0.09, glide(f, f * 1.7, 0.09, { bright: 0.1 }), { gain: 0.45, pan: at * 3 - 0.5 }); },
+  wood: add => { for (const [at, f] of [[0, 330], [0.05, 495], [0.11, 392]]) add(at, 0.25, marimba(f), { gain: 0.6 }); for (const at of [0.04, 0.14, 0.24]) add(at, 0.16, hiss(1500, 5200, t => Math.sin(Math.PI * Math.min(1, t / 0.16)) ** 2), { gain: 0.7, pan: at * 4 - 0.5 }); },
+  wind: add => { add(0, 0.6, hiss(t => 500 + 1500 * Math.sin(Math.PI * Math.min(1, t / 0.6)), t => 1100 + 4200 * Math.sin(Math.PI * Math.min(1, t / 0.6)), t => Math.sin(Math.PI * Math.min(1, t / 0.6)) ** 1.5), { gain: 2.2 }); add(0.04, 0.36, flute(880, 0.36), { gain: 0.14, send: 0.4 }); },
+  earth: add => { add(0, 0.6, drum(120, 38, 0.2), { gain: 1.1 }); for (const [at, f] of [[0.09, 210], [0.17, 160], [0.24, 240], [0.33, 140]]) add(at, 0.14, drum(f, f * 0.5, 0.035), { gain: 0.5, pan: at * 4 - 0.8 }); add(0, 0.4, hiss(120, 900, t => strike(t, 0.12)), { gain: 1 }); },
+  ice: add => { add(0, 0.08, hiss(2600, 9500, t => strike(t, 0.02)), { gain: 1.3 }); [2093, 2637, 1760, 3136].forEach((f, i) => add(0.02 + i * 0.045, 0.55, musicBox(f), { gain: 0.22, pan: i / 2 - 0.75, send: 0.4 })); },
+  lightning: add => { for (const at of [0, 0.045, 0.075, 0.15]) add(at, 0.09, hiss(1600, 10000, t => strike(t, 0.014)), { gain: 1.7, pan: at * 6 - 0.4 }); add(0, 0.16, glide(1500, 190, 0.16, { bright: 0.9, wobble: 260, speed: 95 }), { gain: 0.4 }); add(0.08, 0.55, drum(95, 45, 0.18), { gain: 0.5 }); },
+  light: add => { ['A5', 'C#6', 'E6'].forEach((n, i) => add(i * 0.03, 0.8, kalimba(hz(n)), { gain: 0.36, pan: i / 2 - 0.5, send: 0.45 })); add(0, 0.3, hiss(3000, 9000, t => Math.sin(Math.PI * Math.min(1, t / 0.3)) ** 2), { gain: 0.5 }); },
+  dark: add => { add(0, 0.6, glide(300, 95, 0.6, { bright: 0.5, wobble: 22, speed: 17 }), { gain: 0.6, send: 0.4 }); add(0, 0.5, hiss(120, t => 1700 * Math.exp(-t * 5) + 200, t => strike(t, 0.16)), { gain: 1.3 }); },
+};
+// Đỉnh âm riêng để chín tiếng nghe to ngang nhau: tiếng ngân dài thì đỉnh thấp hơn tiếng đập ngắn.
+const BLAST_PEAKS = { fire: 0.62, water: 0.56, wood: 0.52, wind: 0.34, earth: 0.72, ice: 0.46, lightning: 0.68, light: 0.42, dark: 0.36 };
+for (const [element, build] of Object.entries(BLASTS)) SFX['blast_' + element] = [BLAST_PEAKS[element], sfx(0.95, add => { add(0, 0.25, drum(260, 70, 0.07), { gain: 0.6 }); build(add); }, 0.72)];
+
 /** Tiếng nhỏ quanh người và rồng ở gần camera, xem scripts/world/near_sounds.gd. */
 const soft = (seconds, low, high) => hiss(low, high, t => Math.sin(Math.PI * Math.min(1, t / seconds)) ** 1.5);
 const NEAR = {
@@ -421,7 +463,7 @@ const NEAR = {
   stroke: [0.24, sfx(0.4, add => add(0, 0.34, soft(0.34, 1200, 4800)), 0.5)],
 };
 
-const MUSIC = { island_day: [0.42, islandDay], island_night: [0.36, islandNight], explore: [0.42, explore], battle: [0.44, battle], sea: [0.14, sea], storm: [0.2, storm], night: [0.12, night] };
+const MUSIC = { island_day: [0.42, islandDay], island_night: [0.36, islandNight], explore: [0.42, explore], battle: [0.44, battle], sea: [0.14, sea], storm: [0.2, storm], night: [0.12, night], day: [0.075, day] };
 
 function write(file, mix, quality) {
   mkdirSync(dirname(file), { recursive: true });

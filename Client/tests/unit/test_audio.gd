@@ -4,9 +4,14 @@ const Audio: GDScript = preload("res://scripts/core/audio_manager.gd")
 
 
 func test_every_cue_and_track_has_a_file() -> void:
+	for element: String in Palette.ELEMENTS:
+		check(ResourceLoader.exists("res://assets/audio/sfx/blast_%s.ogg" % element), "no skill sound for " + element)
 	for cue_name: String in AudioManager.Cue:
+		# Kỹ năng trúng đích có một tệp cho mỗi nguyên tố.
+		if cue_name == "BLAST":
+			continue
 		check(ResourceLoader.exists("res://assets/audio/sfx/%s.ogg" % cue_name.to_lower()), "missing " + cue_name)
-	for track: String in ["island_day", "island_night", "explore", "battle", "sea", "storm", "night"]:
+	for track: String in ["island_day", "island_night", "explore", "battle", "sea", "storm", "night", "day"]:
 		check(ResourceLoader.exists("res://assets/audio/music/%s.ogg" % track), "missing " + track)
 
 
@@ -135,10 +140,11 @@ func test_scene_changes_while_paused_only_start_music_on_resume() -> void:
 func _stop_test_music() -> void:
 	AudioManager._clock.stop()
 	AudioManager._sea.stop()
-	if AudioManager._night_fade != null:
-		AudioManager._night_fade.kill()
-	AudioManager._night.stop()
-	AudioManager._night_wanted = false
+	for fade: Tween in AudioManager._life_fades.values():
+		fade.kill()
+	for player: AudioStreamPlayer in AudioManager._life.values():
+		player.stop()
+	AudioManager._life_wanted = ""
 	AudioManager._fade.kill()
 	for player: AudioStreamPlayer in AudioManager._players:
 		player.stop()
@@ -186,7 +192,9 @@ func test_battle_events_become_cues() -> void:
 	event.amount = 12
 	equal(Audio.battle_cue(event), AudioManager.Cue.HIT, "plain hit")
 	event.skill_id = "SKL_001"
-	equal(Audio.battle_cue(event), AudioManager.Cue.SKILL, "skill")
+	equal(Audio.battle_cue(event), AudioManager.Cue.BLAST, "skill")
+	event.crit = true
+	equal(Audio.battle_cue(event), AudioManager.Cue.CRIT, "critical")
 	event.defeat = true
 	equal(Audio.battle_cue(event), AudioManager.Cue.DOWN, "defeat")
 	event = BattleState.Event.new()
@@ -219,17 +227,46 @@ func test_night_sounds_give_way_to_storm_and_battle() -> void:
 	_stop_test_music()
 
 
+func test_birds_sing_by_day_only() -> void:
+	AudioManager.play_island()
+	AudioManager.set_night(false)
+	check(AudioManager.is_day_heard() and not AudioManager.is_night_heard(), "birds by day")
+	AudioManager.set_night(true)
+	check(AudioManager.is_night_heard() and not AudioManager.is_day_heard(), "crickets take over")
+	AudioManager.set_night(false)
+	AudioManager.play_battle()
+	check(not AudioManager.is_day_heard(), "no birds in a battle, without waiting for the sky")
+	_stop_test_music()
+
+
+func test_a_landed_skill_sounds_like_its_element() -> void:
+	var event: BattleState.Event = BattleState.Event.new()
+	event.skill_id = "SKL_001"
+	event.amount = 12
+	var before := AudioManager._last_ms.duplicate()
+	for element: String in Palette.ELEMENTS:
+		AudioManager.stop_effects()
+		AudioManager._last_ms.erase(AudioManager.Cue.BLAST)
+		AudioManager.play_blow(event, element)
+		AudioManager._flush()
+		check(AudioManager._voices.any(func(v: AudioStreamPlayer) -> bool:
+			return v.playing and v.stream.resource_path.ends_with("/blast_%s.ogg" % element)), element)
+	check(AudioManager._blast.is_empty(), "the element is not kept for the next blow")
+	AudioManager.stop_effects()
+	AudioManager._last_ms.assign(before)
+
+
 func test_late_night_update_during_pause_waits_for_the_island() -> void:
 	AudioManager.play_island()
 	AudioManager.set_night(true)
 	check(AudioManager.is_night_heard(), "night before pause")
 	AudioManager.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
-	check(not AudioManager._night.playing, "night stops on pause")
+	check(not AudioManager._life["night"].playing, "night stops on pause")
 	AudioManager.set_night(true)
-	check(not AudioManager._night.playing, "a late lighting update cannot restart night in the background")
+	check(not AudioManager._life["night"].playing, "a late lighting update cannot restart night in the background")
 	AudioManager.play_battle()
 	AudioManager.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
-	check(not AudioManager._night.playing, "no night sound after resuming into a battle")
+	check(not AudioManager._life["night"].playing, "no night sound after resuming into a battle")
 	AudioManager.play_island()
 	AudioManager.set_night(true)
 	check(AudioManager.is_night_heard(), "the next island update can restart night")
