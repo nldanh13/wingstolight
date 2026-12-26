@@ -201,3 +201,40 @@ func test_the_leader_comes_to_stroke_the_dragon() -> void:
 	check(not people.pet_now(one, func() -> void: pass), "too far away: only hearts")
 	scene.host.free()
 	Settings.reduced_motion = before
+
+
+func test_the_petted_dragon_strolls_along_with_the_leader() -> void:
+	var before := Settings.reduced_motion
+	Settings.reduced_motion = false
+	var scene := PranksTest.Scene.new()
+	var one := scene.add("DRG_006", Vector3.ZERO)
+	var people := IslandPeople.new(scene.paths, scene.herd)
+	scene.host.add_child(people)
+	people.leader = PersonView.new(PersonModel.Look.LEADER_F, scene.paths, one.position + Vector3(one.arm_length(), 0, 0))
+	people.add_child(people.leader)
+	people._pet_asked(one.dragon_id, func() -> void: pass)
+	one.model().play(&"idle")
+	one.attend(5.0)
+	check(people._walk_together() and not people.leader.is_walking(), "waits while the player is choosing")
+	one._attended_until = 0
+	check(people._walk_together(), "sets off")
+	check(people.leader.is_walking() and one._is_walking(), "both walk")
+	var start := people.leader.position
+	var nearest := INF
+	var farthest := 0.0
+	for i: int in 300:
+		if people.leader.is_walking():
+			people.leader._walk.custom_step(0.05)
+		if one._is_walking():
+			one._walk.custom_step(0.05)
+		var gap := people.leader.position.distance_to(one.position)
+		nearest = minf(nearest, gap)
+		farthest = maxf(farthest, gap)
+	check(not people.leader.is_walking() and not one._is_walking(), "both arrive")
+	check(start.distance_to(people.leader.position) > 3.0, "a real stroll")
+	check(nearest > one.arm_length() * 0.8, "never walks into the leader: %.2f of %.2f" % [nearest, one.arm_length()])
+	check(farthest < 5.0, "keeps up: %.2f" % farthest)
+	equal(one._clips.current_animation, "happy", "glad to catch up")
+	check(not people._walk_together(), "only one stroll for each petting")
+	scene.host.free()
+	Settings.reduced_motion = before

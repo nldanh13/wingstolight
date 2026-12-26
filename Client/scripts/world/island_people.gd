@@ -10,6 +10,8 @@ const PET_GAP: float = 60.0
 const PET_REACH: float = 16.0
 const CHEER_REACH: float = 14.0
 const BREAK: float = 4.0
+## Vuốt xong thì rủ con rồng đi dạo một quãng chừng này mét, ưu tiên quãng dài.
+const STROLLS: PackedFloat32Array = [7.0, 5.0, 3.5]
 
 ## Giãn cách giữa hai lần vuốt rồng; bài kiểm rút ngắn lại.
 static var pet_gap: float = PET_GAP
@@ -25,6 +27,8 @@ var _paths: IslandPaths
 var _dragons: Dictionary[String, DragonView]
 var _rest: Timer = Timer.new()
 var _next_pet: int = 0
+## Con vừa được vuốt, lát nữa đi dạo cùng.
+var _friend: String = ""
 var _opened: bool = false
 
 
@@ -113,6 +117,8 @@ func _wait() -> void:
 func _stroll() -> void:
 	if leader == null or Session.state == null or Settings.reduced_motion or leader.is_walking():
 		return
+	if not _friend.is_empty() and _walk_together():
+		return
 	var state: IslandState = Session.state
 	if Time.get_ticks_msec() >= _next_pet and _visit_dragon():
 		return
@@ -190,7 +196,41 @@ func _pet_asked(id: String, then: Callable) -> void:
 	# Con đang ngủ hay đang làm thì để yên, chỉ xoa nhẹ.
 	if dragon.is_playful():
 		dragon.be_petted(leader.position)
+		_befriend(id)
 	then.call()
+
+
+func _befriend(id: String) -> void:
+	_friend = id
+	_rest.start(PersonModel.LENGTHS[&"pet"] + 0.6)
+
+
+## Đi dạo một quãng, con rồng vừa được vuốt lẽo đẽo theo sau. Người chơi còn mở nút gợi ý của nó thì đợi.
+func _walk_together() -> bool:
+	var dragon: DragonView = _dragons.get(_friend)
+	if dragon == null or dragon.position.distance_to(leader.position) > dragon.arm_length() * 1.6:
+		_friend = ""
+		return false
+	if dragon.is_attended():
+		_rest.start(1.0)
+		return true
+	_friend = ""
+	if not dragon.is_playful():
+		return false
+	var away: Vector3 = (leader.position - dragon.position).normalized()
+	for far: float in STROLLS:
+		for turn: float in [0.0, 0.7, -0.7, 1.4, -1.4]:
+			var spot: Vector3 = leader.position + away.rotated(Vector3.UP, turn + randf_range(-0.2, 0.2)) * far
+			var way: PackedVector3Array = _paths.route(leader.position, spot)
+			# Phải vòng quá nhiều chỗ thì chọn hướng khác.
+			if way.is_empty() or way.size() > 3 or not dragon.stroll_with(leader, way):
+				continue
+			leader.travel(spot, func() -> void:
+				_wait()
+				if is_instance_valid(dragon):
+					leader.look_at_point(dragon.position))
+			return true
+	return false
 
 
 func _pet(id: String) -> void:
@@ -203,6 +243,7 @@ func _pet(id: String) -> void:
 	leader.look_at_point(dragon.position)
 	leader.model.play(&"pet")
 	dragon.be_petted(leader.position)
+	_befriend(id)
 
 
 # ── Thợ xây ─────────────────────────────────────────────────────────────────
