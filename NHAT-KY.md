@@ -201,6 +201,13 @@
 - Trên máy tính, lần mở đầu tiên game tự chuyển cài đặt và lệnh chưa gửi sang thư mục mới.
 - Sau khi cập nhật phải dựng lại máy chủ: `dotnet build -c Release Backend/IslandServer`. Secret ký thử đổi thành `WINGS_TRIAL_KEYSTORE`.
 
+## 27/12/2026 · Trận và đảo có thêm tiếng
+
+- Kỹ năng gây sát thương kêu theo nguyên tố của người đánh: lửa phụt, nước bắn, băng vỡ, sét giật, đất lở… Trước đây cả chín hệ dùng chung một tiếng. Đòn chí mạng nặng hơn đòn thường, các cú liền nhau lệch cao độ một chút.
+- Trùm sắp ra chiêu có tiếng báo riêng, cùng lúc với vùng cảnh báo trên sân.
+- Ban ngày trên đảo có chim gọi nhau và lá xào xạc, ban đêm vẫn là dế. Có bão, xem quần đảo hoặc vào trận thì lặng.
+- Mọi tiếng tự tổng hợp bằng `Client/tools/build-audio.mjs`, thêm khoảng 430 KB.
+
 ## 27/12/2026 · Đảo không khựng khi hiệu ứng hiện lần đầu
 
 - Lần đầu rồng phun, đóng băng bạn hay rơi tõm xuống biển, máy phải dịch cách vẽ mới nên hình đứng lại một nhịp. Nay đảo vẽ sẵn mỗi hiệu ứng một lần dưới mặt đất, vài giây sau khi vào (`first_draw.gd`). Thêm hiệu ứng mới cho đảo có shader riêng thì thêm một dòng vào `FirstDraw.samples()`.

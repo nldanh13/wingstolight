@@ -8,7 +8,7 @@ signal effects_stopped
 ## Từ đầu tới DENIED là tiếng giao diện. Số lớn hơn được ưu tiên khi nhiều cue tới cùng lúc.
 enum Cue {
 	TAP, PRIMARY, PANEL_CLOSE, PANEL_OPEN, DENIED,
-	CHIRP, HIT, SHIELD, HEAL, SKILL, DOWN,
+	CHIRP, HIT, SHIELD, HEAL, SKILL, BLAST, CRIT, DOWN, WARN,
 	FEED, BUILD_START, EGG_START, BATTLE_START, HARVEST, RESEARCH_START, BUILD_DONE, RESEARCH_DONE, LEVEL_UP, HATCH, HATCH_RARE, EVOLVE, REACTION, LOSS, WIN,
 }
 
@@ -35,6 +35,8 @@ const VIBRATIONS: Dictionary[Cue, Vector2] = {
 ## Rồng đói hoặc mệt kêu trầm và chậm hơn (D22.10).
 const WEARY_PITCH: float = 0.84
 const AGE_PITCH: Dictionary[DragonState.Age, float] = {DragonState.Age.BABY: 1.28, DragonState.Age.JUVENILE: 1.0, DragonState.Age.ADULT: 0.8}
+## Đòn trong trận lệch cao độ một chút để nhiều cú liền nhau không kêu y hệt (D22.21).
+const BLOW_SPREAD: float = 0.07
 const SIZE_PITCH: Dictionary[String, float] = {"small": 1.1, "medium": 1.0, "large": 0.86}
 
 var _voices: Array[AudioStreamPlayer] = []
@@ -43,10 +45,11 @@ var _voice_started: PackedInt64Array = []
 var _players: Array[AudioStreamPlayer] = []
 var _playing: int = 0
 var _sea: AudioStreamPlayer
-## Tiếng dế và lá đêm, chồng lên tiếng sóng.
-var _night: AudioStreamPlayer
-var _night_fade: Tween
-var _night_wanted: bool = false
+## Tiếng sống trên đảo, chồng lên tiếng sóng: "day" là chim và lá, "night" là dế và chim đêm (D22.06).
+var _life: Dictionary[String, AudioStreamPlayer] = {}
+var _life_fades: Dictionary[String, Tween] = {}
+## "day", "night" hoặc rỗng khi phải lặng.
+var _life_wanted: String = ""
 var _streams: Dictionary[Cue, AudioStream] = {}
 var _last_ms: Dictionary[Cue, int] = {}
 var _wanted: Array[Cue] = []
@@ -56,6 +59,9 @@ var _dragon_voices: Dictionary[String, AudioStream] = {}
 ## Giọng rồng chỉ dành cho CHIRP trong nhóm yêu cầu đang chờ.
 var _chirp: AudioStream
 var _chirp_pitch: float = 1.0
+var _blasts: Dictionary[String, AudioStream] = {}
+## Nguyên tố của kỹ năng vừa trúng, chỉ dành cho BLAST trong nhóm yêu cầu đang chờ.
+var _blast: String = ""
 var _track: String = ""
 ## Tiếng nền quanh đảo: sóng biển, hoặc gió khi bão tới.
 var _ambience: String = "sea"
@@ -77,8 +83,9 @@ func _ready() -> void:
 	for i: int in 2:
 		_players.append(_player("Music"))
 	_sea = _player("SFX")
-	_night = _player("SFX")
-	_night.stream = _music_stream("night")
+	for time: String in ["day", "night"]:
+		_life[time] = _player("SFX")
+		_life[time].stream = _music_stream(time)
 	for cue_name: String in Cue:
 		var path: String = "res://assets/audio/sfx/%s.ogg" % cue_name.to_lower()
 		if ResourceLoader.exists(path):
@@ -87,6 +94,7 @@ func _ready() -> void:
 		var voice: String = "res://assets/audio/sfx/voice_%s.ogg" % element
 		if ResourceLoader.exists(voice):
 			_dragon_voices[element] = load(voice)
+		_blasts[element] = load("res://assets/audio/sfx/blast_%s.ogg" % element)
 	_clock.wait_time = 60.0
 	_clock.timeout.connect(play_island)
 	add_child(_clock)
@@ -99,9 +107,10 @@ func _ready() -> void:
 
 
 func _notification(what: int) -> void:
-	# Đảo gọi lại [method set_night] vài giây một lần nên khi trở về tiếng đêm tự có.
-	if what == NOTIFICATION_APPLICATION_PAUSED and _night != null:
-		_night.stop()
+	# Đảo gọi lại [method set_night] vài giây một lần nên khi trở về tiếng ngày đêm tự có.
+	if what == NOTIFICATION_APPLICATION_PAUSED:
+		for time: String in _life:
+			_life[time].stop()
 	# Xuống nền thì dừng hẳn; quay lại không phát bù tiếng cũ (D22.34, D22.35).
 	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_RESUMED:
 		_paused = what == NOTIFICATION_APPLICATION_PAUSED
@@ -137,6 +146,7 @@ func _clear_wanted() -> void:
 	_wanted.clear()
 	_chirp = null
 	_chirp_pitch = 1.0
+	_blast = ""
 
 
 ## Gom mọi cue trong một khung hình rồi mới chọn, để một cú chạm mở bảng không kêu hai tiếng.
@@ -165,6 +175,16 @@ func play_weary_dragon(species_id: String, age: DragonState.Age) -> void:
 		return
 	play_dragon(species_id, age)
 	_chirp_pitch *= WEARY_PITCH
+
+
+## Tiếng của một sự kiện trong trận. Kỹ năng gây sát thương kêu theo [param element] của người đánh, như màu của nó trên sân (D22.23).
+func play_blow(event: BattleState.Event, element: String) -> void:
+	var cue: int = battle_cue(event)
+	if cue < 0 or _paused:
+		return
+	if cue == Cue.BLAST:
+		_blast = element
+	play(cue as Cue)
 
 
 ## Các loài cùng nguyên tố lệch nhau vài phần trăm để không kêu y hệt.
@@ -201,17 +221,18 @@ static func choose(wanted: Array[Cue], last_ms: Dictionary[Cue, int], now: int) 
 func _emit(cue: Cue, now: int) -> void:
 	if Settings.vibration and VIBRATIONS.has(cue):
 		Input.vibrate_handheld(int(VIBRATIONS[cue].x), VIBRATIONS[cue].y)
-	if not _streams.has(cue):
+	var dragon: bool = cue == Cue.CHIRP and _chirp != null
+	var stream: AudioStream = _chirp if dragon else _blasts.get(_blast, _streams[Cue.SKILL]) if cue == Cue.BLAST else _streams.get(cue)
+	if stream == null:
 		return
 	var index: int = _take(cue)
 	if index < 0:
 		return
 	_voice_cues[index] = cue
 	_voice_started[index] = now
-	var dragon: bool = cue == Cue.CHIRP and _chirp != null
-	_voices[index].stream = _chirp if dragon else _streams[cue]
+	_voices[index].stream = stream
 	_voices[index].bus = "Voice" if dragon else "SFX"
-	_voices[index].pitch_scale = _chirp_pitch if dragon else 1.0
+	_voices[index].pitch_scale = _chirp_pitch if dragon else randf_range(1.0 - BLOW_SPREAD, 1.0 + BLOW_SPREAD) if cue in [Cue.HIT, Cue.BLAST, Cue.CRIT] else 1.0
 	_voices[index].play()
 
 
@@ -297,31 +318,44 @@ func play_battle() -> void:
 	_clock.stop()
 	_sea.stop()
 	_play_music("battle")
+	set_night(false)
 
 
-## Tiếng đêm trên đảo: lặng khi có bão hoặc khi đang xem quần đảo. Gọi lại nhiều lần không phát lại từ đầu.
+## Tiếng chim ban ngày hoặc tiếng dế ban đêm: lặng khi có bão hoặc khi đang xem quần đảo. Gọi lại nhiều lần không phát lại từ đầu.
 func set_night(dark: bool) -> void:
 	if _paused:
 		return
-	var wanted: bool = dark and _ambience != "storm" and _track != "battle" and not MAP_SCREENS.any(Router.is_open)
-	if wanted == is_night_heard():
+	var quiet: bool = _ambience == "storm" or _track == "battle" or MAP_SCREENS.any(Router.is_open)
+	var wanted: String = "" if quiet else "night" if dark else "day"
+	if wanted == _life_wanted and (wanted.is_empty() or _life[wanted].playing):
 		return
-	if _night_fade != null:
-		_night_fade.kill()
-	_night_fade = create_tween()
-	if wanted:
-		if not _night.playing:
-			_night.volume_linear = 0.0
-			_night.play()
-		_night_fade.tween_property(_night, "volume_linear", 1.0, CROSSFADE_SECONDS)
-	else:
-		_night_fade.tween_property(_night, "volume_linear", 0.0, CROSSFADE_SECONDS)
-		_night_fade.tween_callback(_night.stop)
-	_night_wanted = wanted
+	_life_wanted = wanted
+	for time: String in _life:
+		_fade_life(time, time == wanted)
+
+
+func _fade_life(time: String, wanted: bool) -> void:
+	var player: AudioStreamPlayer = _life[time]
+	if not wanted and not player.playing:
+		return
+	if _life_fades.has(time):
+		_life_fades[time].kill()
+	var fade: Tween = create_tween()
+	_life_fades[time] = fade
+	if wanted and not player.playing:
+		player.volume_linear = 0.0
+		player.play()
+	fade.tween_property(player, "volume_linear", 1.0 if wanted else 0.0, CROSSFADE_SECONDS)
+	if not wanted:
+		fade.tween_callback(player.stop)
 
 
 func is_night_heard() -> bool:
-	return _night_wanted and _night.playing
+	return _life_wanted == "night" and _life["night"].playing
+
+
+func is_day_heard() -> bool:
+	return _life_wanted == "day" and _life["day"].playing
 
 
 ## Nhạc đêm khi trời trên đảo tối (D22.05).
@@ -419,7 +453,9 @@ static func battle_cue(event: BattleState.Event) -> int:
 		return -1
 	if event.amount == 0:
 		return Cue.SHIELD
-	return Cue.HIT if event.skill_id.is_empty() else Cue.SKILL
+	if event.crit:
+		return Cue.CRIT
+	return Cue.HIT if event.skill_id.is_empty() else Cue.BLAST
 
 
 ## Công trình xong khi việc xây biến mất và nhà đã đạt cấp đích. Hủy việc thì không kêu.
