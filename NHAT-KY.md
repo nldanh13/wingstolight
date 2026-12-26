@@ -60,6 +60,17 @@
 - Đòn đánh có lấy đà, chạm đúng lúc trúng rồi thu về. Trúng đòn thì giật lùi. Bàn chân đứng yên trên đất.
 - Hình và màu giữ nguyên, số lần vẽ không tăng. Bật giảm chuyển động thì đứng yên. Chưa thử trên điện thoại thật.
 
+## 27/12/2026 · Rồng tiến hóa lớn lên từ chính nó, hết mào nan quạt
+
+- Rồng đã tiến hóa trước đây đội mào nan quạt, vương miện và vây khối gắn thêm, che mất đầu và lạc với model của Duy Anh. Nay bỏ hết: sừng, mào, tai, cánh, chót đuôi của chính con rồng lớn dần qua ba bậc.
+- Da đổi sắc từ màu của chính loài: nhánh Chiến đấu sâu và lạnh hơn, nhánh Hộ vệ sáng và ấm hơn. Mắt giữ nguyên. Da tiến hóa dùng chung cách tô vẽ tay với hình gốc.
+- Mỗi rồng tiến hóa bớt một lượt vẽ. Vẫn là hình chờ model riêng được duyệt.
+
+## 27/12/2026 · Bảy nhân vật có khuỷu tay và đầu gối
+
+- Thủ lĩnh, thợ xây và bốn nhân vật cốt truyện trước đây tay chân thẳng đơ như que. Nay bước đi co gối nhấc chân, vung tay chùng khuỷu, giơ búa gập tay rồi nện, vẫy bằng cẳng tay, ngồi co gối, nhảy mừng co chân.
+- Bốn khớp mới tách ngay lúc nhập (`import_people.gd`), GLB của họa sĩ và hình dáng, màu giữ nguyên, số lượt vẽ không đổi. Đồ cầm tay theo cẳng tay.
+
 ## 27/12/2026 · Mỗi loài rồng một nét riêng, bóng mềm dưới chân đủ 30 loài
 
 - Theo góp ý của Duy Anh: bóng mềm nằm sát đất dưới chân cả 30 loài, trước đây chỉ 6 loài chạy thử có. Cỡ bóng theo khoảng bàn chân từng loài, đậm nhạt như nhau, rồng nhún thì bóng vẫn nằm yên trên đất.

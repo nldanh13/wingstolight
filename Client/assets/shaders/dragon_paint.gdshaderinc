@@ -11,6 +11,14 @@ instance uniform vec2 gaze = vec2(0.0);
 instance uniform float breath = 0.0;
 uniform vec4 albedo_tint : source_color = vec4(1.0, 1.0, 1.0, 1.0);
 
+group_uniforms Evolution;
+// Rồng tiến hóa: sắc da xoay về phía [evolved_pole] (0 tới 1 quanh vòng màu), xa nhất [evolved_turn] vòng. 0 là hình gốc.
+uniform float evolved_pole = 0.0;
+uniform float evolved_turn = 0.0;
+// Độ rực và độ sáng nhân thêm.
+uniform float evolved_rich = 1.0;
+uniform float evolved_light = 1.0;
+
 group_uniforms HandPainted_Shading;
 // Hắt sáng lạnh dưới tán lá và nắng ấm trên lưng.
 uniform vec4 shadow_tint : source_color = vec4(0.36, 0.49, 0.72, 1.0);
@@ -55,6 +63,19 @@ vec2 look(vec2 at, vec3 tile) {
 	return at - vec2(gaze.x * 0.3, -gaze.y * 0.2) * inside * tile.z;
 }
 
+// Xoay sắc theo hình sin nên hai vùng da cạnh nhau không bao giờ ngả về hai phía khác nhau. Hai mắt giữ nguyên.
+vec3 evolve(vec3 skin, vec2 at) {
+	float eyes = step(distance(at, eye_left.xy), eye_left.z) + step(distance(at, eye_right.xy), eye_right.z);
+	vec4 p = mix(vec4(skin.bg, -1.0, 2.0 / 3.0), vec4(skin.gb, 0.0, -1.0 / 3.0), step(skin.b, skin.g));
+	vec4 q = mix(vec4(p.xyw, skin.r), vec4(skin.r, p.yzx), step(p.x, skin.r));
+	float spread = q.x - min(q.w, q.y);
+	float hue = abs(q.z + (q.w - q.y) / (6.0 * spread + 1e-5));
+	hue += evolved_turn * sin(6.2831853 * (evolved_pole - hue));
+	float rich = clamp(spread / (q.x + 1e-5) * evolved_rich, 0.0, 1.0);
+	vec3 wheel = clamp(abs(fract(hue + vec3(1.0, 2.0 / 3.0, 1.0 / 3.0)) * 6.0 - 3.0) - 1.0, 0.0, 1.0);
+	return mix(min(q.x * evolved_light, 1.0) * mix(vec3(1.0), wheel, rich), skin, min(eyes, 1.0));
+}
+
 // Da ngực và bụng nở theo hơi thở. Không kéo giãn xương, nên cổ, chân và cánh giữ nguyên cỡ.
 void vertex() {
 	VERTEX += NORMAL * (CUSTOM0.x * breath);
@@ -80,6 +101,9 @@ void fragment() {
 	srgb = gene_color(srgb, COLOR.a, vertex_paint ? UV : UV2, !vertex_paint);
 	paint = OUTPUT_IS_SRGB ? srgb : to_linear(srgb);
 #endif
+	if (evolved_turn > 0.0) {
+		paint = evolve(paint, UV);
+	}
 	paint = mix(paint, mix(vec3(0.115, 0.020, 0.026), vec3(0.58, 0.150, 0.150), step(2.0, UV.x)), mouth);
 	ALBEDO = mix(paint * albedo_tint.rgb, vec3(1.0), hit_flash * 0.72);
 

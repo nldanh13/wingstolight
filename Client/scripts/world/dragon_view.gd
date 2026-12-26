@@ -115,7 +115,6 @@ func _ready() -> void:
 	_rest.timeout.connect(_next)
 	add_child(_rest)
 	Settings.reduced_motion_changed.connect(_on_motion_changed)
-	Settings.changed.connect(_adjust_ornaments)
 	# Mở đảo ra thì ai đang làm đã ở sẵn chỗ làm.
 	position = _place()
 	_arrive()
@@ -198,22 +197,11 @@ func _dress(state: DragonState) -> void:
 	_model.rest = pose
 	_model.calm = TemperRules.IDLE[_activity]
 	RarityGlow.dress(_model, state)
-	_adjust_ornaments()
 	add_child(_model)
 	step_sound = footfall(Catalog.p1().species(state.species_id), _age)
 	_clips = _model.find_child("Clips", true, false)
 	_target = WorldTarget.new(WorldTarget.Kind.DRAGON, dragon_id, Vector3(TOUCH.x, maxf(_model.height * 0.9, TOUCH.y), TOUCH.z))
 	add_child(_target)
-
-
-## Chỉ giảm chi tiết mào, bờm và chót đuôi trên đảo. Đổi lưới thân sớm làm mất đốm sáng ở mắt.
-func _adjust_ornaments() -> void:
-	if _form.is_empty():
-		return
-	var extras: MeshInstance3D = _model.find_child("Evolved", true, false)
-	if extras != null:
-		var quality := PaceKeeper.level(Settings.quality, PaceKeeper.memory())
-		extras.lod_bias = 0.6 if quality == PaceKeeper.LOW else 1.0
 
 
 func height() -> float:
