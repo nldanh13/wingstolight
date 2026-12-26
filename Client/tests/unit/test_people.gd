@@ -254,12 +254,15 @@ func test_offscreen_builder_keeps_moving_after_leaving_the_job() -> void:
 	Settings.reduced_motion = before
 
 
-func test_every_look_is_one_mesh_on_seven_bones() -> void:
+func test_every_look_is_one_mesh_with_elbows_and_knees() -> void:
 	for look: PersonModel.Look in PersonModel.Look.values():
 		var person: PersonModel = PersonModel.new(look)
 		var body: MeshInstance3D = person.get_node("Skeleton/Body")
 		equal(body.mesh.get_surface_count(), 1)
 		equal((person.get_node("Skeleton") as Skeleton3D).get_bone_count(), PersonModel.NAMES.size())
+		var used: PackedInt32Array = body.mesh.surface_get_arrays(0)[Mesh.ARRAY_BONES]
+		for bone: int in range(PersonModel.Bone.FORE_L, PersonModel.NAMES.size()):
+			check(used.has(bone), "%s moves no skin" % PersonModel.NAMES[bone])
 		check(absf(body.mesh.get_aabb().end.y - PersonModel.HEIGHT) < 0.15, "height %.2f" % body.mesh.get_aabb().end.y)
 		person.free()
 

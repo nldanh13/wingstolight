@@ -1,22 +1,23 @@
 class_name PersonModel
 extends Node3D
 ## Người trên đảo theo model của họa sĩ (tools/import_people.gd): thủ lĩnh hai mẫu, thợ xây và bốn nhân vật cốt truyện.
-## Cả người là một lưới bám bảy xương nên chỉ tốn một lượt vẽ, thêm một lượt nếu cầm đồ hoặc quàng khăn. Mặt quay về +Z như rồng.
+## Cả người là một lưới bám mười một xương nên chỉ tốn một lượt vẽ, thêm một lượt nếu cầm đồ hoặc quàng khăn. Mặt quay về +Z như rồng.
 
 ## Bốn mẫu cuối là Bà Mây lái đò, Cả Đẽo thợ cả, Thầy Lục giữ sổ và Ngàn gác đỉnh gió. Thứ tự khớp PER_01 đến PER_07.
 enum Look { LEADER_F, LEADER_M, BUILDER, FERRY, CARVER, SCRIBE, WATCHER }
-enum Bone { HIPS, CHEST, HEAD, ARM_L, ARM_R, LEG_L, LEG_R }
+enum Bone { HIPS, CHEST, HEAD, ARM_L, ARM_R, LEG_L, LEG_R, FORE_L, FORE_R, SHIN_L, SHIN_R }
 
 const HEIGHT: float = 1.75
-const NAMES: PackedStringArray = ["hips", "chest", "head", "arm_l", "arm_r", "leg_l", "leg_r"]
-const PARENTS: PackedInt32Array = [-1, 0, 1, 1, 1, 0, 0]
+const ELBOW_LOOSE: float = 10.0
+const NAMES: PackedStringArray = ["hips", "chest", "head", "arm_l", "arm_r", "leg_l", "leg_r", "fore_l", "fore_r", "shin_l", "shin_r"]
+const PARENTS: PackedInt32Array = [-1, 0, 1, 1, 1, 0, 0, 3, 4, 5, 6]
 const FOLDER: String = "res://assets/models/people/"
 const HIPS_AT: Vector3 = Vector3(0, 0.46, 0)
 ## Đồ cầm tay có model riêng: tên, xương, chỗ đặt khi buông tay.
 const HELD: Dictionary[Look, Array] = {
-	Look.FERRY: ["PER_P1", Bone.ARM_L, Vector3(0.27, 0.17, 0.04)],
-	Look.SCRIBE: ["PER_P2", Bone.ARM_L, Vector3(0.3, 0.44, 0.1)],
-	Look.WATCHER: ["PER_P3", Bone.ARM_R, Vector3(-0.36, 0.0, 0.08)],
+	Look.FERRY: ["PER_P1", Bone.FORE_L, Vector3(0.27, 0.17, 0.04)],
+	Look.SCRIBE: ["PER_P2", Bone.FORE_L, Vector3(0.3, 0.44, 0.1)],
+	Look.WATCHER: ["PER_P3", Bone.FORE_R, Vector3(-0.36, 0.0, 0.08)],
 }
 ## Trang phục ngày lễ là ảnh màu khác trên cùng lưới; khăn theo mùa quàng thêm ở cổ.
 const DYED: Dictionary[String, String] = {"outfit.holiday.tet": "tet", "outfit.holiday.halloween": "halloween", "outfit.holiday.christmas": "christmas"}
@@ -71,7 +72,7 @@ func _init(look: Look, outfit: String = "") -> void:
 		var held: Array = HELD[look]
 		_attach(load("%s%s.res" % [FOLDER, held[0]]), held[1], (held[2] as Vector3) - joints[held[1]])
 	elif look == Look.BUILDER or look == Look.CARVER:
-		_attach(_thing(str(look)), Bone.ARM_R, Vector3.ZERO)
+		_attach(_thing(str(look)), Bone.FORE_R, joints[Bone.ARM_R] - joints[Bone.FORE_R])
 	if SCARVES.has(outfit):
 		_attach(_thing(outfit), Bone.CHEST, -joints[Bone.CHEST])
 	if _clips == null:
@@ -172,7 +173,8 @@ static func _animation(clip: StringName) -> Animation:
 	return made
 
 
-## Góc từng xương theo độ, rồi độ nhấc của hông, ở phần [param u] của clip. Tay và chân đưa ra trước là góc x âm.
+## Góc từng xương theo độ, rồi độ nhấc của hông, ở phần [param u] của clip. Tay và chân đưa ra trước là góc x âm;
+## khuỷu gập là x âm, gối gập là x dương.
 static func pose_at(clip: StringName, u: float) -> PackedVector3Array:
 	var out: PackedVector3Array = []
 	out.resize(NAMES.size() + 1)
@@ -181,73 +183,110 @@ static func pose_at(clip: StringName, u: float) -> PackedVector3Array:
 	var ease_in: float = smoothstep(0.0, 0.2, u) * (1.0 - smoothstep(0.8, 1.0, u))
 	out[Bone.ARM_L] = Vector3(0, 0, 9)
 	out[Bone.ARM_R] = Vector3(0, 0, -9)
+	# Tay buông tự nhiên thì khuỷu vẫn hơi chùng.
+	out[Bone.FORE_L] = Vector3(-ELBOW_LOOSE, 0, 0)
+	out[Bone.FORE_R] = Vector3(-ELBOW_LOOSE, 0, 0)
 	match clip:
 		&"idle":
 			out[Bone.CHEST] = Vector3(1.5 * wave, 0, 0)
 			out[Bone.HEAD] = Vector3(-1.5 * wave, 9 * sin(TAU * u + 0.6) * absf(sin(PI * u)), 0)
 			out[Bone.ARM_L].x = 3 * wave
 			out[Bone.ARM_R].x = -3 * wave
+			out[Bone.FORE_L].x -= 4 + 4 * wave
+			out[Bone.FORE_R].x -= 4 - 4 * wave
 		&"walk":
-			out[Bone.LEG_L] = Vector3(-30 * wave, 0, 0)
-			out[Bone.LEG_R] = Vector3(30 * wave, 0, 0)
+			_stride(out, u, 30, 46)
 			out[Bone.ARM_L].x = 26 * wave
 			out[Bone.ARM_R].x = -26 * wave
+			# Tay đưa ra trước thì khuỷu gập hơn.
+			out[Bone.FORE_L].x = -18 + 10 * wave
+			out[Bone.FORE_R].x = -18 - 10 * wave
 			out[Bone.CHEST] = Vector3(4, 6 * wave, 0)
 			out[Bone.HEAD] = Vector3(-3, -5 * wave, 0)
 			out[NAMES.size()].y = 0.035 * absf(cos(TAU * u)) - 0.03
 		&"hammer":
-			# Vung lên chậm, nện xuống nhanh, nảy nhẹ.
+			# Vung lên chậm, nện xuống nhanh, nảy nhẹ. Khuỷu gập lúc giơ, duỗi ra lúc nện.
 			var swing: float = smoothstep(0.0, 0.42, u) if u < 0.42 else 1.0 - smoothstep(0.42, 0.56, u)
-			out[Bone.ARM_R] = Vector3(-50 - 95 * swing, 0, -8 - 22 * swing)
-			out[Bone.ARM_L] = Vector3(-38 - 10 * swing, 0, 12)
+			out[Bone.ARM_R] = Vector3(-42 - 100 * swing, 0, -8 - 20 * swing)
+			out[Bone.FORE_R] = Vector3(-18 - 30 * swing, 0, 0)
+			out[Bone.ARM_L] = Vector3(-26 - 8 * swing, 0, 12)
+			out[Bone.FORE_L] = Vector3(-42 - 8 * swing, 0, 0)
 			out[Bone.CHEST] = Vector3(12 - 14 * swing, -6 * swing, 0)
 			out[Bone.HEAD] = Vector3(8 + 4 * swing, 0, 0)
-			out[Bone.LEG_L] = Vector3(-12, 0, 0)
-			out[Bone.LEG_R] = Vector3(12, 0, 0)
-			out[NAMES.size()].y = -0.02
+			out[Bone.LEG_L] = Vector3(-20, 0, 0)
+			out[Bone.LEG_R] = Vector3(8, 0, 0)
+			out[Bone.SHIN_L] = Vector3(20 - 8 * swing, 0, 0)
+			out[Bone.SHIN_R] = Vector3(10 - 6 * swing, 0, 0)
+			out[NAMES.size()].y = -0.02 + 0.01 * swing
 		&"carry":
-			# Bước ngắn, tay phải giữ bó gỗ trên vai.
-			out[Bone.LEG_L] = Vector3(-24 * wave, 0, 0)
-			out[Bone.LEG_R] = Vector3(24 * wave, 0, 0)
+			# Bước ngắn, tay phải gập lên giữ bó gỗ trên vai.
+			_stride(out, u, 24, 36)
 			out[Bone.ARM_L].x = 18 * wave
-			out[Bone.ARM_R] = Vector3(-115, 0, -28)
+			out[Bone.FORE_L].x = -24 + 10 * wave
+			out[Bone.ARM_R] = Vector3(-62, 0, -26)
+			out[Bone.FORE_R] = Vector3(-98, 0, 0)
 			out[Bone.CHEST] = Vector3(6, 0, 3 * wave)
 			out[NAMES.size()].y = 0.03 * absf(cos(TAU * u)) - 0.03
 		&"rest":
-			# Ngồi duỗi chân, thở đều.
-			out[Bone.LEG_L] = Vector3(-84, -14, 0)
-			out[Bone.LEG_R] = Vector3(-84, 14, 0)
-			out[Bone.ARM_L] = Vector3(28, 0, 16)
-			out[Bone.ARM_R] = Vector3(28, 0, -16)
+			# Ngồi co gối, chống tay ra sau, thở đều.
+			out[Bone.LEG_L] = Vector3(-104, -14, 0)
+			out[Bone.LEG_R] = Vector3(-98, 14, 0)
+			out[Bone.SHIN_L] = Vector3(48, 0, 0)
+			out[Bone.SHIN_R] = Vector3(34, 0, 0)
+			out[Bone.ARM_L] = Vector3(34, 0, 16)
+			out[Bone.ARM_R] = Vector3(34, 0, -16)
 			out[Bone.CHEST] = Vector3(-10 + 2 * wave, 0, 0)
 			out[Bone.HEAD] = Vector3(6, 6 * wave, 0)
 			out[NAMES.size()].y = -0.33
 		&"wave":
-			out[Bone.ARM_R] = Vector3(-8 * ease_in, 0, lerpf(-9, -128 + 18 * sin(TAU * 3 * u), ease_in))
+			# Cánh tay giơ ngang, cẳng tay vẫy.
+			out[Bone.ARM_R] = Vector3(-14 * ease_in, 0, lerpf(-9, -114, ease_in))
+			out[Bone.FORE_R] = Vector3(lerpf(-ELBOW_LOOSE, 0, ease_in), 0, (-34 + 28 * sin(TAU * 3 * u)) * ease_in)
 			out[Bone.HEAD] = Vector3(-4, 0, 7) * ease_in
 			out[Bone.CHEST] = Vector3(0, 0, 3) * ease_in
 		&"pet":
-			out[Bone.ARM_R] = Vector3(lerpf(0, -82 + 12 * sin(TAU * 3 * u), ease_in), 14 * ease_in * sin(TAU * 3 * u), -9)
+			out[Bone.ARM_R] = Vector3(lerpf(0, -58 + 8 * sin(TAU * 3 * u), ease_in), 14 * ease_in * sin(TAU * 3 * u), -9)
+			out[Bone.FORE_R].x = lerpf(-ELBOW_LOOSE, -30 - 14 * sin(TAU * 3 * u), ease_in)
 			out[Bone.CHEST] = Vector3(12, 0, 0) * ease_in
 			out[Bone.HEAD] = Vector3(-8, 0, 6) * ease_in
+			for leg: int in 2:
+				out[Bone.LEG_L + leg].x = -10 * ease_in
+				out[Bone.SHIN_L + leg].x = 20 * ease_in
+			out[NAMES.size()].y = -0.008 * ease_in
 		&"talk":
 			# Hai nhịp tay ra hiệu, đầu gật theo.
-			out[Bone.ARM_R] = Vector3(lerpf(0, -48 + 16 * sin(TAU * 2 * u), ease_in), 0, -9 - 14 * ease_in)
-			out[Bone.ARM_L] = Vector3(lerpf(0, -26 + 12 * sin(TAU * 2 * u + 2.0), ease_in), 0, 9 + 10 * ease_in)
+			out[Bone.ARM_R] = Vector3(lerpf(0, -22 + 8 * sin(TAU * 2 * u), ease_in), 0, -9 - 12 * ease_in)
+			out[Bone.FORE_R].x = lerpf(-ELBOW_LOOSE, -62 + 24 * sin(TAU * 2 * u), ease_in)
+			out[Bone.ARM_L] = Vector3(lerpf(0, -12 + 6 * sin(TAU * 2 * u + 2.0), ease_in), 0, 9 + 8 * ease_in)
+			out[Bone.FORE_L].x = lerpf(-ELBOW_LOOSE, -44 + 18 * sin(TAU * 2 * u + 2.0), ease_in)
 			out[Bone.HEAD] = Vector3(4 * sin(TAU * 3 * u), 7 * sin(TAU * u), 0) * ease_in
 			out[Bone.CHEST] = Vector3(3, 0, 0) * ease_in
 		&"point":
-			out[Bone.ARM_R] = Vector3(lerpf(0, -95, ease_in), 0, -9)
+			out[Bone.ARM_R] = Vector3(lerpf(0, -92, ease_in), 0, -9)
+			out[Bone.FORE_R].x = lerpf(-ELBOW_LOOSE, -2, ease_in)
 			out[Bone.HEAD] = Vector3(-5, 0, 0) * ease_in
 		&"cheer":
 			var hop: float = absf(sin(TAU * u)) * ease_in
-			out[Bone.ARM_L] = Vector3(0, 0, lerpf(9, 132 - 14 * hop, ease_in))
-			out[Bone.ARM_R] = Vector3(0, 0, lerpf(-9, -132 + 14 * hop, ease_in))
+			out[Bone.ARM_L] = Vector3(0, 0, lerpf(9, 104 + 10 * hop, ease_in))
+			out[Bone.ARM_R] = Vector3(0, 0, lerpf(-9, -104 - 10 * hop, ease_in))
+			out[Bone.FORE_L] = Vector3(lerpf(-ELBOW_LOOSE, 0, ease_in), 0, (52 - 34 * hop) * ease_in)
+			out[Bone.FORE_R] = Vector3(lerpf(-ELBOW_LOOSE, 0, ease_in), 0, (-52 + 34 * hop) * ease_in)
 			out[Bone.HEAD] = Vector3(-10, 0, 0) * ease_in
-			out[Bone.LEG_L] = Vector3(-14 * hop, 0, 0)
-			out[Bone.LEG_R] = Vector3(14 * hop, 0, 0)
+			# Nhảy lên thì co chân.
+			out[Bone.LEG_L] = Vector3(-22 * hop, 0, 0)
+			out[Bone.LEG_R] = Vector3(-6 * hop, 0, 0)
+			out[Bone.SHIN_L] = Vector3(44 * hop, 0, 0)
+			out[Bone.SHIN_R] = Vector3(36 * hop, 0, 0)
 			out[NAMES.size()].y = 0.2 * hop
 	return out
+
+
+## Hai chân bước so le: chân đang đưa ra trước thì co gối cho bàn chân rời đất, chân trụ gần như thẳng.
+static func _stride(out: PackedVector3Array, u: float, reach: float, lift: float) -> void:
+	for leg: int in 2:
+		var side: float = 1.0 - 2.0 * leg
+		out[Bone.LEG_L + leg] = Vector3(-reach * side * sin(TAU * u), 0, 0)
+		out[Bone.SHIN_L + leg] = Vector3(4 + lift * maxf(0.0, side * cos(TAU * u + 0.35)), 0, 0)
 
 
 # ── Đồ mang theo ───────────────────────────────────────────────────────────

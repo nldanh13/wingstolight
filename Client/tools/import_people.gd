@@ -1,11 +1,16 @@
 extends SceneTree
 ## Đổi art/people/PER_*.glb (người đã gắn xương bằng tools/art/rig_person.py) và đồ cầm tay thành lưới ở assets/models/people.
 ## Chạy: godot --headless --path <thư mục client> -s res://tools/import_people.gd [-- PER_01 ...]
-## Lưới của người mang theo khớp trong meta "joints", đúng thứ tự PersonModel.NAMES.
+## Lưới của người mang theo khớp trong meta "joints", đúng thứ tự PersonModel.NAMES: bảy xương của GLB, rồi hai khuỷu tay và
+## hai đầu gối được tách thêm ở đây.
 
 const SOURCE: String = "res://art/people/"
 const TARGET: String = "res://assets/models/people/"
 const NAMES: PackedStringArray = ["hips", "chest", "head", "arm_l", "arm_r", "leg_l", "leg_r"]
+## Tay và chân được gập thêm: xương trên, độ cao khớp gập, nửa quãng da uốn quanh khớp (mét).
+const ELBOW: float = 0.63
+const KNEE: float = 0.2
+const BENDS: Array[Array] = [[3, ELBOW, 0.07], [4, ELBOW, 0.07], [5, KNEE, 0.05], [6, KNEE, 0.05]]
 const MAX_TRIANGLES: int = 3000
 const PICTURE_IMPORT: String = """[remap]
 
@@ -71,16 +76,60 @@ func _read(id: String) -> Dictionary:
 				scene.free()
 				return _fail("%s: thiếu xương %s" % [id, title])
 			joints.append(skeleton.get_bone_global_rest(bone).origin)
-		out["joints"] = joints
 		var held: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
 		for i: int in held.size():
 			var bind: StringName = body.skin.get_bind_name(held[i])
 			held[i] = NAMES.find(bind if not bind.is_empty() else StringName(skeleton.get_bone_name(body.skin.get_bind_bone(held[i]))))
 		arrays[Mesh.ARRAY_BONES] = held
+		_bend(arrays, joints)
+		out["joints"] = joints
 	var picture: Image = (body.mesh.surface_get_material(0) as BaseMaterial3D).albedo_texture.get_image()
 	scene.free()
 	_keep(picture, id)
 	return out
+
+
+## Chia phần da dưới khuỷu và dưới gối cho bốn xương mới nối tiếp danh sách, thêm khớp của chúng vào [param joints].
+func _bend(arrays: Array, joints: PackedVector3Array) -> void:
+	var spots: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+	var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+	var wide: int = bones.size() / spots.size()
+	for i: int in BENDS.size():
+		var upper: int = BENDS[i][0]
+		var height: float = BENDS[i][1]
+		var soft: float = BENDS[i][2]
+		var middle: Vector3 = Vector3.ZERO
+		var mass: float = 0.0
+		for v: int in spots.size():
+			for k: int in wide:
+				var at: int = v * wide + k
+				if bones[at] != upper or weights[at] <= 0.0:
+					continue
+				if absf(spots[v].y - height) < soft:
+					middle += spots[v] * weights[at]
+					mass += weights[at]
+				var share: float = weights[at] * smoothstep(height + soft, height - soft, spots[v].y)
+				# Đỉnh nào cũng còn chỗ trống, hoặc nhường chỗ của xương nhẹ nhất.
+				var free: int = -1
+				for other: int in range(v * wide, v * wide + wide):
+					if other != at and (free < 0 or weights[other] < weights[free]):
+						free = other
+				if share <= weights[free]:
+					continue
+				weights[at] -= share
+				weights[free] = share
+				bones[free] = NAMES.size() + i
+				break
+		joints.append(Vector3(middle.x / mass if mass > 0.0 else joints[upper].x, height, 0))
+	for v: int in spots.size():
+		var sum: float = 0.0
+		for k: int in wide:
+			sum += weights[v * wide + k]
+		for k: int in wide:
+			weights[v * wide + k] /= sum
+	arrays[Mesh.ARRAY_BONES] = bones
+	arrays[Mesh.ARRAY_WEIGHTS] = weights
 
 
 func _keep(picture: Image, title: String) -> void:
