@@ -13,6 +13,12 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 27/12/2026 · Kết quả trận có mặt cả đội rồng
+
+- Mỗi rồng một thẻ với chân dung lớn, phần gây, nhận, hồi máu và thanh XP, thay cho bảng số. Đội một, hai rồng dùng thẻ nằm ngang. Lên cấp thì chân dung có nhãn cấp mới.
+- Thắng thì thời gian trận đứng cạnh ruy băng, nên đội năm rồng vẫn thấy trọn ở cỡ chữ thường.
+- Tab Trang trí của màn Xây không còn tràn ngang khi chữ dài.
+
 ## 27/12/2026 · Màn Chế tạo có cảnh đặt món đồ
 
 - Món đang chọn đặt trên gốc cây giữa cảnh đảo (`CraftStand`), tự cao thấp theo chỗ còn trống nên nguyên liệu và giá luôn thấy đủ ở cỡ chữ thường.
