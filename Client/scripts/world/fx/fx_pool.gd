@@ -13,6 +13,8 @@ const GRAIN: Texture2D = preload("res://assets/models/fire_noise.tres")
 const COMET_LONG: float = 3.0
 ## Luồng phun lùi ra sau thân mục tiêu chừng này mét theo tia nhìn, nên dáng mục tiêu luôn nằm trên lửa.
 const BEHIND: float = -0.35
+## Tiếng gầm toả rộng nên phải nhấc hẳn về phía camera, không thì nửa dưới chìm vào mặt đất.
+const AHEAD: float = 3.0
 ## Hình đứng vẽ trên tấm vuông, các hình đứng khác hẹp hơn một chút.
 const SQUARE: PackedStringArray = ["shard"]
 ## Khối đặc mọc sau lưng mục tiêu, để không che nó.
@@ -116,7 +118,7 @@ func breathe(figure: String, mouth: Callable, to: Callable, half: float, kind: F
 	var stand: Callable = func() -> Transform3D:
 		var from: Vector3 = mouth.call()
 		var end: Vector3 = to.call()
-		return _between(from, end, half, BEHIND)
+		return _between(from, end, half, AHEAD if figure == "roar" else BEHIND)
 	_hold(_play(figure, stand.call(), kind, seconds, delay), stand, seconds, delay)
 
 
