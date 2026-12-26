@@ -7,7 +7,7 @@ const Specs := preload("dragon_specs.gd")
 const Import := preload("dragon_import.gd")
 const FPS: float = 30.0
 
-const LENGTHS: Dictionary[String, float] = {"idle": 6.0, "walk": 0.8, "eat": 1.8, "happy": 1.5, "attack": 1.0, "hit": 0.3, "defeat": 1.2, "sleep": 4.0, "work": 2.0, "dangle": 1.2, "swim": 0.9, "breathe": 1.2, "guard": 2.4, "fly": 1.5, "idle_sit": 7.0}
+const LENGTHS: Dictionary[String, float] = {"idle": 6.0, "walk": 0.8, "eat": 1.8, "happy": 1.5, "attack": 1.0, "hit": 0.3, "defeat": 1.2, "sleep": 4.0, "work": 2.0, "dangle": 1.2, "swim": 0.9, "breathe": 1.2, "guard": 4.8, "fly": 1.5, "idle_sit": 7.0}
 const LOOPS: PackedStringArray = ["idle", "walk", "sleep", "work", "idle_restless", "idle_lazy", "walk_young", "walk_tired", "sleep_left", "sleep_right", "dangle", "swim", "guard", "fly", "idle_sit"]
 ## Cánh chỉ giang khi mừng, đánh, dọa hay vươn vai; còn lại khép theo mức này. Clip viết sẵn không có ở đây thì khép hờ.
 const FOLDED: Dictionary[String, float] = {
@@ -259,7 +259,7 @@ static func _lungs(clip: String, part: float, length: float) -> float:
 	match clip:
 		"sleep", "sleep_left", "sleep_right": return 1.2 * (0.5 - 0.5 * cos(TAU * part))
 		"walk", "walk_young", "walk_tired", "swim": return 0.45 * _breath(part)
-		"guard": return 0.35 + 0.5 * _breath(part * 2.0)
+		"guard": return 0.35 + 0.5 * _breath(part * 4.0)
 		# Hít đầy ngực rồi dồn hết hơi ra theo đòn.
 		"breathe": return _key(part, [Vector2(0, 0), Vector2(0.24, 1.45), Vector2(0.32, 1.5), Vector2(0.8, -0.45), Vector2(1, 0)])
 		"attack": return _key(part, [Vector2(0, 0), Vector2(0.36, 0.9), Vector2(0.52, -0.3), Vector2(1, 0)])
@@ -368,8 +368,10 @@ func _mood(clip: String, t: float, part: float) -> void:
 			_gape(_key(t, [Vector2(0, 0), Vector2(0.3, 5), Vector2(0.38, 2), Vector2(0.5, 31), Vector2(0.95, 28), Vector2(1.08, 6), Vector2(1.2, 0)]) + 1.5 * sin(TAU * 11.0 * t) * _key(t, [Vector2(0.48, 0), Vector2(0.56, 1), Vector2(0.9, 1), Vector2(0.98, 0)]))
 			_ears(_key(t, [Vector2(0, 0), Vector2(0.3, 12), Vector2(0.5, -30), Vector2(0.95, -28), Vector2(1.2, 0)]))
 		"guard":
-			_gape(8.0 + 4.0 * breath)
-			_ears(-22.0 + 4.0 * breath)
+			# Gầm gừ lúc nhô tới dọa, tai cụp sát; khi rình thì tai lật ra trước nghe ngóng.
+			var menace: float = _menace(t)
+			_gape(5.0 + 4.0 * _breath(part * 4.0) + menace * (13.0 + 2.5 * sin(TAU * t * 9.0)))
+			_ears(-16.0 - 16.0 * menace + 20.0 * _key(t, [Vector2(3.2, 0), Vector2(3.4, 1), Vector2(4.1, 0.8), Vector2(4.5, 0)]), _twitch(t, 1.0), _twitch(t, 4.2))
 		"dangle":
 			_gape(12.0 + 7.0 * sin(TAU * part * 2.0))
 			_ears(-6.0 + 14.0 * sin(TAU * part - 0.7))
@@ -406,6 +408,11 @@ func _mood(clip: String, t: float, part: float) -> void:
 			# Còn lại là các dáng thư thả: nose_touch, stretch, idle_restless, idle_lazy.
 			_gape(6.0 * sin(PI * part) * (0.5 + 0.5 * sin(TAU * part * 2.0)))
 			_ears(-12.0 * sin(PI * part), _twitch(part, 0.3), _twitch(part, 0.6))
+
+
+## Cú nhô tới dọa của thế thủ, một lần mỗi vòng.
+static func _menace(t: float) -> float:
+	return _key(t, [Vector2(1.75, 0), Vector2(2.0, 1.08), Vector2(2.15, 1), Vector2(2.7, 0.9), Vector2(3.2, 0)])
 
 
 ## Một cái giật tai ở giây [param at].
@@ -662,25 +669,28 @@ func _take(clip: String, t: float, part: float) -> void:
 			_flap(34.0 * fill - 10.0 * blow + 3.0 * tremble)
 			_whip(t, 0.05, func(at: float) -> Vector2: return Vector2(10.0, 0) * _key(at, [Vector2(0, 0), Vector2(0.33, 1), Vector2(0.52, -0.9), Vector2(0.8, -0.3), Vector2(1.0, 0)]) + Vector2(0, 7.0 * sin(TAU * at * 1.6) * blow))
 		"guard":
-			# Thế thủ: hạ thấp trọng tâm, vai chùng, mắt không rời đối thủ, đuôi ve vẩy; hai nhịp thở gấp mỗi vòng.
-			var breath: float = _breath(part * 2.0)
-			var sway: float = sin(TAU * part)
-			_lift = Vector3(0.028 * sway, -0.035 + 0.012 * breath, -0.03)
-			_turn(_base(), 2.0, 2.0 * sway, 1.5 * sway)
-			_turn("chest", -7.0 + 2.5 * breath, -2.0 * sway, -2.0 * sway)
+			# Thế thủ: hạ thấp trọng tâm, dồn chân qua lại hai lần mỗi vòng, giữa vòng nhô tới dọa một cái rồi thu về rình.
+			var breath: float = _breath(part * 4.0)
+			var sway: float = sin(TAU * part * 2.0)
+			var menace: float = _menace(t)
+			var coil: float = _key(t, [Vector2(1.3, 0), Vector2(1.7, 1), Vector2(1.95, 0), Vector2(4.8, 0)])
+			_lift = Vector3(0.05 * sway, -0.03 - 0.018 * absf(sway) + 0.012 * breath - 0.03 * coil, -0.03 - 0.05 * coil + 0.085 * menace)
+			_turn(_base(), 2.0 + 3.0 * coil - 3.0 * menace, 3.5 * sway, 3.0 * sway)
+			_turn("chest", -6.0 + 3.0 * breath + 5.0 * coil - 5.0 * menace, -4.0 * sway, -3.5 * sway)
 			if _rig == Specs.Rig.HEAVY:
-				# Loài giáp nặng cúi đầu chìa sừng.
-				_neck(-13.0 + 1.5 * breath, -2.0 * sway)
-				_turn("head", -5.0, -1.0 * sway, 1.5 * sway)
+				# Loài giáp nặng cúi đầu chìa sừng, dọa thì hất sừng lên.
+				_neck(-13.0 + 1.5 * breath + 8.0 * coil - 5.0 * menace, -3.0 * sway)
+				_turn("head", -5.0 - 6.0 * coil + 12.0 * menace, -2.0 * sway, 3.0 * sway)
 			elif feathered:
-				# Chim rụt cổ về chữ S và xoè cánh doạ.
-				_neck(17.0 - 2.0 * breath, -2.0 * sway)
-				_turn("head", -9.0, -1.0 * sway, 3.0 * sway)
+				# Chim rụt cổ về chữ S, dọa thì vươn cổ và xoè cánh.
+				_neck(17.0 - 2.0 * breath + 6.0 * coil - 20.0 * menace, -3.0 * sway)
+				_turn("head", -9.0 - 4.0 * coil + 14.0 * menace, -2.0 * sway, 6.0 * sway)
 			else:
-				_neck(-9.0 + 2.0 * breath, -2.0 * sway)
-				_turn("head", 14.0 - 1.5 * breath, -1.0 * sway, 2.0 * sway)
-			_flap((20.0 if feathered else 14.0) + 5.0 * breath)
-			_whip(t, 0.12, func(at: float) -> Vector2: return Vector2(7.0, 15.0 * heavy * sin(TAU * at / 1.2)))
+				_neck(-9.0 + 2.0 * breath + 9.0 * coil - 7.0 * menace, -3.0 * sway)
+				_turn("head", 14.0 - 1.5 * breath - 8.0 * coil + 3.0 * menace, -2.0 * sway, 4.0 * sway)
+			_flap((20.0 if feathered else 14.0) + 5.0 * breath - 8.0 * coil + (22.0 if feathered else 15.0) * menace)
+			# Đuôi ve vẩy chậm, quất mạnh một cái theo cú dọa.
+			_whip(t, 0.12, func(at: float) -> Vector2: return Vector2(7.0 + 9.0 * _menace(at), 17.0 * heavy * sin(TAU * at / 2.4) + 20.0 * heavy * sin(TAU * at / 0.8) * _menace(at)))
 		"idle_sit":
 			# Ngồi chơi: hông và lưng do dragon_feet.gd hạ xuống. Thở sâu, nhìn quanh lâu, có lúc nghiêng đầu nghe ngóng.
 			var breath: float = _breath(part * 2.0)
