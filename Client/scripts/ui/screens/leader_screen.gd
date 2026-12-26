@@ -286,6 +286,7 @@ func _titles(state: IslandState) -> void:
 	for id: String in owned:
 		var worn: bool = state.account.equipped_title == id
 		var line: HBoxContainer = UiKit.row()
+		line.add_child(_medal(AchievementRules.event_of(id)))
 		var name: Label = UiKit.trimmed(UiKit.label(AchievementRules.title_of(id), "HeadingLabel"))
 		name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		line.add_child(name)
@@ -327,15 +328,26 @@ func _title_ahead(series: Catalog.Achievement, step: Catalog.Milestone, state: I
 	info.add_child(UiKit.paragraph(I18n.t("ui.godot.ach.goal." + series.event, {"n": I18n.number(step.goal)}), "SoftLabel", 100))
 	var text: String = I18n.t("ui.leader.ready") if have == step.goal else "%s / %s" % [I18n.number(have), I18n.number(step.goal)]
 	info.add_child(UiKit.bar(float(have) / step.goal, text))
-	var cell: Button = UiKit.cell(info, _select.bind("achievements"))
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var line: HBoxContainer = UiKit.row(12)
+	line.add_child(_medal(series.event))
+	line.add_child(info)
+	var cell: Button = UiKit.cell(line, _select.bind("achievements"))
 	cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	cell.accessibility_name = "%s, %s" % [AchievementRules.title_of(step.id), text]
 	return cell
 
 
+## Hình của chuỗi thành tựu cho ra danh hiệu.
+static func _medal(event: String) -> Control:
+	var node: TextureRect = UiKit.image(Art.hud(ICONS[event]), 48)
+	node.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	return node
+
+
 func _history(state: IslandState) -> void:
 	if state.history.is_empty():
-		body.add_child(UiKit.empty(UiKit.image(Art.hud("quests"), 120), I18n.t("ui.leader.history_empty")))
+		body.add_child(UiKit.empty(UiKit.image(Art.hud("quest"), 120), I18n.t("ui.leader.history_empty")))
 		return
 	var groups: Array[String] = HistoryRules.groups(state)
 	if not groups.has(_group):

@@ -79,6 +79,14 @@ static func title_of(id: String) -> String:
 	return ""
 
 
+## Chuỗi thành tựu có danh hiệu [param id], rỗng nếu không có.
+static func event_of(id: String) -> String:
+	for series: Catalog.Achievement in Catalog.p1().achievements:
+		if series.steps.any(func(step: Catalog.Milestone) -> bool: return step.id == id):
+			return series.event
+	return ""
+
+
 ## Danh hiệu vừa có mà người chơi chưa mở trang Danh hiệu để xem (H03).
 static func new_titles(state: IslandState) -> PackedStringArray:
 	return SeenItems.unseen(TITLES, state, titles(state)) if state.achievements_enabled else PackedStringArray()

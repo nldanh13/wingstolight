@@ -43,14 +43,14 @@ func _render(state: IslandState) -> void:
 	var line: HBoxContainer = UiKit.row(20)
 	line.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_child(line)
-	line.add_child(UiKit.share(_place(building, job, post, picked, state), 40))
+	line.add_child(UiKit.share(UiKit.panel("CardPanel", _place(building, job, post, picked, state)), 42))
 	if dragons.is_empty():
-		line.add_child(UiKit.share(UiKit.empty(UiKit.image(Art.hud("dragons"), 130), I18n.t("ui.work.nobody")), 60))
+		line.add_child(UiKit.share(UiKit.empty(UiKit.image(Art.hud("dragons"), 130), I18n.t("ui.work.nobody")), 58))
 		return
 	var list: VBoxContainer = UiKit.column(10)
 	for dragon: DragonState in dragons:
 		list.add_child(_card(dragon))
-	line.add_child(UiKit.share(keep_scroll("helpers", list), 60))
+	line.add_child(UiKit.share(keep_scroll("helpers", list), 58))
 
 
 func _place(building: BuildingState, job: JobState, post: WorkPost, picked: DragonState, state: IslandState) -> Control:
@@ -58,7 +58,7 @@ func _place(building: BuildingState, job: JobState, post: WorkPost, picked: Drag
 	side.alignment = BoxContainer.ALIGNMENT_CENTER
 	var art: TextureRect = UiKit.image(Art.building(building.type_id), 120)
 	art.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	side.add_child(art)
+	side.add_child(art if Settings.is_large_text() else IsleScene.new(art, false, 150) as Control)
 	var gain: Label = UiKit.centred("", "NumberLabel")
 	side.add_child(gain)
 	if _is_project():

@@ -30,17 +30,17 @@ func _render(state: IslandState) -> void:
 	var line: HBoxContainer = UiKit.row(20)
 	line.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_child(line)
-	line.add_child(UiKit.share(_worker(dragon, chosen), 36))
+	line.add_child(UiKit.share(UiKit.panel("CardPanel", _worker(dragon, chosen)), 38))
 	var list: VBoxContainer = UiKit.column(10)
 	for site: WorkRules.Site in sites:
 		list.add_child(_card(site, dragon, state))
-	line.add_child(UiKit.share(keep_scroll("sites", list), 64))
+	line.add_child(UiKit.share(keep_scroll("sites", list), 62))
 
 
 func _worker(dragon: DragonState, chosen: WorkRules.Site) -> Control:
 	var side: VBoxContainer = UiKit.column(10)
 	side.alignment = BoxContainer.ALIGNMENT_CENTER
-	var face: Control = UiKit.dragon(dragon, 120)
+	var face: Control = UiKit.dragon(dragon, 120 if Settings.is_large_text() else 176)
 	face.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	side.add_child(face)
 	side.add_child(UiKit.centred(dragon.display_name(I18n.locale), "HeadingLabel"))

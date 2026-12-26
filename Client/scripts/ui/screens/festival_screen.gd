@@ -28,7 +28,7 @@ func _render(state: IslandState) -> void:
 	var weekend: bool = EventRules.is_running(state, Session.server_now())
 	var open: Array = tracks.map(func(track: FestivalRules.Track) -> String: return track.id) + [CALENDAR] + ([WEEKEND] if weekend else [])
 	if not open.has(_picked):
-		_picked = FestivalRules.WEEK
+		_picked = open[0]
 	var columns: HBoxContainer = UiKit.row(20)
 	columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_child(columns)
