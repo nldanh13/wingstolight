@@ -225,3 +225,14 @@ func _puffs_during(breath: DragonBreath, model: DragonModel, clip: StringName) -
 			count += 1
 			from = breath._next
 	return count
+
+
+## Bảng miệng phải khớp với lưới đang dùng, và luồng phun nằm giữa hai hàm lúc há.
+func test_the_breath_starts_between_the_jaws() -> void:
+	for id: String in DragonMouths.LIPS:
+		var model: DragonModel = DragonModel.new(id)
+		Session.add_child(model)
+		var skeleton: Skeleton3D = model.find_child("Skeleton", true, false)
+		var lip: Vector2 = DragonMouths.measure(skeleton, skeleton.get_node("Body") as MeshInstance3D)
+		check(lip.distance_to(DragonMouths.LIPS[id]) < 0.02, "%s: ghi lại Vector2(%.2f, %.2f) trong dragon_mouths.gd" % [id, lip.x, lip.y])
+		model.free()
