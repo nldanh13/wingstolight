@@ -680,12 +680,24 @@ func _potentials(content: VBoxContainer, dragon: DragonState, state: IslandState
 	grid.add_child(_wide(UiKit.label(I18n.t("ui.gene.work"), "NumberLabel")))
 	for i: int in GeneRules.COMBAT:
 		for gene: String in [genes[i], genes[i + GeneRules.COMBAT]] as Array[String]:
-			var text: String = GeneRules.value_text(dragon, gene)
-			grid.add_child(_gene_fact(GeneRules.name_of(gene), I18n.t("ui.gene.score", {"n": text}) if GeneRules.value(dragon, gene) >= 0 else text))
+			grid.add_child(_potential(dragon, gene))
 	card.add_child(grid)
 	if known < genes.size():
 		card.add_child(UiKit.paragraph(I18n.t("ui.gene.unknown_note" if dragon.age == DragonState.Age.ADULT else "ui.gene.young_note"), "SoftLabel"))
 	content.add_child(UiKit.panel("CardPanel", card))
+
+
+## Điểm tiềm năng là một thanh ngắn, để thấy ngay mạnh yếu; chưa biết thì thanh rỗng.
+static func _potential(dragon: DragonState, gene: String) -> Control:
+	var points: int = GeneRules.value(dragon, gene)
+	var text: String = GeneRules.value_text(dragon, gene)
+	var line: HBoxContainer = UiKit.row(8)
+	line.add_child(_wide(UiKit.trimmed(UiKit.label(GeneRules.name_of(gene), "SoftLabel"), 100)))
+	var bar: ProgressBar = UiKit.bar(maxi(points, 0) / 10.0, I18n.t("ui.gene.score", {"n": text}) if points >= 0 else text)
+	bar.size_flags_horizontal = Control.SIZE_FILL
+	bar.custom_minimum_size.x = 84 * Settings.text_scale
+	line.add_child(bar)
+	return _wide(line)
 
 
 static func _pairs() -> GridContainer:

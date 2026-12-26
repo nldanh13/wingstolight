@@ -81,7 +81,7 @@ func _slot_cell(dragon: DragonState, state: IslandState, slot: String) -> Contro
 func _card(dragon: DragonState, state: IslandState, item: GearState, chosen: bool) -> Control:
 	var def: Catalog.Gear = Catalog.p1().gear(item.def_id)
 	var line: HBoxContainer = UiKit.row(10)
-	line.add_child(UiKit.gear(def, 44))
+	line.add_child(UiKit.gear(def, 52))
 	var title: Label = UiKit.trimmed(UiKit.label("%s +%d" % [I18n.name_of(def.name), item.enhance], "NumberLabel"), 120)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if ForgeRules.make_of(state, item.id) != null:
@@ -95,11 +95,13 @@ func _card(dragon: DragonState, state: IslandState, item: GearState, chosen: boo
 		note = I18n.t("ui.gear.worn_here")
 	elif not item.dragon_id.is_empty():
 		note = Lineage.name_of(state, item.dragon_id)
-	if ForgeRules.make_of(state, item.id) == null or not item.dragon_id.is_empty():
-		var info: Label = UiKit.label(note, "SoftLabel")
-		# Tên rồng do người chơi đặt có thể rất dài.
-		line.add_child(info if item.dragon_id.is_empty() or item.dragon_id == dragon.id else UiKit.trimmed(info, 110))
-	var node: Button = UiKit.cell(line, _pick.bind(item.id), chosen, 10)
+	var wearer: DragonState = state.dragon(item.dragon_id) if item.dragon_id != dragon.id else null
+	if wearer != null:
+		# Mặt rồng nhận ra nhanh hơn tên, và tên dài thì không đủ chỗ. Tên đầy đủ nằm ở khung bên trái khi chọn món.
+		line.add_child(UiKit.dragon(wearer, 52))
+	elif ForgeRules.make_of(state, item.id) == null or not item.dragon_id.is_empty():
+		line.add_child(UiKit.trimmed(UiKit.label(note, "SoftLabel"), 110) if not item.dragon_id.is_empty() and item.dragon_id != dragon.id else UiKit.label(note, "SoftLabel"))
+	var node: Button = UiKit.cell(line, _pick.bind(item.id), chosen, 6)
 	node.accessibility_name = "%s +%d, %s" % [I18n.name_of(def.name), item.enhance, note]
 	node.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return node

@@ -18,6 +18,7 @@
 - Màn Rồng giúp việc hiện công trình trên đảo của nó; màn Chọn nơi làm việc có chân dung rồng lớn trong thẻ riêng.
 - Mỗi danh hiệu có hình của chuỗi thành tựu. Trang Lịch sử trống không còn mất hình.
 - Màn Sự kiện luôn mở sẵn một mục, không còn khung trắng khi tuần đó chưa có sự kiện.
+- Trong túi trang bị, món đang có rồng khác đeo hiện mặt con đó thay cho tên bị cắt. Tiềm năng ở tab Di truyền là thanh ngắn, nhìn là biết mạnh yếu.
 
 ## 27/12/2026 · Lịch sử đấu và Câu hỏi thường gặp dễ lướt hơn
 
