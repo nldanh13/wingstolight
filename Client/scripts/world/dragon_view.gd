@@ -28,6 +28,8 @@ const BEHIND: float = 1.1
 const FOLLOW_FROM: float = 6.0
 ## Lúc rượt nhau thì chạy nhanh hơn đi dạo.
 const CHASE: float = 1.25
+## Đi theo thủ lĩnh thì rảo bước nhanh hơn tới mức này.
+const KEEP_UP: float = 1.5
 ## Chỗ mỗi con cần khi nằm ngủ cạnh nhau, theo tuổi.
 const CUDDLE: PackedFloat32Array = [0.42, 0.55, 0.7]
 ## Đầu chênh nhau quá chừng này thì cúi chào thay vì cụng mũi (AN12 §1).
@@ -66,6 +68,8 @@ var held: bool = false
 var _promise: Callable
 ## Chặng đang đi theo lời gọi, khác với đi dạo.
 var _errand: Tween
+## Người chơi đang mở nút gợi ý của nó tới lúc này, mili giây.
+var _attended_until: int = 0
 ## Độ cao của mặt đất hay mặt nước ngay dưới rồng, cho vệt bóng.
 var floor_y: float = 0.0
 var _age: DragonState.Age
@@ -303,12 +307,12 @@ func closeness(friend: DragonView) -> float:
 	return _model.reach + friend._model.reach + 0.1
 
 
-## Có cảnh ở [param spot]: bỏ việc đang chơi mà tới, xong thì gọi [param then].
-func come_to(spot: Vector3, then: Callable) -> void:
+## Có cảnh ở [param spot]: bỏ việc đang chơi mà tới, xong thì gọi [param then]. [param hurry] nhân với tốc độ đi thường.
+func come_to(spot: Vector3, then: Callable, hurry: float = 1.0) -> void:
 	if held:
-		_promise = come_to.bind(spot, then)
+		_promise = come_to.bind(spot, then, hurry)
 		return
-	_travel(spot, then)
+	_travel(spot, then, hurry)
 	if _is_walking():
 		_errand = _walk
 		_walk.tween_callback(_rest.start.bind(LINGER))
@@ -428,6 +432,7 @@ func is_at_work() -> bool:
 
 ## Người chơi đang chọn trò: đứng lại chờ chừng [param seconds] giây.
 func attend(seconds: float) -> void:
+	_attended_until = Time.get_ticks_msec() + int(seconds * 1000)
 	if not is_playful():
 		return
 	if _is_walking():
@@ -435,6 +440,30 @@ func attend(seconds: float) -> void:
 		_walk = null
 		_model.play(&"idle")
 	_rest.start(seconds)
+
+
+func is_attended() -> bool:
+	return Time.get_ticks_msec() < _attended_until
+
+
+## Lẽo đẽo theo thủ lĩnh [param person] đang sắp đi đường [param way], tới nơi thì mừng. Trả về false khi không theo được.
+func stroll_with(person: Node3D, way: PackedVector3Array) -> bool:
+	# Chân ngắn thì tụt lại sau một chút chứ không chạy cuống lên.
+	var pace: float = minf(PersonView.SPEED, _speed() * KEEP_UP)
+	if _soars(way):
+		pace /= SOAR_PACE
+	if not _follow(person, way, pace, arm_length() + 0.3, _catch_up.bind(person)):
+		return false
+	_errand = _walk
+	watch(person, PersonModel.HEIGHT * 0.7, 3.0)
+	return true
+
+
+func _catch_up(person: Variant) -> void:
+	_wait()
+	if is_instance_valid(person):
+		_face((person as Node3D).position)
+		_model.play(&"happy")
 
 
 ## Bị chọc thì vồ lại một cái cho bõ ghét.
@@ -789,7 +818,7 @@ func _laugh() -> void:
 
 
 ## Đi theo [param leader], dừng cách [param gap]. Không khởi hành nếu bị chặn hoặc đã đủ gần.
-func _follow(leader: DragonView, way: PackedVector3Array, pace: float, gap: float, then: Callable) -> bool:
+func _follow(leader: Node3D, way: PackedVector3Array, pace: float, gap: float, then: Callable) -> bool:
 	var trail: PackedVector3Array = _paths.route(position, leader.position)
 	if trail.is_empty():
 		return false
@@ -869,7 +898,7 @@ func _nuzzle(friend: DragonView) -> void:
 
 
 ## Đi theo đường vòng qua nhà cửa rồi gọi [param then]. Khi giảm chuyển động thì hiện thẳng ở nơi đến.
-func _travel(goal: Vector3, then: Callable) -> void:
+func _travel(goal: Vector3, then: Callable, hurry: float = 1.0) -> void:
 	_halt()
 	_model.rest = &"idle"
 	if Settings.reduced_motion:
@@ -883,7 +912,7 @@ func _travel(goal: Vector3, then: Callable) -> void:
 			_rest.start(3.0)
 			return
 		way = PackedVector3Array([goal])
-	_go(way, _speed(), then)
+	_go(way, _speed() * hurry, then)
 
 
 func _go(way: PackedVector3Array, pace: float, then: Callable, delay: float = 0.0) -> void:

@@ -39,6 +39,7 @@ var _show_stamp: String = ""
 var _near: NearSounds
 var _pranks: DragonPranks
 var _menu: DragonMenu
+var _call: HerdCall
 var _guest: StoryGuest = StoryGuest.new(_paths, _people)
 var _hud: Hud = Hud.new()
 var _card: BottomCard = BottomCard.new()
@@ -193,6 +194,9 @@ func _ready() -> void:
 	add_child(_near)
 	_pranks = DragonPranks.new(_camera, _terrain, _paths, _dragons, _edge, _near)
 	_objects.add_child(_pranks)
+	_pranks.caress = _people.pet_now
+	_call = HerdCall.new(_paths, _dragons)
+	_objects.add_child(_call)
 	_menu = DragonMenu.new(_camera, _pranks, _card)
 	_hud_host.add_child(_menu)
 	_hud_host.move_child(_menu, _card.get_index())
@@ -856,6 +860,8 @@ func _on_ground(cell: Vector2i) -> void:
 			_card.close()
 		elif _camera.is_overview() and _step == null:
 			_camera.focus_on(RoadView.middle(cell), IslandCamera.START_DISTANCE)
+		elif _step == null and Session.state.account.tutorial_done and _card.sending.is_empty() and not _camera.is_overview():
+			_call.beckon(RoadView.middle(cell))
 		return
 	var origin: Vector2i = cell - Vector2i.ONE * (_placing.size / 2)
 	_move_ghost(origin)
