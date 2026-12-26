@@ -54,6 +54,8 @@ class Scene extends RefCounted:
 			var busy := pranks.is_busy()
 			if busy and pranks._play.steps != null and pranks._play.steps.is_valid():
 				pranks._play.steps.custom_step(STEP)
+			if pranks.is_busy() and pranks._play.aside != null and pranks._play.aside.is_valid():
+				pranks._play.aside.custom_step(STEP)
 			for view: DragonView in herd.values() as Array[DragonView]:
 				if view.held and view._walk != null and view._walk.is_valid():
 					view._walk.custom_step(STEP)
