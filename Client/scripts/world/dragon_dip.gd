@@ -66,6 +66,8 @@ var _wet: float = 0.0
 var _landing: Vector3
 var _in_sea: bool = false
 var _from: Vector3
+## Khi thuyền chắn giữa chỗ rơi và bờ, bơi vòng qua điểm này trước khi vào cát.
+var _via: Vector3 = Vector3.INF
 var _sand: Vector3
 var _home: Vector3
 
@@ -107,11 +109,9 @@ func lift(camera: IslandCamera) -> void:
 
 ## Đường chạy từ chỗ đang đứng ra tới bãi cát gần nhất để nhảy xuống biển; rỗng khi không có lối.
 func way_to_sea() -> PackedVector3Array:
-	var angle: float = _angle(_view.position)
-	_landing = _terrain.at_ring(angle, IslandTerrain.waterline_radius() + LEAP_FAR)
-	_find_way_ashore(_clear_of_boats(_landing))
+	if not _find_way_ashore(_view.position, true):
+		return PackedVector3Array()
 	var turn: float = _angle(_sand)
-	_landing = _clear_of_boats(_terrain.at_ring(turn, IslandTerrain.waterline_radius() + LEAP_FAR))
 	_in_sea = true
 	var way: PackedVector3Array = _paths.route(_view.position, _home)
 	if way.is_empty():
@@ -205,8 +205,10 @@ func _things() -> PackedVector3Array:
 func _clear_of_boats(spot: Vector3) -> Vector3:
 	for thing: Vector3 in _things():
 		var away: Vector2 = Vector2(spot.x - thing.x, spot.z - thing.y)
-		if away.length() < thing.z:
-			away = (away.normalized() if away.length() > 0.01 else Vector2.from_angle(_angle(spot))) * thing.z
+		# Chừa 5 cm để rồng vẫn có thể rẽ ngang khi thả sát mép thuyền.
+		var clearance := thing.z + 0.05
+		if away.length() < clearance:
+			away = (away.normalized() if away.length() > 0.01 else Vector2.from_angle(_angle(spot))) * clearance
 			var moved: Vector3 = Vector3(thing.x + away.x, 0, thing.y + away.y)
 			if is_sea(moved):
 				spot = moved
@@ -214,9 +216,11 @@ func _clear_of_boats(spot: Vector3) -> Vector3:
 
 
 ## Lối lên bờ gần nhất mà không đâm vào cây, đá, bến hay thuyền.
-func _find_way_ashore(from: Vector3) -> void:
+func _find_way_ashore(from: Vector3, jumping: bool = false) -> bool:
 	var things: PackedVector3Array = _things()
 	var angle: float = _angle(from)
+	_via = Vector3.INF
+	var side_radius := _terrain.ring(from) + 0.35 if not jumping and is_sea(from) else 0.0
 	var found: bool = false
 	for step: int in 21:
 		# 0, 4, -4, 8, -8 … độ quanh hướng đang đứng.
@@ -229,13 +233,28 @@ func _find_way_ashore(from: Vector3) -> void:
 			_sand = sand
 			_home = home
 			found = true
-		if _is_clear(from, sand, things) and _is_clear(sand, home, things):
+		if not _is_clear(sand, home, things):
+			continue
+		# Khi tự nhảy, kiểm tra chính điểm sẽ rơi theo hướng bãi cát vừa chọn.
+		var start := _terrain.at_ring(turn, IslandTerrain.waterline_radius() + LEAP_FAR) if jumping else from
+		if _is_clear(start, sand, things):
+			if jumping:
+				_landing = start
+			_via = Vector3.INF
 			_sand = sand
 			_home = home
-			return
+			return true
+		# Nhớ lối vòng gần nhất nhưng vẫn tìm tiếp để ưu tiên đường thẳng.
+		if _via == Vector3.INF and side_radius > 0.0:
+			var side := _terrain.at_ring(turn, side_radius)
+			if _is_clear(from, side, things) and _is_clear(side, sand, things):
+				_via = side
+				_sand = sand
+				_home = home
 	if not found:
 		_sand = _terrain.at_ring(angle, IslandTerrain.HALF + DRY_SAND)
 		_home = _view.home
+	return _via != Vector3.INF
 
 
 ## Ô trống đầu tiên khi đi từ mép cỏ vào trong.
@@ -356,7 +375,7 @@ func _sink() -> void:
 	if _clock < UNDER_TIME:
 		return
 	_view.position = Vector3(_landing.x, WATER - _tall(), _landing.z)
-	_view.rotation.y = _yaw_to(_sand)
+	_view.rotation.y = _yaw_to(_sand if _via == Vector3.INF else _via)
 	_view.show()
 	_view.floor_y = WATER
 	_view.model().play(&"swim", 1.5)
@@ -379,8 +398,18 @@ func _float_line() -> float:
 	return WATER - _tall() * SUNK
 
 
+## Chân có thể chạm đáy khi vẫn đang vòng qua bến.
+func _towards_sand(speed: float, delta: float) -> bool:
+	if _via == Vector3.INF:
+		return _step(_sand, speed, delta)
+	if _step(_via, speed, delta):
+		_view.position = Vector3(_via.x, _view.position.y, _via.z)
+		_via = Vector3.INF
+	return false
+
+
 func _swim(delta: float) -> void:
-	_step(_sand, _pace(SWIM_SPEED) * (AQUATIC_PACE if _is_aquatic() else 1.0) * minf(1.0, 0.4 + _clock), delta)
+	_towards_sand(_pace(SWIM_SPEED) * (AQUATIC_PACE if _is_aquatic() else 1.0) * minf(1.0, 0.4 + _clock), delta)
 	var bed: float = _terrain.height_at(_view.position)
 	_view.position.y = _float_line() + 0.03 * _tall() * sin(_clock * 6.0)
 	_ripple(delta)
@@ -391,7 +420,7 @@ func _swim(delta: float) -> void:
 
 
 func _run(delta: float) -> void:
-	var arrived: bool = _step(_sand, _pace(RUN_SPEED), delta)
+	var arrived: bool = _towards_sand(_pace(RUN_SPEED), delta)
 	_settle(delta)
 	if _view.position.y < WATER - 0.02:
 		_ripple(delta)
