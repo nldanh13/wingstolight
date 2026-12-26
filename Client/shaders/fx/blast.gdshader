@@ -139,7 +139,8 @@ void fragment() {
 	// x: ở trong mép bao nhiêu; y: mặt sáng hay mặt tối.
 	vec2 piece;
 	if (form == 0) {
-		piece = flames(p, out_);
+		// Lửa còn nóng thì còn vàng, không sẫm lại thành cục than.
+		piece = flames(p, out_) + vec2(0.0, 1.5);
 	} else if (form == 3 || form == 7) {
 		piece = vec2(sparks(p, out_), form == 7 ? 1.2 : 0.0);
 	} else if (form == 6) {

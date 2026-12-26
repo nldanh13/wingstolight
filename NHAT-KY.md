@@ -45,6 +45,7 @@
 - Đất và băng vỡ thành mảnh rời văng ra, không còn dựng thành tường che địch. Hố tối là ba lưỡi cong cuộn vào tâm thay cho cái vòng kín.
 - Hồi máu và khiên cho đồng đội là một đốm sáng bay từ miệng rồng, tới nơi rồi phần hồi máu mới nở ra.
 - Mộc nổ thành lá chao có gân, gió thành lưỡi cong xoáy ra, ánh sáng thành tia nắng xen kẽ dài ngắn. Chín nguyên tố giờ mỗi loại một dáng, nhìn là biết.
+- Lửa lan trên đất là những ngọn lửa mọc lên rồi tàn, thay cho khối bị cắt phẳng chân. Vệt móng mảnh lại một nửa để thấy địch trúng đòn.
 
 ## 27/12/2026 · Lõi Đảo thành cụm tinh thể giữa trời
 
