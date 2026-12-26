@@ -201,6 +201,13 @@
 - Trên máy tính, lần mở đầu tiên game tự chuyển cài đặt và lệnh chưa gửi sang thư mục mới.
 - Sau khi cập nhật phải dựng lại máy chủ: `dotnet build -c Release Backend/IslandServer`. Secret ký thử đổi thành `WINGS_TRIAL_KEYSTORE`.
 
+## 27/12/2026 · Điện thoại nhắc khi việc trên đảo xong
+
+- Rời game trên Android thì điện thoại nhắc khi trứng sẵn sàng nở, rồng tiến hóa xong hoặc kho đầy. Nghiên cứu và nhiệm vụ ngày mới mặc định tắt. Chạm lời nhắc thì mở đúng màn.
+- Nhiều nhất 3 lời một ngày, không nhắc từ 22:00 đến 08:00, việc xong gần nhau gom thành một. Bật tắt từng loại ở **Cài đặt**, mục **Thông báo**.
+- Game hỏi một lần, sau khi ấp quả trứng thứ hai. Lời nhắc đặt ngay trên máy, không gửi gì ra ngoài. Khởi động lại điện thoại thì lời nhắc mất cho tới lần mở game sau.
+- APK cài thử nay dựng bằng Gradle như gói Google Play, cần Android SDK 36 và Android 8 trở lên. Phần Android nằm ở `Client/tools/reminders`.
+
 ## 27/12/2026 · Trận và đảo có thêm tiếng
 
 - Kỹ năng gây sát thương kêu theo nguyên tố của người đánh: lửa phụt, nước bắn, băng vỡ, sét giật, đất lở… Trước đây cả chín hệ dùng chung một tiếng. Đòn chí mạng nặng hơn đòn thường, các cú liền nhau lệch cao độ một chút.

@@ -1,5 +1,5 @@
 // Xuất bản Android.
-//   node Client/tools/build-android.mjs          APK cài thử: Client/build/WingsToLight.apk
+//   node Client/tools/build-android.mjs          APK cài thử: Client/build/WingsToLight.apk (cần Android SDK 36)
 //   node Client/tools/build-android.mjs --aab    gói Google Play: Client/build/WingsToLight.aab (cần Android SDK 36)
 //
 // Biến môi trường:
@@ -13,6 +13,7 @@ import { existsSync, mkdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path';
 import { checkPackage } from './check-android-apk.mjs';
 import { clientRoot } from './local-server.mjs';
+import { buildReminders } from './reminders/build.mjs';
 import { TRIAL_PASSWORD, TRIAL_USER, trialKeystore } from './trial-key.mjs';
 
 const aab = process.argv.includes('--aab');
@@ -39,11 +40,12 @@ const output = join(clientRoot, 'build', aab ? 'WingsToLight.aab' : 'WingsToLigh
 const built = join(clientRoot, 'data/server_origins.txt');
 mkdirSync(join(clientRoot, 'build'), { recursive: true });
 rmSync(output, { force: true });
+buildReminders(join(clientRoot, 'build/reminders.aar'), env);
 try {
   if (origins.length) writeFileSync(built, origins.join(','));
   // Godot chỉ đọc đường dẫn SDK và JDK từ cài đặt của Editor.
   godot('--editor', '--script', 'res://tools/android_paths.gd');
-  godot(...(aab ? ['--install-android-build-template'] : []), '--export-release', aab ? 'Google Play AAB' : 'Android APK', output);
+  godot('--install-android-build-template', '--export-release', aab ? 'Google Play AAB' : 'Android APK', output);
 } finally {
   rmSync(built, { force: true });
 }

@@ -2,7 +2,7 @@ class_name SettingsScreen
 extends GameWindow
 ## Cài đặt trên máy này (S55): đổi là có hiệu lực ngay, không có nút Lưu.
 
-const TABS: Array[String] = ["audio", "display", "access", "lang", "support"]
+const TABS: Array[String] = ["audio", "display", "access", "notify", "lang", "support"]
 
 var _tab: String = "audio"
 
@@ -18,16 +18,22 @@ func _render(state: IslandState) -> void:
 	body.add_child(columns)
 	var tabs: VBoxContainer = UiKit.column()
 	columns.add_child(UiKit.share(tabs, 22))
-	for tab: String in TABS:
+	for tab: String in tabs_here():
 		tabs.add_child(UiKit.flexible(UiKit.tab(I18n.t("ui.set.tab." + tab), tab == _tab, select_tab.bind(tab), 0)))
 	var list: VBoxContainer = UiKit.column(10)
 	match _tab:
 		"audio": _audio(list)
 		"display": _display(list)
 		"access": _access(list)
+		"notify": _notify(list, state)
 		"lang": list.add_child(_choice("ui.set.lang", I18n.LOCALES, I18n.locale, func(id: String) -> String: return I18n.t("ui.set.lang." + id), _set_language))
 		_: _support(list, state)
 	columns.add_child(UiKit.share(keep_scroll(_tab, list), 78))
+
+
+## Máy tính không có lời nhắc nên không cần mục Thông báo.
+static func tabs_here() -> Array[String]:
+	return TABS.filter(func(tab: String) -> bool: return tab != "notify" or Reminders.phone.is_ready())
 
 
 func select_tab(tab: String) -> void:
@@ -76,6 +82,19 @@ func _access(list: VBoxContainer) -> void:
 			bars.add_child(UiKit.stat_bar(id, 0.7, "70%"))
 		list.add_child(bars)
 	list.add_child(_switch("ui.set.vibration", Settings.vibration, func() -> void: Settings.vibration = not Settings.vibration))
+
+
+func _notify(list: VBoxContainer, state: IslandState) -> void:
+	list.add_child(_switch("ui.set.push_master", Settings.reminders, func() -> void:
+		Settings.reminders = not Settings.reminders
+		if Settings.reminders and Reminders.phone.can_ask():
+			Reminders.phone.ask(), "ui.remind.calm"))
+	if not Settings.reminders:
+		return
+	if Reminders.phone.is_ready() and not Reminders.phone.is_allowed():
+		list.add_child(_line("ui.remind.blocked", UiKit.button(I18n.t("ui.remind.open_settings"), Reminders.phone.open_settings)))
+	for kind: ReminderRules.Kind in ReminderRules.kinds(state):
+		list.add_child(_switch("ui.set.push." + ReminderRules.name_of(kind), Settings.reminds(kind), func() -> void: Settings.set_reminds(kind, not Settings.reminds(kind))))
 
 
 func _support(list: VBoxContainer, state: IslandState) -> void:

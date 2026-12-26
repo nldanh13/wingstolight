@@ -79,6 +79,7 @@ try {
     await key('3');
     // Mở lại khi hệ thống còn đang cất cửa sổ thì vùng vẽ mới bị hủy theo cửa sổ cũ và màn đen. Máy ảo mất 5–8 giây cho bước này.
     const stopped = await until(30, () => stops() > previousStops);
+    if (stopped) await checkReminders();
     console.log(stopped ? `Game xuống nền sau ${stopped} giây` : 'Game chưa xuống nền hẳn sau 30 giây');
     const previousReplies = server.initialReplies;
     launchTrial(adb);
@@ -111,6 +112,21 @@ try {
   }
 } finally {
   await server.stop();
+}
+
+// Máy ảo cho giả làm hệ thống, nên bắn thử một lời nhắc và đọc lại bảng thông báo. Điện thoại thật thì chỉ kiểm phần nhắc việc có trong APK.
+async function checkReminders() {
+  const receiver = APP + '/com.wingstolight.reminders.ReminderReceiver';
+  if (!shell('dumpsys', 'package', APP).includes('com.wingstolight.reminders.ReminderReceiver')) throw Error('APK thiếu phần nhắc việc');
+  if (!(process.env.ANDROID_SERIAL ?? adb('get-serialno').toString()).startsWith('emulator-')) return;
+  shell('pm', 'grant', APP, 'android.permission.POST_NOTIFICATIONS');
+  shell('su', '0', 'am', 'broadcast', '-n', receiver, '--es', 'text', 'WingsReminderCheck', '--es', 'link', 'hatch', '--es', 'channel', 'Reminders');
+  if (!await until(20, () => shell('dumpsys', 'notification', '--noredact').includes('WingsReminderCheck'))) throw Error('Lời nhắc không hiện trên máy');
+  shell('cmd', 'statusbar', 'expand-notifications');
+  await wait(3000);
+  await shoot('3b-nhac-viec');
+  shell('cmd', 'statusbar', 'collapse');
+  console.log('Lời nhắc hiện được trên máy');
 }
 
 // Trả số giây đã chờ (ít nhất 1), hoặc 0 khi hết giờ.

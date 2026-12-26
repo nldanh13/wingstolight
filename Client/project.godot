@@ -45,6 +45,10 @@ window/handheld/orientation=4
 
 server/origins=""
 
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/reminders/plugin.cfg")
+
 [gui]
 
 theme/custom="res://theme/wings_theme.tres"
