@@ -17,6 +17,11 @@ const RACE_FROM: float = 6.0
 const RACE_LAG: float = 0.3
 const RACE_PACE: float = 0.92
 const LINGER: float = 7.0
+## Khều tiếp trong chừng này mili giây thì nó còn nhớ mà cáu.
+const PATIENCE: int = 12000
+## Được cổ vũ thì làm nhanh tay hơn, trong mấy giây.
+const EAGER: float = 1.6
+const EAGER_FOR: float = 5.0
 ## Rồng nước ở trong tầm này thì chạy tới nhờ, xa hơn thì ra biển.
 const HELP_FROM: float = 9.0
 const PANIC: PackedFloat32Array = [2.4, 2.9, 3.3]
@@ -46,6 +51,8 @@ var _clock: Timer = Timer.new()
 var _random: RandomNumberGenerator = RandomNumberGenerator.new()
 ## Trò đang diễn; mỗi lúc chỉ một trò.
 var _play: Prank
+## Mã rồng → số lần vừa bị khều và lúc khều gần nhất.
+var _nudged: Dictionary[String, Vector2i] = {}
 
 
 ## Một trò giữa hai con. Bị nhấc lên, rời đảo hay lớn lên giữa chừng thì thôi.
@@ -151,7 +158,13 @@ func offers(view: DragonView) -> PackedStringArray:
 	if view.held:
 		return out
 	out.append("stroke")
-	if Settings.reduced_motion or not view.is_playful():
+	if Settings.reduced_motion:
+		return out
+	if view.is_asleep():
+		out.append("nudge")
+	elif view.is_at_work():
+		out.append("cheer_on")
+	if not view.is_playful():
 		return out
 	out.append("show_off")
 	if _play == null:
@@ -169,6 +182,10 @@ func ask(view: DragonView, trick: String) -> void:
 	match trick:
 		"stroke":
 			_stroke(view)
+		"nudge":
+			_nudge(view)
+		"cheer_on":
+			_cheer_on(view)
 		"show_off":
 			_show_off(view)
 		"tease":
@@ -291,9 +308,48 @@ func _stroke(view: DragonView) -> void:
 		view.gesture_at(deg_to_rad(DragonView.REST_YAW), &"happy" if _random.randf() < 0.6 else &"stretch")
 
 
+## Khều con đang ngủ: lần đầu ngáp, lần hai quay đi dỗi, lần ba phì một hơi. Lần nào xong cũng ngủ tiếp.
+func _nudge(view: DragonView) -> void:
+	var now: int = Time.get_ticks_msec()
+	var last: Vector2i = _nudged.get(view.dragon_id, Vector2i.ZERO)
+	var count: int = last.x + 1 if last.x > 0 and now - last.y < PATIENCE else 1
+	_nudged[view.dragon_id] = Vector2i(count % 3, now)
+	_sounds.play_prank("paw", view)
+	match count:
+		1:
+			view.model().play(&"yawn")
+		2:
+			view.model().play(&"shy_turn")
+			PrankFx.burst(self, PrankFx.Kind.DUST, view.position + Vector3.UP * 0.2, 0.8, 8, 0.7)
+		_:
+			view.model().play(&"breathe")
+			_puff(view)
+
+
+## Cổ vũ con đang làm: nhảy mừng một cái rồi làm hăng hơn một lúc. Chỉ để vui, không làm nhanh việc thật.
+func _cheer_on(view: DragonView) -> void:
+	_sounds.play_prank("stroke", view)
+	PrankFx.burst(self, PrankFx.Kind.GLOW, view.position + Vector3.UP * view.model().height * 0.8, 1.0, 12, 1.0)
+	view.model().play(&"happy")
+	var eager: Tween = view.create_tween()
+	eager.tween_interval(view.model().duration(&"happy") + 0.1)
+	eager.tween_callback(func() -> void:
+		if view.is_at_work() and view.clips().current_animation == "work":
+			view.model().play(&"work", EAGER))
+	eager.tween_interval(EAGER_FOR)
+	eager.tween_callback(func() -> void:
+		if view.is_at_work() and view.clips().current_animation == "work":
+			view.model().play(&"work"))
+
+
 ## Quay ngang màn hình, để thẻ nhanh không che, rồi phà một hơi theo hệ của mình.
 func _show_off(view: DragonView) -> void:
 	view.gesture_at(deg_to_rad(DragonView.REST_YAW + ASIDE), &"breathe")
+	_puff(view)
+
+
+## Hơi ra đúng lúc clip breathe há miệng.
+func _puff(view: DragonView) -> void:
 	var wait: Tween = view.create_tween()
 	wait.tween_interval(CONTACT)
 	wait.tween_callback(func() -> void:

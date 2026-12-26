@@ -149,8 +149,8 @@
    "charge": [{"draw": "gather", "at": "caster", "size": 1.0, "extra": true}],
    "hit": [
     {"draw": "beam", "at": "each", "seconds": 1.4},
-    {"draw": "signature", "at": "each", "size": 1.25, "seconds": 2.2, "delay": 0.2},
-    {"draw": "rise", "at": "each", "seconds": 2.0, "delay": 0.2}
+    {"draw": "signature", "at": "each", "size": 1.25, "seconds": 2.2, "delay": 0.45},
+    {"draw": "rise", "at": "each", "seconds": 2.0, "delay": 0.45}
    ]
   },
   "pulse": {

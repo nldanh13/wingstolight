@@ -155,7 +155,7 @@ func _warn() -> void:
 			var seconds: float = maxf(0.0, (move.tick - _tick) * _tick_seconds())
 			_arena.warn(move, maxf(seconds, 0.1))
 			_announce(I18n.t("ui.battle.phase." + move.phase.action, {"name": _foe_name(move.actor)}), maxf(seconds, 1.0))
-			AudioManager.play(AudioManager.Cue.SKILL)
+			AudioManager.play(AudioManager.Cue.WARN)
 		_warned += 1
 
 
@@ -198,9 +198,8 @@ func _land(events: Array[BattleState.Event]) -> void:
 		_arena.land(move, maxf(0.18, seconds), _crowd(_landed - 1))
 	for event: BattleState.Event in events:
 		_arena.react(_replay.actor_of(event), _replay.target_of(event), event, seconds)
-		var cue: int = AudioManager.battle_cue(event)
-		if cue >= 0:
-			AudioManager.play(cue as AudioManager.Cue)
+		var from: int = _replay.actor_of(event)
+		AudioManager.play_blow(event, _arena.actors[from].element if from >= 0 else "light")
 	for note: BattleReplay.Note in _replay.notes(events):
 		_float(note)
 

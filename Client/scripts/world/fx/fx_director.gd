@@ -138,7 +138,10 @@ func _layer(move: BattleReplay.Move, layer: FxLibrary.Layer, kind: FxLibrary.Sty
 			var way: Vector3 = unit.position - from.position
 			_pool.blast(unit.center(), way, size * clampf(unit.height / 1.6, 0.85, 1.4), kind, seconds, late)
 		elif layer.draw == "beam":
-			_pool.beam(from.center(), unit.center(), kind, seconds, late)
+			# Tự tiếp sức cho mình thì không có luồng nào phải bay.
+			if units[i] == move.actor:
+				continue
+			_after(late, func() -> void: _pool.beam(from.muzzle(), unit.center(), kind, seconds, 0.0))
 		else:
 			# Hình trên người to theo đơn vị, trừ những vòng đã đo tới mục tiêu xa nhất.
 			var fit: float = 1.0 if layer.reach else clampf(unit.height / 1.6, 0.85, 1.5)

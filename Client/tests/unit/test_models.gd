@@ -209,9 +209,10 @@ func test_known_look_genes_show_on_every_species() -> void:
 		var dressed: DragonModel = DragonModel.new(species.id, DragonState.Age.ADULT, "", all)
 		var bones: Skeleton3D = dressed.find_child("Skeleton", true, false)
 		check(bones.find_bone("horns") >= 0 and bones.find_bone("tip") >= 0, species.id + " has no horns or tail tip to stretch")
-		check(bones.get_bone_pose_scale(bones.find_bone("horns")).y > 1.1, species.id + " horns")
-		var skin: ShaderMaterial = (bones.get_node("Body") as MeshInstance3D).material_override as ShaderMaterial
 		var original: MeshInstance3D = plain.find_child("Body", true, false)
+		var usual: Skeleton3D = original.get_parent()
+		check(bones.get_bone_pose_scale(bones.find_bone("horns")).y > 1.1 * usual.get_bone_pose_scale(usual.find_bone("horns")).y, species.id + " horns")
+		var skin: ShaderMaterial = (bones.get_node("Body") as MeshInstance3D).material_override as ShaderMaterial
 		check(skin != null, species.id + " skin")
 		check(skin != null and skin.shader == GeneLook.HAND_PAINTED, species.id + " genes use painted colours")
 		if original.has_meta("hand_painted"):
@@ -1391,8 +1392,7 @@ func test_farewell_keeps_feet_and_shadows_on_the_beach() -> void:
 					sand_y = part.global_position.y + part.get_aabb().end.y
 			check(is_finite(sand_y) and is_equal_approx(sand_y, model.global_position.y), "%s shore %.3f feet %.3f" % [id, sand_y, model.global_position.y])
 			var shadow := model.find_child("Contact", true, false) as MeshInstance3D
-			equal(shadow != null, id != "DRG_002", id + " pilot contact")
-			check(shadow == null or shadow.visible, id + " shadow on shore")
+			check(shadow != null and shadow.visible, id + " shadow on shore")
 			for tween: Tween in tree.get_processed_tweens():
 				if not existing.has(tween):
 					tween.custom_step(Farewell.BOW + Farewell.TURN * 0.5)
@@ -1607,3 +1607,22 @@ func test_spirit_rests_when_motion_is_reduced_or_quality_is_low() -> void:
 	host.free()
 	Settings.reduced_motion = before
 	Settings.quality = quality
+
+
+## Mọi loài có cùng một kiểu bóng nằm sát đất, và nét riêng chỉ đến từ cỡ, thế của phần có sẵn trên lưới.
+func test_every_species_has_a_shade_and_its_own_bearing() -> void:
+	var seen: Dictionary[String, String] = {}
+	for i: int in range(1, 31):
+		var id := "DRG_%03d" % i
+		var model := DragonModel.new(id)
+		check(model.find_child("Contact", true, false) != null, id + " contact")
+		if DragonBearing.OWN.has(id):
+			var own: Dictionary = DragonBearing.OWN[id]
+			var bones: Skeleton3D = model.find_child("Skeleton", true, false)
+			for part: String in own:
+				if DragonBearing.PARTS.has(part):
+					check(bones.find_bone(DragonBearing.PARTS[part][0] as String) >= 0, "%s has no %s" % [id, part])
+			check(not seen.has(str(own)), "%s stands like %s" % [id, seen.get(str(own), "")])
+			seen[str(own)] = id
+		model.free()
+	equal(DragonBearing.OWN.keys().filter(func(id: String) -> bool: return (id.right(3).to_int() - 1) % 5 == 0), [], "one species of each family keeps the plain bearing")
