@@ -96,6 +96,7 @@ func _init(dragon: DragonState, form: String) -> void:
 			extra_sweep = maxf(extra_sweep, 0.46)
 	scene.fit_rotation(extra_sweep)
 	_model = scene.model
+	_model.spirit().on_turntable = true
 	var reach: float = scene.reach
 	MeshKit.cylinder(_model, Palette.PLANK.lerp(glow, 0.25), reach * 0.7, reach * 0.62, reach * 0.1, Vector3(0, -reach * 0.1, 0))
 

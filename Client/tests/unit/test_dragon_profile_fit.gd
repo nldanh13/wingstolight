@@ -24,6 +24,39 @@ func _check_turn(id: String, age: DragonState.Age, width: int, frame: int, yaw: 
 	stage.free()
 
 
+## Kéo bục trong cú nhảy mừng. Đo sau nhiều khung liên tiếp để tính cả độ trễ
+## của đuôi, vì đặt thẳng góc cuối sẽ bỏ qua quán tính lúc xoay.
+func test_dragging_the_stage_keeps_the_moving_tail_inside() -> void:
+	for id: String in ["DRG_026", "DRG_029", "DRG_030"]:
+		var dragon := DragonState.new()
+		dragon.species_id = id
+		dragon.age = DragonState.Age.ADULT
+		var stage := DragonStage.new(dragon, "")
+		Settings.add_child(stage)
+		var scene := stage.get_child(-1) as DragonDiorama
+		scene.size = Vector2(234, 288)
+		var model := scene.model
+		var spirit := model.spirit()
+		spirit.curious = false
+		var skeleton := spirit.get_skeleton()
+		model.clips().play(&"happy", 0.0)
+		var pose: Array[Quaternion] = []
+		for frame: int in 55:
+			# Như Skeleton3D, trả xương về tư thế trước lớp chuyển động phụ.
+			for bone: int in pose.size():
+				skeleton.set_bone_pose_rotation(bone, pose[bone])
+			model.clips().seek(frame / 60.0, true)
+			pose.clear()
+			for bone: int in skeleton.get_bone_count():
+				pose.append(skeleton.get_bone_pose_rotation(bone))
+			model.rotation_degrees.y = -45.0 + frame * 5.0
+			spirit._process_modification_with_delta(1.0 / 60.0)
+		var bounds := Models._projected_bounds(model, scene._camera, false)
+		var inside := Rect2(Vector2.ZERO, scene._view.size).grow(-2.0)
+		check(bounds.has_area() and inside.encloses(bounds), "%s dragged tail: %s" % [id, bounds])
+		stage.free()
+
+
 func test_profile_keeps_turns_inside_narrow_and_wide_frames() -> void:
 	_check_turn("DRG_001", DragonState.Age.ADULT, 234, 12, 271, true)
 	_check_turn("DRG_006", DragonState.Age.ADULT, 234, 33, 332)
