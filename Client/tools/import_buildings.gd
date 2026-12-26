@@ -117,6 +117,8 @@ func _write(id: String, parts: Array) -> void:
 		skin.roughness = 1.0
 		skin.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
 		var arrays: Array = part["arrays"]
+		if id.begins_with("enemies/"):
+			EnemyRig.bind(id.get_file(), arrays)
 		made.add_surface(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, skin)
 		triangles += (arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
 	made.generate_lods(25.0, 60.0, [])
