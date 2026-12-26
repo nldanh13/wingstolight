@@ -13,6 +13,12 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 27/12/2026 · Giao việc cho rồng có cảnh
+
+- Màn Rồng giúp việc hiện công trình trên đảo của nó; màn Chọn nơi làm việc có chân dung rồng lớn trong thẻ riêng.
+- Mỗi danh hiệu có hình của chuỗi thành tựu. Trang Lịch sử trống không còn mất hình.
+- Màn Sự kiện luôn mở sẵn một mục, không còn khung trắng khi tuần đó chưa có sự kiện.
+
 ## 27/12/2026 · Lịch sử đấu và Câu hỏi thường gặp dễ lướt hơn
 
 - Mỗi trận cũ hiện mặt kẻ địch chính, dấu thắng thua ở góc hình và đội rồng đã đánh.

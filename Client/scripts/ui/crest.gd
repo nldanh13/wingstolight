@@ -13,7 +13,7 @@ const HUD: Dictionary[String, String] = {
 	"ui.progress.title": "todo", "ui.story.title": "codex",
 }
 const GLYPHS: Dictionary[String, String] = {
-	"ui.hatch.title": "egg", "ui.breed.title": "heart", "ui.core.title": "gem", "ui.research.title": "book", "ui.scroll.title": "book", "ui.reward.title": "star",
+	"ui.hatch.title": "egg", "ui.breed.title": "heart", "ui.core.title": "gem", "ui.research.title": "book", "ui.scroll.title": "book", "ui.reward.title": "star", "ui.fest.title": "star",
 }
 const TINTS: Dictionary[String, Color] = {"egg": Palette.HUNGER, "heart": Palette.HEALTH, "gem": Palette.ENERGY, "book": Palette.XP, "star": Palette.HONEY}
 
