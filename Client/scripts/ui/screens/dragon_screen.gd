@@ -272,8 +272,10 @@ func _ages(content: VBoxContainer, state: IslandState, dragon: DragonState, acti
 		if age > 0:
 			line.add_child(Glyph.new("next", Palette.WOOD if age <= dragon.age + 1 else Palette.PLANK, 22))
 		var step: VBoxContainer = UiKit.column(0)
-		var face: TextureRect = Portraits.image(look, 72)
+		# Rồng chưa trưởng thành có ít thông tin nên ba tuổi là hình chính của thẻ; chữ lớn cần chỗ thì hình nhỏ lại.
+		var face: TextureRect = Portraits.image(look, 72 if Settings.is_large_text() or dragon.task != null else 124)
 		face.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		UiKit.sticker(face)
 		step.add_child(face)
 		var note: Label = UiKit.sized(UiKit.label(I18n.t(look.age_key()), "NumberLabel" if age == dragon.age else "SoftLabel", HORIZONTAL_ALIGNMENT_CENTER), 17)
 		if Settings.is_large_text():
