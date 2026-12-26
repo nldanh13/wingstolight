@@ -76,8 +76,8 @@ func _allow_idle_motion(body: MeshInstance3D, family: String) -> void:
 		if top > 0:
 			body_bounds = body_bounds.expand(body_bounds.end + Vector3.UP * height * growth * length / top)
 	if family == "FAM_006":
-		# Đuôi Hải long quét sang trái thêm tới 26% chiều cao trong idle.
-		body_bounds = body_bounds.expand(body_bounds.position + Vector3.LEFT * height * 0.28)
+		# Đuôi Hải long được tạc cuộn ra trước, lúc sống duỗi ra sau thêm quá nửa chiều cao và quét sang bên.
+		body_bounds = body_bounds.expand(body_bounds.position + (Vector3.LEFT * 0.28 + Vector3.FORWARD * 0.55) * height)
 	elif family == "FAM_002" or family == "FAM_005":
 		# Vũ long vượt mép trên khoảng 4% chiều cao ở giữa nhịp.
 		# Hộp bao của lưới gốc chưa tính phần cánh dài thêm do tỷ lệ xương.

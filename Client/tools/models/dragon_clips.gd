@@ -29,6 +29,10 @@ const TAIL_FADE: float = 0.8
 const BREATH: NodePath = ^"Skeleton/Body:instance_shader_parameters/breath"
 ## Xương chỉ để kéo giãn theo gen, không chuyển động.
 const STILL: PackedStringArray = ["root", "horns", "tip", "eyes", "lids", "face"]
+## Hải long được tạc với đuôi cuộn vòng ra trước, chót vây vắt qua mặt. Từng đốt mở ra và hếch lên chừng này độ:
+## gốc xuôi ra sau, chót còn cong sang bên cho gọn khung hình.
+const UNCURL: PackedFloat32Array = [40.0, 40.0, 30.0, 0.0, -10.0, -14.0]
+const RAISE: PackedFloat32Array = [0.0, 6.0, 14.0, 18.0, 20.0, 20.0]
 ## Tai, mào và chót cánh nhẹ nên tới sau thân chừng này giây.
 const LIMP: float = 0.075
 ## Bảng có sẵn há hàm theo miệng mẫu. Miệng rồng ở đây rộng nên chỉ cần bấy nhiêu phần.
@@ -79,7 +83,7 @@ func _animation(clip: String, base: Vector3) -> Animation:
 	animation.track_set_path(eyes, "Skeleton:eyes")
 	var lids: int = animation.add_track(Animation.TYPE_SCALE_3D)
 	animation.track_set_path(lids, "Skeleton:lids")
-	for key: Vector2 in _eyes(clip, length):
+	for key: Vector2 in _snap(_eyes(clip, length)):
 		animation.scale_track_insert_key(eyes, key.x, SHUT.lerp(Vector3.ONE, key.y))
 		animation.scale_track_insert_key(lids, key.x, Vector3.ONE.lerp(NO_LIDS, key.y))
 	var lungs: int = animation.add_track(Animation.TYPE_VALUE)
@@ -95,6 +99,7 @@ func _animation(clip: String, base: Vector3) -> Animation:
 		_mood(clip, t, t / length)
 		_dangle(before, 1.0 if LOOPS.has(clip) else 1.0 - smoothstep(0.85, 1.0, t / length))
 		_spread()
+		_uncurl(clip)
 		for title: String in tracks:
 			var turn: Vector3 = _pose.get(title, Vector3.ZERO)
 			animation.rotation_track_insert_key(tracks[title], t, Quaternion.from_euler(Vector3(-turn.x, turn.y, turn.z) * (PI / 180.0)))
@@ -120,9 +125,28 @@ static func _eyes(clip: String, length: float) -> PackedVector2Array:
 		_: return [Vector2(0, 1)]
 
 
+## Mí thay chỗ mắt trong một khung hình. Co dần cả hai thì giữa cú chớp lộ hốc mắt tối.
+static func _snap(keys: PackedVector2Array) -> PackedVector2Array:
+	const SWITCH: float = 0.016
+	var made: PackedVector2Array = []
+	for i: int in keys.size():
+		if i > 0 and not is_equal_approx(keys[i].y, keys[i - 1].y):
+			made.append(Vector2(maxf(keys[i].x - SWITCH, keys[i - 1].x + 0.001), keys[i - 1].y))
+		made.append(keys[i])
+	return made
+
+
 ## Mắt khép từ [param from] và mở lại xong ở [param to].
 static func _blink(from: float, to: float, length: float) -> PackedVector2Array:
 	return [Vector2(0, 1), Vector2(from, 1), Vector2(from + 0.07, 0), Vector2(to - 0.07, 0), Vector2(to, 1), Vector2(length, 1)]
+
+
+## Chót đuôi hơi hếch lên cho thấy mặt vây; ngủ thì nằm sát đất.
+func _uncurl(clip: String) -> void:
+	if _rig != Specs.Rig.AQUATIC:
+		return
+	for i: int in range(1, _tail_count() + 1):
+		_turn("tail_%02d" % i, 0.0 if clip.begins_with("sleep") else RAISE[i - 1], -UNCURL[i - 1])
 
 
 func _length(clip: String) -> float:
@@ -591,10 +615,10 @@ func _take(clip: String, t: float, part: float) -> void:
 				_neck(22.0 * late_back - 24.0 * late_strike, -5.0 * late_back)
 				_turn("head", 9.0 * late_back - 6.0 * late_strike, -4.0 * late_back, -6.0 * late_back)
 			var turned: float = 1.0 if _rig == Specs.Rig.AQUATIC else 0.0
-			var power: float = 30.0 if _rig == Specs.Rig.AQUATIC or serpent else 15.0 * heavy
+			var power: float = 30.0 if serpent else 20.0 if _rig == Specs.Rig.AQUATIC else 15.0 * heavy
 			_whip(t, 0.035, func(at: float) -> Vector2:
 				var end: float = 1.0 - smoothstep(0.9, 1.0, t)
-				return Vector2(9.0 * _key(at, wind) - 7.0 * _key(at, lash), power * (_key(at, wind) - 1.15 * _key(at, lash))) * end)
+				return Vector2(9.0 * _key(at, wind) - 7.0 * _key(at, lash), power * ((0.3 if _rig == Specs.Rig.AQUATIC else 1.0) * _key(at, wind) - 1.15 * _key(at, lash))) * end)
 			_turn("chest" if not serpent else "spine_03", 0, turned * (-14.0 * back + 12.0 * strike))
 			_flap(40.0 * back - 24.0 * strike)
 		"hit":
