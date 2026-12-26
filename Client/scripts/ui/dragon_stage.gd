@@ -10,6 +10,43 @@ const TURN: float = 0.5
 ## Ngón tay đi quá chừng này thì là kéo, không phải chạm.
 const TAP_SLOP: float = 12.0
 
+## Đo trên lưới đã chạy hai nhịp nhảy mừng, khi xoay trọn vòng ở ba tuổi.
+## X, Y, Z lần lượt là non, lớn và trưởng thành. Số 0 giữ khung mặc định.
+## Khoảng cách tối thiểu theo chiều cao rồng (tối thiểu 1,4) để giữ cả cánh ở trên và đuôi ở dưới.
+const MIN_DISTANCE: Dictionary[String, Vector3] = {
+	"DRG_013": Vector3(4.7, 4.85, 5.0),
+	"DRG_014": Vector3(0, 4.5, 4.7),
+	"DRG_016": Vector3(4.6, 0, 0),
+	"DRG_017": Vector3(4.6, 0, 0),
+	"DRG_019": Vector3(0, 4.65, 4.9),
+	"DRG_020": Vector3(0, 0, 4.65),
+	"DRG_021": Vector3(0, 0, 4.9),
+	"DRG_022": Vector3(0, 0, 4.5),
+	"DRG_023": Vector3(0, 0, 5.5),
+	"DRG_024": Vector3(0, 0, 4.85),
+	"DRG_025": Vector3(0, 0, 4.9),
+	"DRG_026": Vector3(0, 0, 4.65),
+	"DRG_027": Vector3(4.5, 4.8, 5.05),
+	"DRG_028": Vector3(0, 4.75, 5.0),
+	"DRG_029": Vector3(4.6, 4.95, 5.25),
+	"DRG_030": Vector3(4.7, 5.0, 5.3),
+}
+## Phần nhô ngang thêm so với bán kính DragonDiorama đã tính, theo chiều cao thân.
+## Khung đủ rộng thì không cần lùi thêm. Không đọc lại lưới khi người chơi kéo.
+const EXTRA_SWEEP: Dictionary[String, Vector3] = {
+	"DRG_001": Vector3(0, 0, 0.10),
+	"DRG_006": Vector3(0, 0, 0.07),
+	"DRG_007": Vector3(0, 0, 0.06),
+	"DRG_008": Vector3(0, 0.05, 0.19),
+	"DRG_021": Vector3(0, 0, 0.07),
+	"DRG_023": Vector3(0, 0, 0.06),
+	"DRG_026": Vector3(0.18, 0.24, 0.32),
+	"DRG_027": Vector3(0.30, 0.40, 0.48),
+	"DRG_028": Vector3(0.30, 0.40, 0.49),
+	"DRG_029": Vector3(0.35, 0.46, 0.55),
+	"DRG_030": Vector3(0.43, 0.45, 0.54),
+}
+
 ## Đang đói thì chạm vào sẽ đòi ăn.
 var hungry: bool = false
 var _species: String
@@ -48,24 +85,20 @@ func _init(dragon: DragonState, form: String) -> void:
 	add_child(Vista.behind(dragon.element, 20))
 	# Chừa đỉnh khung cho cú nhảy mừng, kể cả cặp sừng dài.
 	var distance := DISTANCE if dragon.known_genes.get("horn", "") in GeneLook.PLAIN else 4.5
-	# Mào Vũ Long trưởng thành vươn cao nhất khi quay ngang ở nhịp nhảy thứ hai.
-	if _species == "DRG_021" and _age == DragonState.Age.ADULT:
-		distance = 4.9
-	# Khi quay lưng và nhảy mừng, đèn trên đầu con non vươn cao hơn sừng.
-	if _species == "DRG_030" and _age == DragonState.Age.BABY:
-		distance += 0.2
+	if MIN_DISTANCE.has(_species):
+		distance = maxf(distance, MIN_DISTANCE[_species][_age])
 	var scene: DragonDiorama = DragonDiorama.new(dragon, form, distance)
 	scene.keep_whole(0.82)
 	add_child(scene)
-	var long_tail := not GeneLook.PLAIN.has(dragon.known_genes.get("tail", ""))
-	var extra_sweep := 0.0
-	if _species == "DRG_018" and long_tail:
-		extra_sweep = 0.05
-	elif _species == "DRG_030":
-		# Đuôi bung khỏi dáng nghỉ khi nhảy. Chỉ lùi máy khi khung hẹp.
-		extra_sweep = 0.46 if long_tail else 0.43
+	var extra_sweep := EXTRA_SWEEP[_species][_age] if EXTRA_SWEEP.has(_species) else 0.0
+	if not GeneLook.PLAIN.has(dragon.known_genes.get("tail", "")):
+		if _species == "DRG_018":
+			extra_sweep = 0.05
+		elif _species == "DRG_030":
+			extra_sweep = maxf(extra_sweep, 0.46)
 	scene.fit_rotation(extra_sweep)
 	_model = scene.model
+	_model.spirit().on_turntable = true
 	var reach: float = scene.reach
 	MeshKit.cylinder(_model, Palette.PLANK.lerp(glow, 0.25), reach * 0.7, reach * 0.62, reach * 0.1, Vector3(0, -reach * 0.1, 0))
 

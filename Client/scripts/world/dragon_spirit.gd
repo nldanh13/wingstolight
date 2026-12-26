@@ -27,6 +27,8 @@ static var _all: Array[DragonSpirit] = []
 
 ## Rồng tự ngó quanh khi không có gì để nhìn. Trong trận thì tắt.
 var curious: bool = true
+## Khi người chơi xoay bục, thân rồng không chạy vào khúc cua. Đuôi và cánh vẫn nảy theo cú nhảy.
+var on_turntable: bool = false
 ## Dáng ngó quanh nhanh chậm theo tính cách.
 var pep: float = 1.0
 var _model: Node3D
@@ -215,7 +217,7 @@ func _feel(skeleton: Skeleton3D, step: float, delta: float) -> void:
 		return
 	var facing: Vector3 = now.basis.z
 	var before: Vector3 = _seen.basis.z
-	var spin: float = angle_difference(atan2(before.x, before.z), atan2(facing.x, facing.z)) / delta
+	var spin: float = 0.0 if on_turntable else angle_difference(atan2(before.x, before.z), atan2(facing.x, facing.z)) / delta
 	var speed: Vector3 = now.basis.orthonormalized().inverse() * ((now.origin - _seen.origin) / delta)
 	# Tween xoay và dời đột ngột; lọc nhẹ để không giật.
 	var blend: float = 1.0 - exp(-14.0 * step)
