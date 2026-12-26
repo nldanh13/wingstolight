@@ -31,8 +31,11 @@ static func lines(state: IslandState, visit: VisitLog, now: int) -> Array[Line]:
 			out.append(Line.new(Kind.FULL, I18n.t("ui.wb.full", {"n": str(item.count)})))
 	var done: Array[VisitLog.Work] = []
 	for work: VisitLog.Work in visit.work:
-		if work.end_at > visit.at and work.end_at <= now:
-			done.append(work)
+		if work.end_at <= visit.at or work.end_at > now:
+			continue
+		if work.kind in [JobState.Kind.BUILD, JobState.Kind.UPGRADE] and not _building_finished(state, work):
+			continue
+		done.append(work)
 	if done.size() == 1:
 		out.append(Line.new(Kind.DONE, I18n.t("ui.wb.job_done", {"job": _name(done[0])})))
 	elif done.size() > 1:
@@ -45,6 +48,20 @@ static func lines(state: IslandState, visit: VisitLog, now: int) -> Array[Line]:
 		out.push_front(event)
 		out.resize(mini(out.size(), MOST))
 	return out
+
+
+## Hạn cũ có thể đã qua nhưng người chơi đã hủy việc hoặc công trình đang chờ thợ.
+static func _building_finished(state: IslandState, work: VisitLog.Work) -> bool:
+	var building: BuildingState
+	if not work.building_id.is_empty():
+		building = state.building(work.building_id)
+	else:
+		# Với nhật ký cũ, chỉ dựa vào mã loại khi đảo chưa thể có hai nhà cùng loại.
+		var def := Catalog.p1().building(work.type_id)
+		if def == null or def.max_at(state.account.hq_level) != 1:
+			return false
+		building = state.building_of_type(work.type_id)
+	return building != null and building.type_id == work.type_id and work.level > 0 and building.level >= work.level
 
 
 ## Sự kiện mở ra trong lúc vắng, mỗi cái báo một lần: cuối tuần nghiên cứu trước vì có hạn ngắn nhất, rồi ngày lễ, rồi sự kiện tuần.

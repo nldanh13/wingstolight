@@ -74,6 +74,80 @@ func test_quest_state_follows_progress_and_claims() -> void:
 	equal(QuestRules.status(quest, state), QuestRules.Status.CLAIMABLE, "yesterday's claim does not count")
 
 
+func _read_back_visit(state: IslandState) -> VisitLog:
+	var before: PackedByteArray = FileAccess.get_file_as_bytes(VisitLog.PATH) if FileAccess.file_exists(VisitLog.PATH) else PackedByteArray()
+	VisitLog.write(state, 1000, Vector3(30, -28, 60))
+	var visit: VisitLog = VisitLog.read(state.account.uid)
+	equal(VisitLog.read("SOMEONE_ELSE"), null, "another island on this device")
+	if before.is_empty():
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(VisitLog.PATH))
+	else:
+		FileAccess.open(VisitLog.PATH, FileAccess.WRITE).store_buffer(before)
+	return visit
+
+
+func _welcome_done(state: IslandState, visit: VisitLog) -> String:
+	for line: WelcomeRules.Line in WelcomeRules.lines(state, visit, visit.at + 5 * 3600):
+		if line.kind == WelcomeRules.Kind.DONE:
+			return line.text
+	return ""
+
+
+func test_welcome_checks_the_exact_building_after_five_hours() -> void:
+	var state := _state()
+	state.account.tutorial_done = true
+	state.account.hq_level = 10
+	state.jobs.clear()
+	state.building_of_type(IslandState.FARM).level = 3
+	var second := BuildingState.new()
+	second.id = "second_farm"
+	second.type_id = IslandState.FARM
+	state.buildings.append(second)
+	var job := JobState.new()
+	job.kind = JobState.Kind.BUILD
+	job.target_id = second.id
+	job.target_level = 1
+	job.end_at = 4600
+	state.jobs.append(job)
+	var visit := _read_back_visit(state)
+	state.jobs.clear()
+	state.buildings.erase(second)
+	equal(_welcome_done(state, visit), "", "the first farm cannot confirm a cancelled second farm")
+	second.level = 1
+	state.buildings.append(second)
+	check(not _welcome_done(state, visit).is_empty(), "the new farm was built")
+
+	job.kind = JobState.Kind.UPGRADE
+	job.target_level = 2
+	state.jobs.append(job)
+	visit = _read_back_visit(state)
+	job.end_at = JobState.PAUSED
+	equal(_welcome_done(state, visit), "", "the upgrade was paused after leaving")
+	state.jobs.clear()
+	equal(_welcome_done(state, visit), "", "the upgrade was cancelled")
+	second.level = 3
+	check(not _welcome_done(state, visit).is_empty(), "the queue already passed level two")
+
+
+func test_welcome_reads_older_visits_without_a_building_id() -> void:
+	var state := _state()
+	state.account.tutorial_done = true
+	state.account.hq_level = 10
+	var visit := VisitLog.new()
+	visit.at = 1000
+	var work := VisitLog.Work.new()
+	work.kind = JobState.Kind.UPGRADE
+	work.level = 2
+	work.end_at = 4600
+	visit.work.append(work)
+	work.type_id = IslandState.FARM
+	state.building_of_type(IslandState.FARM).level = 3
+	equal(_welcome_done(state, visit), "", "an old visit cannot distinguish two farms")
+	work.type_id = IslandState.HQ
+	state.building_of_type(IslandState.HQ).level = 3
+	check(not _welcome_done(state, visit).is_empty(), "an old visit can identify the only hall")
+
+
 func test_welcome_tells_only_what_happened() -> void:
 	var state: IslandState = _state()
 	state.account.tutorial_done = true
@@ -83,14 +157,7 @@ func test_welcome_tells_only_what_happened() -> void:
 	job.kind = JobState.Kind.INCUBATE
 	job.end_at = 2000
 	state.jobs.append(job)
-	var before: PackedByteArray = FileAccess.get_file_as_bytes(VisitLog.PATH) if FileAccess.file_exists(VisitLog.PATH) else PackedByteArray()
-	VisitLog.write(state, 1000, Vector3(30, -28, 60))
-	var visit: VisitLog = VisitLog.read("TEST_VISIT")
-	equal(VisitLog.read("SOMEONE_ELSE"), null, "another island on this device")
-	if before.is_empty():
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(VisitLog.PATH))
-	else:
-		FileAccess.open(VisitLog.PATH, FileAccess.WRITE).store_buffer(before)
+	var visit := _read_back_visit(state)
 	equal(visit.at, 1000)
 	equal(visit.view, Vector3(30, -28, 60), "the island reopens where it was left")
 	equal(visit.work.size(), 1)
