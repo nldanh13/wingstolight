@@ -263,23 +263,10 @@ static func picture(tech: ResearchCatalog.Tech, side: float) -> Control:
 static func _marked(tech: ResearchCatalog.Tech, status: ResearchRules.Status) -> Control:
 	var art: Control = picture(tech, 48)
 	art.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var mark: Glyph = null
 	match status:
-		ResearchRules.Status.DONE: mark = Glyph.new("check", Palette.MOSS, 26)
-		ResearchRules.Status.RUNNING, ResearchRules.Status.QUEUED: mark = Glyph.new("clock", Palette.ENERGY, 26)
-		ResearchRules.Status.READY, ResearchRules.Status.LATER: return art
-		_: mark = Glyph.new("lock", Palette.WOOD, 26)
-	var plate: Panel = Panel.new()
-	var box: StyleBoxFlat = StyleBoxFlat.new()
-	box.bg_color = Palette.PANEL
-	box.set_corner_radius_all(16)
-	plate.add_theme_stylebox_override("panel", box)
-	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	mark.add_child(plate)
-	plate.show_behind_parent = true
-	plate.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	art.add_child(mark)
-	mark.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+		ResearchRules.Status.DONE: UiKit.badge(art, "check", Palette.MOSS)
+		ResearchRules.Status.RUNNING, ResearchRules.Status.QUEUED: UiKit.badge(art, "clock", Palette.ENERGY)
+		ResearchRules.Status.LOCKED: UiKit.badge(art, "lock", Palette.WOOD)
 	return art
 
 
