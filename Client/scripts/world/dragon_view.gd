@@ -303,12 +303,12 @@ func closeness(friend: DragonView) -> float:
 	return _model.reach + friend._model.reach + 0.1
 
 
-## Có cảnh ở [param spot]: bỏ việc đang chơi mà tới, xong thì gọi [param then].
-func come_to(spot: Vector3, then: Callable) -> void:
+## Có cảnh ở [param spot]: bỏ việc đang chơi mà tới, xong thì gọi [param then]. [param hurry] nhân với tốc độ đi thường.
+func come_to(spot: Vector3, then: Callable, hurry: float = 1.0) -> void:
 	if held:
-		_promise = come_to.bind(spot, then)
+		_promise = come_to.bind(spot, then, hurry)
 		return
-	_travel(spot, then)
+	_travel(spot, then, hurry)
 	if _is_walking():
 		_errand = _walk
 		_walk.tween_callback(_rest.start.bind(LINGER))
@@ -869,7 +869,7 @@ func _nuzzle(friend: DragonView) -> void:
 
 
 ## Đi theo đường vòng qua nhà cửa rồi gọi [param then]. Khi giảm chuyển động thì hiện thẳng ở nơi đến.
-func _travel(goal: Vector3, then: Callable) -> void:
+func _travel(goal: Vector3, then: Callable, hurry: float = 1.0) -> void:
 	_halt()
 	_model.rest = &"idle"
 	if Settings.reduced_motion:
@@ -883,7 +883,7 @@ func _travel(goal: Vector3, then: Callable) -> void:
 			_rest.start(3.0)
 			return
 		way = PackedVector3Array([goal])
-	_go(way, _speed(), then)
+	_go(way, _speed() * hurry, then)
 
 
 func _go(way: PackedVector3Array, pace: float, then: Callable, delay: float = 0.0) -> void:

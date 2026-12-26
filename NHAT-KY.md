@@ -133,6 +133,12 @@
 - Bảy núm chỉnh mới cho mỗi nguyên tố nằm trong `Client/data/battle_fx.json`, không phải sửa code. Bảng "muốn đổi gì thì sửa ở đâu" nằm trong `Client/scripts/world/fx/README.md`.
 - Hồi máu, khiên, dải chuyền máu, tia sét, chớp trúng đòn, lốc xoáy và vệt dưới đất cũng chuyển sang mảng phẳng cạnh gọn. Hồi máu không còn cột trắng che kín rồng.
 
+## 27/12/2026 · Chạm bãi cỏ gọi rồng lại
+
+- Khi không mở thẻ nào, chạm bãi cỏ trống thì có vòng sáng lan ra, tối đa ba con rồng rảnh trong 10 m chạy tới đứng quanh chỗ đó rồi mừng. Chạm chỗ khác giữa chừng thì chúng đổi hướng theo.
+- Rồng ngủ và rồng đang làm việc không bị gọi. Tắt khi xem toàn đảo, đang xây, đang giao việc, đang hướng dẫn hoặc bật Giảm chuyển động.
+- Mã ở `Client/scripts/world/herd_call.gd`, bài kiểm ở `test_herd_call.gd`.
+
 ## 27/12/2026 · Khều rồng ngủ, cổ vũ rồng đang làm
 
 - Chạm con đang ngủ thì có nút Khều: lần đầu nó ngáp, lần hai quay đi dỗi, lần ba phì một hơi theo hệ, rồi lại ngủ tiếp. Chờ hơn 12 giây thì nó quên.
