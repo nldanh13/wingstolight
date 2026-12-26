@@ -13,6 +13,11 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 27/12/2026 · Mỗi nghiên cứu có hình của việc nó làm
+
+- 52 nghiên cứu ở Học viện dùng hình người chơi đã quen (quả mọng, đồng vàng, búa, tổ ấp, tháp canh) thay cho cùng một quyển sách. Khóa, đang chạy và đã xong là dấu nhỏ ở góc hình.
+- Hình đó cũng nằm ở thẻ chi tiết và ở việc đang chạy phía trên.
+
 ## 27/12/2026 · Thẻ điểm đến ở quần đảo có hình
 
 - Nơi đang chọn hiện thành một hòn đảo giữa biển (`IsleScene`): bến nhà có Nhà chính, mỏ có công trình khai thác, nơi chưa tới phủ sương. Cảnh cao thấp theo chỗ còn trống.
