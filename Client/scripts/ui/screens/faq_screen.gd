@@ -7,6 +7,12 @@ const TOPICS: Dictionary[String, String] = {
 	"hungry": "dragons", "grow": "dragons", "full": "quests", "battle": "pve", "repeat": "pve",
 	"daily": "quests", "mail": "mail", "breed": "breed", "stats": "dragons", "release": "", "offline": "",
 }
+## Hình của mỗi câu, để lướt tìm nhanh hơn đọc.
+const PICTURES: Dictionary[String, String] = {
+	"hungry": "icon.res.food", "grow": "icon.hud.dragons", "full": "icon.res.gold", "battle": "icon.hud.pve", "repeat": "icon.hud.world",
+	"daily": "icon.hud.quest", "mail": "icon.hud.mail", "breed": "portrait.building.BLD_003", "stats": "icon.hud.codex", "release": "icon.hud.leader",
+	"offline": "icon.hud.settings",
+}
 
 var _picked: String = "hungry"
 
@@ -23,12 +29,22 @@ func _render(state: IslandState) -> void:
 	var list: VBoxContainer = UiKit.column(8)
 	for topic: String in TOPICS:
 		var caption: Label = UiKit.paragraph(I18n.t("ui.faq.q." + topic), "NumberLabel", 200)
-		var cell: Button = UiKit.cell(caption, _pick.bind(topic), topic == _picked)
+		caption.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		var line: HBoxContainer = UiKit.row(12)
+		var picture: TextureRect = UiKit.image(Art.texture(PICTURES[topic]), 44)
+		picture.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		line.add_child(picture)
+		line.add_child(caption)
+		var cell: Button = UiKit.cell(line, _pick.bind(topic), topic == _picked)
 		cell.custom_minimum_size.y = 64
 		cell.accessibility_name = caption.text
 		list.add_child(cell)
 	columns.add_child(UiKit.share(keep_scroll("questions", list), 42))
 	var side: VBoxContainer = UiKit.column(16)
+	if not Settings.is_large_text():
+		var art: TextureRect = UiKit.image(Art.texture(PICTURES[_picked]), 130)
+		art.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		side.add_child(art)
 	side.add_child(UiKit.paragraph(I18n.t("ui.faq.q." + _picked), "HeadingLabel"))
 	side.add_child(UiKit.scroll(UiKit.paragraph(answer(_picked), "")))
 	var place: String = TOPICS[_picked]

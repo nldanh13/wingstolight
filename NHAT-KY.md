@@ -13,6 +13,12 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 27/12/2026 · Lịch sử đấu và Câu hỏi thường gặp dễ lướt hơn
+
+- Mỗi trận cũ hiện mặt kẻ địch chính, dấu thắng thua ở góc hình và đội rồng đã đánh.
+- Mỗi câu hỏi thường gặp có hình riêng, cả ở danh sách lẫn câu trả lời.
+- Hàng chờ xây hiện từng thợ rảnh kèm nút Xây và từng chỗ chờ còn trống, thay cho khoảng trống lớn.
+
 ## 27/12/2026 · Hành trình đảo có mặt từng nhân vật
 
 - Mỗi chương hiện chân dung người kể chuyện của chương đó, và mỗi nhiệm vụ có hình của việc phải làm. Đã xong và còn khóa là dấu nhỏ ở góc hình.
@@ -37,6 +43,14 @@
 - Nơi đang chọn hiện thành một hòn đảo giữa biển (`IsleScene`): bến nhà có Nhà chính, mỏ có công trình khai thác, nơi chưa tới phủ sương. Cảnh cao thấp theo chỗ còn trống.
 - Nơi có quái canh thì chân dung kẻ canh giữ đứng cạnh tên, để gợi ý và phần thưởng vẫn đủ chỗ.
 - Chân dung kẻ địch ở mọi màn lấy đủ bề ngang: cua, dơi, cú không còn bị cắt càng, cánh.
+
+## 27/12/2026 · Gầm, sét và nước ra đúng chất của mình
+
+- Tiếng gầm là ba lớp sóng âm cong từ miệng, mang màu của rồng và trọn vẹn cả nửa dưới (trước đây chìm vào mặt đất nên giống mấy quả chuối vàng).
+- Sét nổ thành chùm tia thay cho tảng tím che mất địch. Nước bắn thành vương miện với các giọt rời ra, thay cho khối gai.
+- Đất và băng vỡ thành mảnh rời văng ra, không còn dựng thành tường che địch. Hố tối là ba lưỡi cong cuộn vào tâm thay cho cái vòng kín.
+- Hồi máu và khiên cho đồng đội là một đốm sáng bay từ miệng rồng, tới nơi rồi phần hồi máu mới nở ra.
+- Mộc nổ thành lá chao có gân, gió thành lưỡi cong xoáy ra, ánh sáng thành tia nắng xen kẽ dài ngắn. Chín nguyên tố giờ mỗi loại một dáng, nhìn là biết.
 
 ## 27/12/2026 · Lõi Đảo thành cụm tinh thể giữa trời
 
