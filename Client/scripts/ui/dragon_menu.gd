@@ -1,6 +1,7 @@
 class_name DragonMenu
 extends Control
 ## Vòng nút gợi ý trên đầu con rồng vừa chạm: vuốt ve, trổ tài, trêu bạn, ném bóng, tắm biển.
+## Con đang ngủ thì khều được, con đang làm thì cổ vũ được.
 ## Chỉ hiện trò con rồng đang nhận lời được. Mở cùng thẻ nhanh và đóng cùng thẻ.
 
 const SIDE: float = 84.0
@@ -14,7 +15,7 @@ const TOP: float = 110.0
 const UNDER: float = 36.0
 const TICK: float = 0.3
 
-const LOOKS: Dictionary[String, String] = {"stroke": "heart", "show_off": "star", "tease": "laugh", "fetch": "ball", "bathe": "wave"}
+const LOOKS: Dictionary[String, String] = {"stroke": "heart", "show_off": "star", "tease": "laugh", "fetch": "ball", "bathe": "wave", "nudge": "moon", "cheer_on": "star"}
 ## Trò diễn xa thẻ thì đóng thẻ cho thoáng.
 const ROAMING: PackedStringArray = ["tease", "fetch", "bathe"]
 
@@ -85,7 +86,7 @@ func _button(trick: String) -> Control:
 	node.custom_minimum_size = Vector2(SIDE, SIDE)
 	node.size = node.custom_minimum_size
 	node.accessibility_name = words
-	var tint: Color = {"stroke": Palette.HEALTH, "fetch": Palette.HEALTH, "bathe": Palette.ENERGY}.get(trick, Palette.HONEY)
+	var tint: Color = {"stroke": Palette.HEALTH, "fetch": Palette.HEALTH, "bathe": Palette.ENERGY, "nudge": Palette.ENERGY}.get(trick, Palette.HONEY)
 	var glyph: Glyph = Glyph.new(LOOKS[trick], tint, SIDE * 0.5)
 	node.add_child(glyph)
 	glyph.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
