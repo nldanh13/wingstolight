@@ -48,6 +48,7 @@
 - Lửa lan trên đất là những ngọn lửa mọc lên rồi tàn, thay cho khối bị cắt phẳng chân. Vệt móng mảnh lại một nửa để thấy địch trúng đòn.
 - Đòn dậm chạy trên đất: bóng tối bắn mực, ánh sáng loé tia nắng, tia sét chạm đất trong một vành sáng trọn vẹn thay vì bị cắt ngang ở chân.
 - Lốc gió là một dải xoắn quanh cái phễu, thay cho đám vụn xanh.
+- Vòng cảnh báo chiêu lớn có răng cưa chĩa vào, càng gần lúc ra chiêu càng dài, mảng giữa lấp đầy thì đòn tới. Dây leo có viền và gân lá như các hiệu ứng khác.
 
 ## 27/12/2026 · Lõi Đảo thành cụm tinh thể giữa trời
 
