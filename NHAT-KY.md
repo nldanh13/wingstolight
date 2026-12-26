@@ -59,6 +59,7 @@
 - Rồng rảnh lúc đứng, lúc ngồi, lúc nằm ườn, lúc nhấp nhổm, tùy tính cách. Trước đây phần lớn chỉ có một dáng đứng.
 - Rồng có cánh khép cánh ôm hai bên sườn khi nghỉ và đi, chỉ giang ra khi mừng, đánh, dọa. Lưng cong theo khi rẽ, mắt liếc tới trước rồi đầu mới quay theo.
 - Trong trận, cả sáu họ đứng thế thủ thay cho dáng nghỉ trên đảo.
+- Đứng chờ lượt, rồng dồn chân qua lại, nhô tới gầm dọa, quất đuôi và cào đất. Rồng không chân lắc lư rồi rướn cổ dọa.
 - Một con lấy đà thì cả đội ngoái đầu nhìn theo. Khi phun hơi, đầu rồng giữ hướng về phía địch.
 - Chưa đo trên điện thoại thật. Cách dựng lại: [Nhập rồng 3D](Docs/NHAP-RONG-3D.md).
 
@@ -67,6 +68,11 @@
 - Chạm một con rồng thì trên đầu nó hiện các nút: Vuốt ve, Trổ tài (phà hơi theo hệ), Trêu bạn (chọc con khác hệ ở gần) và Tắm biển (chạy ra biển bơi rồi vào rũ khô). Thẻ nhanh ở dưới giữ nguyên.
 - Chỉ hiện trò con rồng làm được ngay lúc đó. Rồng đang ngủ, đang làm việc hoặc khi bật Giảm chuyển động thì còn Vuốt ve. Con rồng đứng lại chờ trong lúc bạn chọn.
 - Chỉ để vui, không đổi chỉ số và không gửi gì lên máy chủ. Mã ở `Client/scripts/ui/dragon_menu.gd`, bài kiểm ở `test_dragon_menu.gd`.
+
+## 26/12/2026 · Hơi thở ra từ giữa hai hàm
+
+- Luồng phun trong trận, trên đảo và lúc ngủ ra đúng khe miệng đang há của cả 30 loài, trước đây ra từ chót mũi; rồng thân rắn còn lệch xa khỏi đầu. Quả bóng rồng ngậm cũng nằm đúng miệng.
+- Số đo từng loài ở `Client/scripts/world/dragon_mouths.gd`. Nặn lại đầu rồng thì bài kiểm trong `test_fx.gd` báo số cần ghi lại.
 
 ## 26/12/2026 · Hiệu ứng chọc phá trên đảo cùng một chất với trong trận
 
