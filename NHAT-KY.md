@@ -13,6 +13,12 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 27/12/2026 · Thẻ điểm đến ở quần đảo có hình
+
+- Nơi đang chọn hiện thành một hòn đảo giữa biển (`IsleScene`): bến nhà có Nhà chính, mỏ có công trình khai thác, nơi chưa tới phủ sương. Cảnh cao thấp theo chỗ còn trống.
+- Nơi có quái canh thì chân dung kẻ canh giữ đứng cạnh tên, để gợi ý và phần thưởng vẫn đủ chỗ.
+- Chân dung kẻ địch ở mọi màn lấy đủ bề ngang: cua, dơi, cú không còn bị cắt càng, cánh.
+
 ## 27/12/2026 · Lõi Đảo thành cụm tinh thể giữa trời
 
 - Màn Lõi Đảo có cảnh riêng (`CoreStage`): cụm tinh thể trên đỉnh đá. Trời đổi theo giai đoạn: yên thì nắng, sắp bão thì mây kéo và tuyết thưa, giữa bão thì tối và tuyết bay xiên, bão tan thì ráng cam.
