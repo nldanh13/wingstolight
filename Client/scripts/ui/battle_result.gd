@@ -1,12 +1,17 @@
 class_name BattleResult
 extends Control
-## Kết quả trận (S43): phần thưởng và bảng đóng góp ở giữa, việc tiếp theo ghim ở đáy.
+## Kết quả trận (S43): phần thưởng và thẻ từng rồng ở giữa, việc tiếp theo ghim ở đáy.
 
 signal replay_requested
 
 const EDGE: float = 12.0
-## Bề rộng thanh đóng góp dài nhất.
-const METER: float = 96.0
+## Bề rộng thẻ một rồng: năm thẻ vừa một hàng.
+const CARD: float = 168.0
+const FACE: float = 96.0
+## Đội một, hai rồng còn nhiều chỗ: thẻ nằm ngang, chân dung lớn hơn.
+const FEW: int = 2
+const CARD_FEW: float = 430.0
+const FACE_FEW: float = 150.0
 ## Nhịp hiện từng món thưởng và thời gian chạy thanh XP (S43 §3).
 const REWARD_STEP: float = 0.08
 const XP_TIME: float = 0.6
@@ -39,17 +44,27 @@ func rebuild() -> void:
 	window.set_anchors_preset(Control.PRESET_CENTER)
 	window.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	window.grow_vertical = Control.GROW_DIRECTION_BOTH
-	window.custom_minimum_size = Vector2(860, 0)
+	window.custom_minimum_size = Vector2(960, 0)
 	add_child(window)
-	content.add_child(Ribbon.new(I18n.t("ui.result.win" if _battle.win else "ui.result.lose"), Palette.MOSS if _battle.win else Palette.DANGER))
-	var time: String = I18n.t("ui.result.time", {"t": BattleScreen.clock(_battle.seconds)})
-	content.add_child(UiKit.label(time if _battle.win else time + "  ·  " + PveRules.loss_left(_battle), "SoftLabel" if _battle.win else "NumberLabel", HORIZONTAL_ALIGNMENT_CENTER))
+	var ribbon: Ribbon = Ribbon.new(I18n.t("ui.result.win" if _battle.win else "ui.result.lose"), Palette.MOSS if _battle.win else Palette.DANGER)
+	content.add_child(ribbon)
+	var time: Label = UiKit.label(I18n.t("ui.result.time", {"t": BattleScreen.clock(_battle.seconds)}), "SoftLabel", HORIZONTAL_ALIGNMENT_CENTER)
+	if _battle.win and not Settings.is_large_text():
+		# Thắng thì thời gian chỉ là ghi chú: đứng cạnh ruy băng, nhường chiều cao cho đội rồng.
+		time.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		ribbon.add_child(time)
+		UiKit.fill(time)
+	else:
+		if not _battle.win:
+			time.text += "  ·  " + PveRules.loss_left(_battle)
+			time.theme_type_variation = "NumberLabel"
+		content.add_child(time)
 	var detail: VBoxContainer = UiKit.column(12)
 	_reacted(detail)
 	_summary(detail)
 	if not _archived:
 		_opened(detail)
-	detail.add_child(UiKit.panel("CardPanel", _table()))
+	detail.add_child(_team())
 	var scroll: ScrollContainer = UiKit.scroll(detail)
 	content.add_child(scroll)
 	content.add_child(_actions())
@@ -141,76 +156,106 @@ func _egg_lines(content: VBoxContainer) -> void:
 		content.add_child(UiKit.centred(I18n.t(key, {"species": I18n.name_of(Catalog.p1().species(reward.id).name)}), "NumberLabel"))
 
 
-func _table() -> Control:
-	var grid: GridContainer = GridContainer.new()
-	grid.columns = 5
-	grid.add_theme_constant_override("v_separation", 6)
-	grid.add_theme_constant_override("h_separation", 26)
-	var head: Label = UiKit.label(I18n.t("ui.result.report.title"), "SoftLabel")
-	head.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	grid.add_child(head)
-	for key: String in ["dealt", "taken", "heal"]:
-		grid.add_child(_cell(I18n.t("ui.result.report." + key), "SoftLabel"))
-	grid.add_child(_cell("XP" if _battle.xp > 0 else "", "SoftLabel"))
+## Mỗi rồng một thẻ xếp ngang: chân dung, lên cấp, phần đóng góp và XP. Chữ to thì xuống hàng.
+func _team() -> Control:
+	var flow: HFlowContainer = HFlowContainer.new()
+	flow.alignment = FlowContainer.ALIGNMENT_CENTER
+	flow.add_theme_constant_override("h_separation", 10)
+	flow.add_theme_constant_override("v_separation", 10)
 	var rows: Dictionary[String, BattleReplay.Contribution] = BattleReplay.contributions(_battle)
-	# Một thang đo cho mọi thanh, để so được cả giữa các cột.
+	# Một thang đo cho mọi thanh, để so được giữa các rồng và giữa các dòng.
 	var most: int = 1
 	for row: BattleReplay.Contribution in rows.values():
 		most = maxi(most, maxi(row.dealt, maxi(row.taken, row.healed)))
 	for id: String in _battle.team:
-		var portrait: BattleState.Portrait = _battle.portraits.get(id)
-		var who: HBoxContainer = UiKit.row(8)
-		if portrait != null:
-			who.add_child(UiKit.image(Art.species(portrait.species_id), 48))
-			who.add_child(UiKit.label(I18n.name_of(portrait.name), "NumberLabel"))
-		grid.add_child(who)
-		for value: int in [rows[id].dealt, rows[id].taken, rows[id].healed]:
-			grid.add_child(_measured(value, most))
-		grid.add_child(_growth_cell(id))
-	return grid
+		flow.add_child(_card(id, rows[id], most))
+	return flow
 
 
-func _growth(id: String) -> String:
+func _card(id: String, row: BattleReplay.Contribution, most: int) -> Control:
+	var few: bool = _battle.team.size() <= FEW
+	var who: VBoxContainer = UiKit.column(4)
+	var portrait: BattleState.Portrait = _battle.portraits.get(id)
 	var progress: BattleState.DragonProgress = _battle.progress.get(id)
-	if _battle.xp <= 0 or progress == null:
-		return ""
-	var text: String = "+" + I18n.number(progress.xp)
-	if progress.level_after > progress.level_before:
-		text += "  " + I18n.t("ui.result.level_up", {"before": str(progress.level_before), "after": str(progress.level_after)})
-	return text
+	if portrait != null:
+		var face: TextureRect = UiKit.image(Art.species(portrait.species_id), FACE_FEW if few else FACE)
+		face.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		if not _battle.win:
+			face.modulate = Color(0.78, 0.8, 0.86)
+		who.add_child(UiKit.sticker(face))
+		if _battle.xp > 0 and progress != null and progress.level_after > progress.level_before:
+			face.add_child(_risen(progress))
+		var name: Label = UiKit.label(I18n.name_of(portrait.name), "NumberLabel", HORIZONTAL_ALIGNMENT_CENTER)
+		who.add_child(UiKit.trimmed(name if few else UiKit.sized(name, 17)))
+	var numbers: VBoxContainer = UiKit.column(10 if few else 4)
+	numbers.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	numbers.alignment = BoxContainer.ALIGNMENT_CENTER
+	for part: Array in [["dealt", row.dealt], ["taken", row.taken], ["heal", row.healed]]:
+		numbers.add_child(_measured(I18n.t("ui.result.report." + str(part[0])), part[1], most))
+	if _battle.xp > 0 and progress != null:
+		numbers.add_child(_growth_line(id, progress))
+	var whole: BoxContainer = UiKit.row(18) if few else UiKit.column(4)
+	whole.add_child(who)
+	whole.add_child(numbers)
+	var card: PanelContainer = UiKit.panel("CardPanel", whole)
+	card.custom_minimum_size.x = (CARD_FEW if few else CARD) * clampf(Settings.text_scale, 1.0, 1.3)
+	return card
 
 
-## Số kèm thanh ngang bên dưới; số vẫn đọc được khi không nhìn rõ thanh.
-static func _measured(value: int, most: int) -> Control:
-	var cell: VBoxContainer = UiKit.column(2)
-	cell.alignment = BoxContainer.ALIGNMENT_CENTER
-	cell.add_child(_cell(I18n.number(value), "NumberLabel"))
+## Nhãn cấp mới nằm vắt ở góc dưới chân dung, không che mặt rồng.
+static func _risen(progress: BattleState.DragonProgress) -> Control:
+	var words: Label = UiKit.sized(UiKit.label(I18n.t("ui.hud.level", {"n": str(progress.level_after)}), "NumberLabel"), 18)
+	words.add_theme_color_override("font_color", Contrast.ink(Palette.SUCCESS_TEXT))
+	var paper: StyleBoxFlat = StyleBoxFlat.new()
+	paper.bg_color = Palette.PAPER
+	paper.set_corner_radius_all(12)
+	paper.content_margin_left = 10
+	paper.content_margin_right = 10
+	words.add_theme_stylebox_override("normal", paper)
+	words.accessibility_name = I18n.t("ui.result.level_up", {"before": str(progress.level_before), "after": str(progress.level_after)})
+	words.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	words.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	words.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	# Hai mép trùng nhau để nhãn luôn vừa khít chữ, kể cả khi phông tới sau.
+	words.offset_left = 24
+	words.offset_right = 24
+	words.offset_top = 8
+	words.offset_bottom = 8
+	return words
+
+
+## Tên, số và thanh ngang bên dưới; số vẫn đọc được khi không nhìn rõ thanh.
+static func _measured(title: String, value: int, most: int) -> Control:
+	var part: VBoxContainer = UiKit.column(0)
+	var line: HBoxContainer = UiKit.row(4)
+	var name: Label = UiKit.trimmed(UiKit.sized(UiKit.label(title, "SoftLabel"), 18), 30)
+	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	line.add_child(name)
+	line.add_child(UiKit.label(I18n.number(value), "NumberLabel"))
+	part.add_child(line)
 	var track: ColorRect = ColorRect.new()
 	track.color = Color(Palette.PLANK, 0.25)
-	track.custom_minimum_size = Vector2(METER, 6)
-	track.size_flags_horizontal = Control.SIZE_SHRINK_END
+	track.custom_minimum_size.y = 6
 	track.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var fill: ColorRect = ColorRect.new()
 	fill.color = Palette.MOSS
-	fill.size = Vector2(METER * value / most, 6)
-	fill.position.x = METER - fill.size.x
+	fill.anchor_right = float(value) / most
+	fill.anchor_bottom = 1.0
 	fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	track.add_child(fill)
-	cell.add_child(track)
-	return cell
+	part.add_child(track)
+	return part
 
 
 ## XP nhận được và thanh chạy tới mức hiện tại. Trận cũ chỉ còn con số, vì rồng đã lớn thêm từ đó.
-func _growth_cell(id: String) -> Control:
-	var text: String = _growth(id)
+func _growth_line(id: String, progress: BattleState.DragonProgress) -> Control:
+	var text: String = "+%s XP" % I18n.number(progress.xp)
 	var dragon: DragonState = Session.state.dragon(id)
-	if text.is_empty() or _archived or dragon == null:
-		return _cell(text, "NumberLabel")
+	if _archived or dragon == null:
+		return UiKit.label(text, "NumberLabel", HORIZONTAL_ALIGNMENT_CENTER)
 	var full: float = float(dragon.xp) / dragon.next_xp if dragon.next_xp > 0 else 1.0
 	var bar: ProgressBar = UiKit.bar(full, text, Palette.XP)
-	bar.custom_minimum_size.x = maxf(190, (bar.get_child(0) as Label).get_combined_minimum_size().x + 28)
 	if not Settings.reduced_motion:
-		var progress: BattleState.DragonProgress = _battle.progress[id]
 		bar.value = 0.0 if progress.level_after > progress.level_before or dragon.next_xp <= 0 else maxf(0.0, float(dragon.xp - progress.xp) / dragon.next_xp)
 		bar.ready.connect(func() -> void:
 			var tween: Tween = bar.create_tween()
@@ -239,12 +284,6 @@ func _input(event: InputEvent) -> void:
 		if tween.is_valid():
 			tween.custom_step(10.0)
 	_running.clear()
-
-
-static func _cell(text: String, variation: String) -> Label:
-	var cell: Label = UiKit.label(text, variation, HORIZONTAL_ALIGNMENT_RIGHT)
-	cell.custom_minimum_size.x = 80
-	return cell
 
 
 func _actions() -> Control:

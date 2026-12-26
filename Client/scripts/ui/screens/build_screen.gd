@@ -112,7 +112,7 @@ func _piece(kind: Catalog.DecorKind, state: IslandState) -> Control:
 	if state.decor_kept.has(kind.id):
 		content.add_child(UiKit.label(I18n.t("ui.decor.kept", {"n": str(state.decor_kept[kind.id])}), "SoftLabel", HORIZONTAL_ALIGNMENT_CENTER))
 	elif error == "HQ_LOCKED":
-		content.add_child(UiKit.label(I18n.t("ui.catalog.locked", {"n": str(kind.hq)}), "SoftLabel", HORIZONTAL_ALIGNMENT_CENTER))
+		content.add_child(UiKit.centred(I18n.t("ui.catalog.locked", {"n": str(kind.hq)}), "SoftLabel"))
 	else:
 		var cost: HBoxContainer = UiKit.amounts({"gold": kind.gold}, state)
 		cost.alignment = BoxContainer.ALIGNMENT_CENTER

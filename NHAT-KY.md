@@ -13,6 +13,17 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 27/12/2026 · Kết quả trận có mặt cả đội rồng
+
+- Mỗi rồng một thẻ với chân dung lớn, phần gây, nhận, hồi máu và thanh XP, thay cho bảng số. Đội một, hai rồng dùng thẻ nằm ngang. Lên cấp thì chân dung có nhãn cấp mới.
+- Thắng thì thời gian trận đứng cạnh ruy băng, nên đội năm rồng vẫn thấy trọn ở cỡ chữ thường.
+- Tab Trang trí của màn Xây không còn tràn ngang khi chữ dài.
+
+## 27/12/2026 · Màn Chế tạo có cảnh đặt món đồ
+
+- Món đang chọn đặt trên gốc cây giữa cảnh đảo (`CraftStand`), tự cao thấp theo chỗ còn trống nên nguyên liệu và giá luôn thấy đủ ở cỡ chữ thường.
+- Nút "Kiếm thêm ở đâu?" không còn bị cắt chữ khi đứng cạnh nút Mặc cho rồng.
+
 ## 27/12/2026 · Kẻ địch cử động bằng khớp, hết đứng như tượng
 
 - 25 loài kẻ địch PvE có khớp (`enemy_rig.gd`): thú vặn đầu, vẫy đuôi; người đá vung tay, vặn vai; chim vỗ cánh; cua và bọ giơ càng; rắn uốn thân. Trước đây cả khối chỉ phồng xẹp.
@@ -100,6 +111,7 @@
 - Sửa lỗi: rồng đang bị chọc mà tới lúc lai trứng thì không về tổ gặp bạn. Giờ trò chọc dừng lại, rồng đi về tổ ngay; con đang trên đường về tổ thì không bị rủ chơi.
 - Sửa lỗi: một con rồng rời đảo giữa lúc đang bị chọc thì trò dừng hẳn, không còn báo lỗi script.
 - Bóng dính chặt vào mũi rồng khi nó quay đầu chạy về, không còn trễ một nhịp. Rồng con được ném quả bóng nhỏ vừa miệng. Đã xem trên cả sáu dáng rồng, con và trưởng thành.
+- Có bạn rảnh đứng gần thì nó chạy đua theo, về cùng rồi hai con chào nhau. Đường của bạn bị vướng thì chỉ một con đi nhặt.
 
 ## 26/12/2026 · Rồng chọc phá nhau
 
