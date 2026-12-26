@@ -205,6 +205,11 @@
 - Trên máy tính, lần mở đầu tiên game tự chuyển cài đặt và lệnh chưa gửi sang thư mục mới.
 - Sau khi cập nhật phải dựng lại máy chủ: `dotnet build -c Release Backend/IslandServer`. Secret ký thử đổi thành `WINGS_TRIAL_KEYSTORE`.
 
+## 27/12/2026 · Trận trùm có nhạc riêng, đảo ban ngày có hai bản nhạc
+
+- Vào trận có trùm thì nghe bản nhạc dồn dập hơn, trống trầm hơn trận thường.
+- Ban ngày trên đảo có hai bản nhạc thay nhau sau mỗi 6 phút.
+
 ## 27/12/2026 · Điện thoại nhắc khi việc trên đảo xong
 
 - Rời game trên Android thì điện thoại nhắc khi trứng sẵn sàng nở, rồng tiến hóa xong hoặc kho đầy. Nghiên cứu và nhiệm vụ ngày mới mặc định tắt. Chạm lời nhắc thì mở đúng màn.
