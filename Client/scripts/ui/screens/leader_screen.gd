@@ -85,31 +85,36 @@ func _profile(state: IslandState) -> void:
 
 	var main: VBoxContainer = UiKit.column(14)
 	var level: VBoxContainer = UiKit.column(8)
-	level.add_child(UiKit.label(I18n.t("ui.hud.level", {"n": str(account.leader_level)}), "HeadingLabel"))
+	var note: Label = UiKit.paragraph(I18n.t("ui.leader.note"), "SoftLabel", 200)
+	var head: HBoxContainer = UiKit.row(16)
+	head.add_child(UiKit.label(I18n.t("ui.hud.level", {"n": str(account.leader_level)}), "HeadingLabel"))
+	level.add_child(head)
 	var xp: String = "XP %s / %s" % [I18n.number(account.leader_exp), I18n.number(account.leader_next_xp)] if account.leader_next_xp > 0 else I18n.t("ui.leader.max")
 	level.add_child(UiKit.stat_bar("xp", account.leader_xp_ratio(), xp))
-	level.add_child(UiKit.paragraph(I18n.t("ui.leader.note"), "SoftLabel", 200))
+	if Settings.is_large_text():
+		level.add_child(note)
+	else:
+		note.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		head.add_child(note)
 	main.add_child(UiKit.panel("CardPanel", level))
-	var facts: VBoxContainer = UiKit.column(8)
-	facts.add_child(UiKit.fact(I18n.t("ui.leader.stat.dragons"), I18n.number(state.owned_count())))
 	var friend: DragonState = state.dragon(RosterRules.representative(state))
 	if friend != null:
-		# Tên dài liền chữ phải xuống dòng trong cột, không đẩy nút đóng ra khỏi màn.
-		var row := UiKit.row()
-		row.add_child(UiKit.label(I18n.t("ui.represent.chip"), "SoftLabel"))
-		var nickname := UiKit.paragraph(friend.display_name(I18n.locale), "NumberLabel")
-		nickname.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		row.add_child(nickname)
-		facts.add_child(row)
-	var hall: HBoxContainer = UiKit.fact(I18n.t("ui.leader.stat.hq"), I18n.t("ui.hud.level", {"n": str(account.hq_level)}))
-	if account.tutorial_done:
-		hall.add_child(UiKit.button(I18n.t("ui.progress.open"), Router.open.bind("progress")))
-	facts.add_child(hall)
-	facts.add_child(UiKit.fact(I18n.t("ui.leader.stat.codex"), "%d/%d" % [CodexRules.opened_count(state), Catalog.p1().species_list.size()]))
+		main.add_child(_friend(friend))
+	var facts: GridContainer = GridContainer.new()
+	facts.columns = 2 if Settings.is_large_text() else 4
+	facts.add_theme_constant_override("h_separation", 10)
+	facts.add_theme_constant_override("v_separation", 10)
+	var hall: Control = _fact(UiKit.image(Art.building(IslandState.HQ), 56), I18n.t("ui.leader.stat.hq"), I18n.t("ui.hud.level", {"n": str(account.hq_level)}))
+	facts.add_child(_door(hall) if account.tutorial_done else UiKit.panel("CardPanel", hall))
+	facts.add_child(UiKit.panel("CardPanel", _fact(UiKit.image(Art.hud("dragons"), 56), I18n.t("ui.leader.stat.dragons"), I18n.number(state.owned_count()))))
+	facts.add_child(UiKit.panel("CardPanel", _fact(UiKit.image(Art.hud("codex"), 56), I18n.t("ui.leader.stat.codex"), "%d/%d" % [CodexRules.opened_count(state), Catalog.p1().species_list.size()])))
 	if account.created_at > 0:
 		var days: int = maxi(0, Session.server_now() - account.created_at) / 86400 + 1
-		facts.add_child(UiKit.fact(I18n.t("ui.leader.stat.days"), I18n.t("ui.leader.days", {"n": I18n.number(days)})))
-	main.add_child(UiKit.panel("CardPanel", facts))
+		facts.add_child(UiKit.panel("CardPanel", _fact(Glyph.new("clock", Palette.ENERGY, 56), I18n.t("ui.leader.stat.days"), I18n.t("ui.leader.days", {"n": I18n.number(days)}))))
+	for card: Control in facts.get_children():
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		card.custom_minimum_size.x = 1 # Bốn ô rộng bằng nhau dù chữ dài ngắn.
+	main.add_child(facts)
 	var id_line: HBoxContainer = UiKit.row()
 	# Mã đã rút gọn ở giữa, cần giữ cả bốn ký tự cuối để người chơi đối chiếu.
 	id_line.add_child(UiKit.paragraph(I18n.t("ui.leader.uid", {"id": short_uid(account.uid)}), "SoftLabel"))
@@ -118,6 +123,43 @@ func _profile(state: IslandState) -> void:
 	id_line.add_child(copy)
 	main.add_child(id_line)
 	columns.add_child(UiKit.share(keep_scroll("profile", main), 64))
+
+
+## Rồng đại diện. Tên dài liền chữ phải xuống dòng trong thẻ, không đẩy nút đóng ra khỏi màn.
+static func _friend(dragon: DragonState) -> Control:
+	var line: HBoxContainer = UiKit.row(16)
+	line.add_child(UiKit.sticker(Portraits.image(dragon, 92)))
+	var info: VBoxContainer = UiKit.column(2)
+	info.alignment = BoxContainer.ALIGNMENT_CENTER
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	info.add_child(UiKit.label(I18n.t("ui.represent.chip"), "SoftLabel"))
+	info.add_child(UiKit.paragraph(dragon.display_name(I18n.locale), "HeadingLabel"))
+	line.add_child(info)
+	line.add_child(UiKit.label(I18n.t("ui.hud.level", {"n": str(dragon.level)}), "NumberLabel"))
+	return UiKit.panel("CardPanel", line)
+
+
+## Một con số về đảo: hình, số lớn rồi tên nhỏ.
+static func _fact(picture: Control, title: String, value: String) -> Control:
+	var info: VBoxContainer = UiKit.column(0)
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	picture.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	info.add_child(picture)
+	for line: Label in [UiKit.paragraph(value, "NumberLabel"), UiKit.paragraph(title, "SoftLabel")]:
+		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		info.add_child(line)
+	return info
+
+
+## Ô Nhà chính dẫn tới màn Tiến trình.
+static func _door(fact: Control) -> Button:
+	var node: Button = UiKit.cell(fact, Router.open.bind("progress"))
+	node.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	node.accessibility_name = "%s: %s" % [I18n.t("ui.leader.stat.hq"), I18n.t("ui.progress.open")]
+	var arrow: Glyph = Glyph.new("next", Palette.WOOD, 24)
+	node.add_child(arrow)
+	arrow.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 8)
+	return node
 
 
 func _public(column: VBoxContainer) -> void:
