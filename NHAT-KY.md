@@ -34,6 +34,11 @@
 - Nơi có quái canh thì chân dung kẻ canh giữ đứng cạnh tên, để gợi ý và phần thưởng vẫn đủ chỗ.
 - Chân dung kẻ địch ở mọi màn lấy đủ bề ngang: cua, dơi, cú không còn bị cắt càng, cánh.
 
+## 27/12/2026 · Gầm, sét và nước ra đúng chất của mình
+
+- Tiếng gầm là ba lớp sóng âm cong từ miệng, mang màu của rồng và trọn vẹn cả nửa dưới (trước đây chìm vào mặt đất nên giống mấy quả chuối vàng).
+- Sét nổ thành chùm tia thay cho tảng tím che mất địch. Nước bắn thành vương miện với các giọt rời ra, thay cho khối gai.
+
 ## 27/12/2026 · Lõi Đảo thành cụm tinh thể giữa trời
 
 - Màn Lõi Đảo có cảnh riêng (`CoreStage`): cụm tinh thể trên đỉnh đá. Trời đổi theo giai đoạn: yên thì nắng, sắp bão thì mây kéo và tuyết thưa, giữa bão thì tối và tuyết bay xiên, bão tan thì ráng cam.
