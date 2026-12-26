@@ -13,6 +13,11 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 27/12/2026 · Lõi Đảo thành cụm tinh thể giữa trời
+
+- Màn Lõi Đảo có cảnh riêng (`CoreStage`): cụm tinh thể trên đỉnh đá. Trời đổi theo giai đoạn: yên thì nắng, sắp bão thì mây kéo và tuyết thưa, giữa bão thì tối và tuyết bay xiên, bão tan thì ráng cam.
+- Đang chăm lõi thì thấy chân dung người chăm trong cảnh.
+
 ## 27/12/2026 · Kết quả trận có mặt cả đội rồng
 
 - Mỗi rồng một thẻ với chân dung lớn, phần gây, nhận, hồi máu và thanh XP, thay cho bảng số. Đội một, hai rồng dùng thẻ nằm ngang. Lên cấp thì chân dung có nhãn cấp mới.
