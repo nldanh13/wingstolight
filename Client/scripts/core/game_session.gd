@@ -74,6 +74,10 @@ func _notification(what: int) -> void:
 				_socket.close()
 			_retry.stop()
 		NOTIFICATION_APPLICATION_RESUMED:
+			# Nếu đang gửi lại lệnh, một lần nối lại thừa sẽ kẹt ở RECONNECTING
+			# vì biên nhận chỉ hoàn tất lệnh chứ không đổi trạng thái kết nối.
+			if not _paused:
+				return
 			_paused = false
 			var deferred_retry := _retry_on_resume and link_code in TRANSIENT_ERRORS
 			_retry_on_resume = false
@@ -259,6 +263,8 @@ func _on_lost(code: String) -> void:
 	var own_ghost: bool = code == "SESSION_IN_USE" and state != null
 	var transient: bool = code in TRANSIENT_ERRORS or own_ghost
 	if not transient or now - _lost_at_ms > int(GIVE_UP_SECONDS * 1000.0):
+		# IslandSocket báo đóng trước khi trả lỗi của lệnh. Hủy lần thử do _on_closed đã hẹn.
+		_retry.stop()
 		_set_link(Link.BLOCKED, code)
 		return
 	_set_link(Link.RECONNECTING if state != null else Link.CONNECTING, code)

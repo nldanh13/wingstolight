@@ -38,6 +38,30 @@ func test_every_skill_can_be_staged() -> void:
 	arena.free()
 
 
+## Đồng đội lấy đà thì cả đội ngoái theo, còn con đang ra đòn nhìn mục tiêu.
+func test_the_team_watches_whoever_strikes() -> void:
+	var battle: BattleState = BattleState.new()
+	battle.stage_id = "PVE_006"
+	battle.enemy_maxima = [100]
+	for id: String in ["DRG_006", "DRG_021"]:
+		battle.team.append(id)
+		var portrait: BattleState.Portrait = BattleState.Portrait.new()
+		portrait.species_id = id
+		portrait.age = DragonState.Age.ADULT
+		battle.portraits[id] = portrait
+	var arena: BattleArena = BattleArena.new(BattleReplay.new(battle))
+	Session.add_child(arena)
+	var move: BattleReplay.Move = BattleReplay.Move.new()
+	move.actor = 0
+	move.targets = [2]
+	arena.prepare(move, 0.5, false, 1)
+	var watched: Vector3 = arena.actors[1]._dragon.spirit()._point
+	var aimed: Vector3 = arena.actors[0]._dragon.spirit()._point
+	check(watched.distance_to(arena.to_global(arena.actors[0].position)) < 2.0, "the ally looks at the striker")
+	check(aimed.distance_to(arena.to_global(arena.actors[2].position)) < 2.0, "the striker looks at its target")
+	arena.free()
+
+
 ## Hình dùng ảnh nướng sẵn mà quên khai ảnh thì chỉ hiện một ô trắng.
 func test_baked_figures_have_their_pictures() -> void:
 	for figure: String in FxLibrary.main().figures:
@@ -55,6 +79,31 @@ func test_the_ground_lights_up_again_after_a_skill() -> void:
 	dusk._fade.custom_step(2.0)
 	check(not dusk.visible, "and then it is bright again")
 	dusk.free()
+
+
+## Mọi núm chỉnh phải thật sự tới được shader hoặc dàn cảnh, và tệp không ghi số ngoài khoảng.
+func test_every_knob_turns_something() -> void:
+	var code: String = ""
+	for file: String in DirAccess.get_files_at("res://shaders/fx"):
+		if file.get_extension().begins_with("gdshader"):
+			code += FileAccess.get_file_as_string("res://shaders/fx/" + file)
+	for file: String in ["fx_director", "fx_pool"]:
+		code += FileAccess.get_file_as_string("res://scripts/world/fx/%s.gd" % file)
+	for knob: String in FxLibrary.KNOBS:
+		check(code.contains("uniform float %s " % knob) or code.contains("knobs[\"%s\"]" % knob), knob + " is used")
+	var rows: Dictionary = (load(FxLibrary.PATH) as JSON).data["styles"]
+	for id: String in rows:
+		for key: String in rows[id]:
+			check(FxLibrary.STYLE_KEYS.has(key) or FxLibrary.KNOBS.has(key), "%s knows %s" % [id, key])
+			if FxLibrary.KNOBS.has(key):
+				check(rows[id][key] >= FxLibrary.KNOBS[key][0] and rows[id][key] <= FxLibrary.KNOBS[key][1], "%s of %s in range" % [key, id])
+
+
+## Phòng thử lưu lại mà không chỉnh gì thì tệp không đổi một chữ.
+func test_the_lab_writes_the_file_back_as_it_was() -> void:
+	var text: String = FileAccess.get_file_as_string(FxLibrary.PATH)
+	var lab: GDScript = load("res://tools/fx_lab.gd")
+	equal(lab.call("written", JSON.parse_string(text)), text.replace("\r\n", "\n"), "same file")
 
 
 func test_particle_budget() -> void:
