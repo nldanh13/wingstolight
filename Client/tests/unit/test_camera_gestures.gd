@@ -327,6 +327,30 @@ func test_canceled_drag_stops_without_momentum() -> void:
 	Settings.reduced_motion = before
 
 
+func test_a_new_swipe_is_independent_of_the_previous_release() -> void:
+	var before := Settings.reduced_motion
+	Settings.reduced_motion = false
+	var camera := IslandCamera.new()
+	Session.add_child(camera)
+	var start := camera.view()
+	_drag(camera, false)
+	var released := camera.view()
+	_finish_glide(camera)
+	var stopped := camera.view()
+	check(not stopped.is_equal_approx(released), "the first swipe coasts")
+	for canceled: bool in [false, true]:
+		camera.restore(start)
+		_drag(camera, canceled)
+		# Đặt lại cùng góc nhìn rồi vuốt ngay, khi lần kéo trước còn rất gần.
+		camera.restore(start)
+		_drag(camera, false)
+		check(camera.view().is_equal_approx(released), "same pan before release")
+		_finish_glide(camera)
+		check(camera.view().is_equal_approx(stopped), "same coast after a previous swipe, canceled=%s" % canceled)
+	camera.free()
+	Settings.reduced_motion = before
+
+
 func test_leaving_app_stops_momentum_but_keeps_navigation() -> void:
 	var before := Settings.reduced_motion
 	Settings.reduced_motion = false
