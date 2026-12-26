@@ -260,6 +260,7 @@ func _ready() -> void:
 	# Godot gỡ kết nối khi hủy cảnh, kể cả khi đã mở một phiên khác.
 	get_tree().create_timer(2.0).timeout.connect(_prepare_portraits)
 	get_tree().create_timer(3.0).timeout.connect(_warm_art)
+	get_tree().create_timer(4.0).timeout.connect(_warm_effects)
 
 
 func _can_preload() -> bool:
@@ -274,6 +275,11 @@ func _prepare_portraits() -> void:
 func _warm_art() -> void:
 	if _can_preload():
 		Art.warm(get_tree(), _can_preload)
+
+
+func _warm_effects() -> void:
+	if _can_preload():
+		add_child(FirstDraw.new(_camera))
 
 
 func _notification(what: int) -> void:
