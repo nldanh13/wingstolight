@@ -191,6 +191,10 @@
 - Trên máy tính, lần mở đầu tiên game tự chuyển cài đặt và lệnh chưa gửi sang thư mục mới.
 - Sau khi cập nhật phải dựng lại máy chủ: `dotnet build -c Release Backend/IslandServer`. Secret ký thử đổi thành `WINGS_TRIAL_KEYSTORE`.
 
+## 27/12/2026 · Đảo không khựng khi hiệu ứng hiện lần đầu
+
+- Lần đầu rồng phun, đóng băng bạn hay rơi tõm xuống biển, máy phải dịch cách vẽ mới nên hình đứng lại một nhịp. Nay đảo vẽ sẵn mỗi hiệu ứng một lần dưới mặt đất, vài giây sau khi vào (`first_draw.gd`). Thêm hiệu ứng mới cho đảo có shader riêng thì thêm một dòng vào `FirstDraw.samples()`.
+
 ## 26/12/2026 · Lời báo và nút việc kế tiếp đọc được trọn
 
 - Thẻ quà và dòng báo ở mép trên thay phiên nhau, không còn đè lên nhau lúc nhận thưởng nhiệm vụ. Câu báo lỗi khi vừa chạm thì hiện ngay.
