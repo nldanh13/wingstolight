@@ -25,11 +25,14 @@
  "recipes": {
   "basic": {
    "charge": [],
-   "hit": []
+   "hit": [
+    {"draw": "claw", "at": "target", "size": 0.58, "seconds": 0.8},
+    {"draw": "dust", "at": "target", "size": 0.4, "seconds": 1.0, "extra": true}
+   ]
   },
   "shot": {
    "charge": [{"draw": "bolt", "size": 0.42}],
-   "hit": []
+   "hit": [{"draw": "blast", "at": "target", "size": 1.1, "seconds": 0.8}]
   },
   "strike": {
    "charge": [{"draw": "gather", "at": "caster", "size": 0.9, "extra": true}],

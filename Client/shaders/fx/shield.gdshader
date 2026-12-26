@@ -14,8 +14,9 @@ void fragment() {
 	vec2 c = dot(h1, h1) < dot(h2, h2) ? h1 : h2;
 	float cell = max(abs(c.x), dot(abs(c), normalize(s)));
 	float rise = t * 2.4;
-	float swell = 0.95 * ease_back(min(t * 5.0, 1.0));
-	float ball = cut(swell - r, 0.0) * cut(rise - h, 0.0);
+	// Chừa mép cho nhịp nảy quá đà, nếu không vỏ bị tấm hình cắt phẳng.
+	float swell = 0.87 * ease_back(min(t * 5.0, 1.0));
+	float ball = cut(swell - r, 0.0) * cut(rise - h - p.x * p.x * 0.2, 0.0);
 	float near_wave = smoothstep(0.35, 0.0, abs(h - rise + 0.15));
 	float lines = cut(cell - mix(0.47, 0.4, near_wave), 0.0) * max(near_wave, 0.35 * smoothstep(0.4, 0.9, r));
 	float rim = cut(r - swell + 0.085, 0.0);

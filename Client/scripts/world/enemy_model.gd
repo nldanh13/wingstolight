@@ -7,7 +7,7 @@ const FOLDER: String = "res://assets/models/enemies/"
 
 var height: float
 var _boss: bool
-var _breath: Tween
+var _rig: EnemyRig
 
 
 func _init(enemy: PveCatalog.Enemy) -> void:
@@ -15,43 +15,40 @@ func _init(enemy: PveCatalog.Enemy) -> void:
 	var body: MeshInstance3D = MeshInstance3D.new()
 	body.name = "Body"
 	body.mesh = load(FOLDER + enemy.id + ".res") as Mesh
-	add_child(body)
+	_rig = EnemyRig.new(enemy.id, _boss)
+	_rig.add_child(body)
+	add_child(_rig)
+	body.skeleton = ^".."
 	var size: float = 1.75 if _boss else 1.35
 	scale = Vector3.ONE * size
 	height = body.mesh.get_aabb().end.y * size
 
 
 func _ready() -> void:
-	Settings.changed.connect(_breathe)
-	_breathe()
+	Settings.changed.connect(_calm)
+	_calm()
 
 
-## Hình không có xương, nên nhịp thở là co giãn nhẹ cả thân.
-func _breathe() -> void:
-	if _breath != null:
-		_breath.kill()
-		scale.y = scale.x
+func _calm() -> void:
+	_rig.set_process(not Settings.reduced_motion)
 	if Settings.reduced_motion:
-		return
-	_breath = create_tween().set_loops()
-	var beat: float = 0.9 if _boss else 0.7
-	_breath.tween_property(self, "scale:y", scale.x * 1.035, beat).set_trans(Tween.TRANS_SINE)
-	_breath.tween_property(self, "scale:y", scale.x, beat).set_trans(Tween.TRANS_SINE)
+		_rig.reset_bone_poses()
 
 
 ## Bề ngang và bề dài của vệt bóng. Cánh và càng xòe không tính, để vệt ôm lấy thân.
 func footprint() -> Vector2:
-	var box: Vector3 = (get_node(^"Body") as MeshInstance3D).mesh.get_aabb().size
+	var box: Vector3 = (_rig.get_node(^"Body") as MeshInstance3D).mesh.get_aabb().size
 	return Vector2(minf(box.x, box.y * 1.3), minf(box.z, box.y * 1.6)) * scale.x
 
 
-func play(clip: StringName) -> void:
+## [param rate] khớp lúc chạm đòn với nhịp phát lại, như clip của rồng.
+func play(clip: StringName, rate: float = 1.0) -> void:
+	if clip == &"attack" or clip == &"breathe":
+		_rig.strike(rate)
+	elif clip == &"hit":
+		_rig.recoil(rate)
 	if clip != &"defeat":
 		return
-	if _breath != null:
-		_breath.kill()
-	if Settings.changed.is_connected(_breathe):
-		Settings.changed.disconnect(_breathe)
 	if Settings.reduced_motion or not is_inside_tree():
 		hide()
 		return
