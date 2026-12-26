@@ -105,6 +105,48 @@ func test_every_side_of_the_island_has_a_way_ashore() -> void:
 	Settings.reduced_motion = before
 
 
+func test_swim_around_the_dock_and_sailboats_after_a_drop() -> void:
+	var before := Settings.reduced_motion
+	Settings.reduced_motion = false
+	var state := IslandCodec.decode_reply(FileAccess.get_file_as_bytes("res://tests/fixtures/battle_reply.bin"), 0).state
+	for land: int in [0, Catalog.p1().land_steps.size() - 1] as Array[int]:
+		state.land_step = land
+		var scene := Scene.new(state)
+		var things := scene.terrain._shore.things()
+		for i: int in ShoreLife.PIECES.size():
+			if ShoreLife.PIECES[i][0] not in ["ShoreDock", "Sailboat"]:
+				continue
+			var item := things[i]
+			# Thả phía ngoài thân tàu. Đi thẳng về bờ sẽ xuyên qua tàu.
+			var center := Vector3(item.x, 0, item.y)
+			var dip := scene.drop(center + (center - IslandCamera.CENTER).normalized() * 0.8)
+			var closest := INF
+			for frame: int in 1200:
+				if not scene.view.held:
+					break
+				dip._process(STEP)
+				if dip.phase >= DragonDip.Phase.RISE:
+					var at := scene.view.position
+					closest = minf(closest, Vector2(at.x - item.x, at.z - item.y).length())
+			check(is_finite(closest) and closest >= item.z - 0.001, "land %d, %s clearance %.3f" % [land, center, closest])
+			check(not scene.view.held and scene.paths.is_free(IslandPaths.cell_of(scene.view.position)), "reached free ground")
+		scene.host.free()
+	Settings.reduced_motion = before
+
+
+func test_jump_uses_a_clear_path_in_both_directions() -> void:
+	var state := IslandCodec.decode_reply(FileAccess.get_file_as_bytes("res://tests/fixtures/battle_reply.bin"), 0).state
+	var scene := Scene.new(state)
+	var dip := scene.lift()
+	var things := scene.terrain.shore_things()
+	# Đổi hướng ra bãi cát có thể đẩy điểm nhảy vào ngay sau bến thuyền.
+	for angle: int in [49, 58, 128, 20] as Array[int]:
+		scene.view.position = scene.terrain.at_ring(deg_to_rad(angle), IslandTerrain.HALF - 5.0)
+		check(not dip.way_to_sea().is_empty(), "can jump at %d" % angle)
+		check(DragonDip._is_clear(dip._landing, dip._sand, things) and DragonDip._is_clear(dip._sand, dip._home, things), "clear jump and swim back at %d" % angle)
+	scene.host.free()
+
+
 func test_a_dragon_dropped_on_land_stands_on_free_ground() -> void:
 	var before := Settings.reduced_motion
 	Settings.reduced_motion = false
