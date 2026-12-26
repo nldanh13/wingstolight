@@ -684,8 +684,8 @@ func _show_needs(view: DragonView) -> void:
 	for step: Array in [["beg_food", 15], ["happy", 90]]:
 		needs._fed_at[dragon.id] = Time.get_ticks_msec()
 		var shown: bool = false
-		# Con rồng có thể đang dạo ra khỏi khung hình: đi theo nó tới lúc nó đứng lại.
-		for i: int in 40:
+		# Con rồng có thể đang dạo ra khỏi khung hình hoặc ngủ tới 24 giây: đi theo nó tới lúc nó rảnh.
+		for i: int in 100:
 			eye.focus_on(view.position)
 			await _wait(0.6)
 			# Đảo mới từ máy chủ có thể tới giữa chừng và thay con rồng bằng bản có độ no thật.
