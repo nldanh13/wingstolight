@@ -11,7 +11,7 @@ func test_every_cue_and_track_has_a_file() -> void:
 		if cue_name == "BLAST":
 			continue
 		check(ResourceLoader.exists("res://assets/audio/sfx/%s.ogg" % cue_name.to_lower()), "missing " + cue_name)
-	for track: String in ["island_day", "island_night", "explore", "battle", "sea", "storm", "night", "day"]:
+	for track: String in ["island_day", "island_day_2", "island_night", "explore", "battle", "boss", "sea", "storm", "night", "day"]:
 		check(ResourceLoader.exists("res://assets/audio/music/%s.ogg" % track), "missing " + track)
 
 
@@ -151,9 +151,23 @@ func _stop_test_music() -> void:
 	AudioManager._track = ""
 
 
+func test_day_tunes_take_turns_and_a_boss_has_its_own() -> void:
+	equal(Audio.island_track(0), "island_day")
+	equal(Audio.island_track(Audio.DAY_TUNE_SECONDS), "island_day_2")
+	equal(Audio.island_track(2 * Audio.DAY_TUNE_SECONDS), "island_day")
+	AudioManager.play_battle(true)
+	equal(AudioManager.current_track(), "boss")
+	AudioManager.follow_screens()
+	equal(AudioManager.current_track(), "boss", "screens do not end a boss fight")
+	AudioManager.play_battle()
+	equal(AudioManager.current_track(), "battle")
+	AudioManager.play_island()
+	check(PveCatalog.p1().stages.any(func(stage: PveCatalog.Stage) -> bool: return stage.main_enemy().boss), "some stage has a boss")
+
+
 func test_island_track_follows_the_clock() -> void:
 	for minute: int in [0, 60, 84, 110, 119]:
-		equal(Audio.island_track(minute * 60), "island_day", str(minute))
+		check(Audio.island_track(minute * 60).begins_with("island_day"), str(minute))
 	for minute: int in [85, 109, 120 + 90]:
 		equal(Audio.island_track(minute * 60), "island_night", str(minute))
 

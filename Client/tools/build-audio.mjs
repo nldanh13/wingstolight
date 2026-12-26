@@ -175,6 +175,7 @@ function tune(text, from, play) {
 const CHORDS = {
   G: ['G2', 'G3', 'B3', 'D4'], Em: ['E2', 'E3', 'G3', 'B3'], C: ['C3', 'C4', 'E4', 'G4'], D: ['D3', 'D4', 'F#4', 'A4'],
   Am: ['A2', 'A3', 'C4', 'E4'], Bm: ['B2', 'B3', 'D4', 'F#4'], A: ['A2', 'A3', 'C#4', 'E4'], B: ['B2', 'B3', 'D#4', 'F#4'],
+  F: ['F2', 'F3', 'A3', 'C4'],
 };
 
 function islandDay() {
@@ -201,6 +202,30 @@ function islandDay() {
   for (const [at, base] of [[14.6, 2900], [29.2, 3400], [30.1, 3200], [47, 2700], [61.4, 3300], [79, 3000], [93, 2800]])
     for (let i = 0; i < 3; i++) mix.add(at * beat + i * 0.13, 0.09, glide(base * (1 + i * 0.05), base * 1.25, 0.09, { bright: 0.05 }), { gain: 0.022, pan: base > 3000 ? 0.7 : -0.7, send: 0.6 });
   return mix.reverb(0.8);
+}
+
+/** Bản ban ngày thứ hai: chậm rãi hơn, kalimba đếm nhịp đảo phách, hộp nhạc và sáo chia nhau giai điệu. */
+function islandDay2() {
+  const beat = 60 / 92, mix = new Mix(96 * beat, true);
+  const themeA = 'F#5:1.5 A5:.5 D6:2 | C#6:1 B5:1 D5:2 | B5:1.5 A5:.5 G5:1 B5:1 | A5:3 r:1 | F#5:1.5 A5:.5 D6:2 | D6:1 C#6:1 B5:2 | G5:1 B5:1 A5:1 E5:1 | D5:3 r:1';
+  const themeB = 'B5:2 D6:1 B5:1 | A5:2 F#5:1 D5:1 | E5:1 G5:1 B5:2 | A5:3 r:1 | B5:1 D6:1 G5:2 | F#5:1 B5:1 D6:2 | E6:1.5 D6:.5 B5:1 G5:1 | C#6:3 r:1';
+  const verse = 'D Bm G A D Bm A D', chords = [verse, 'G D Em A G Bm Em A', verse].join(' ').split(' ');
+  chords.forEach((name, bar) => {
+    const [low, ...notes] = CHORDS[name], at = bar * 4;
+    mix.add(at * beat, 2.2, bass(hz(low)), { gain: 0.28, send: 0.06 });
+    mix.add((at + 3) * beat, 1, bass(hz(low)), { gain: 0.15, send: 0.06 });
+    notes.forEach((note, i) => mix.add(at * beat, 5 * beat, pad(hz(note), 5 * beat), { gain: 0.06, pan: (i - 1) * 0.55, send: 0.55 }));
+    [[0, 0], [0.5, 2], [1.5, 1], [2, 2], [3, 1], [3.5, 2]].forEach(([i, pick]) =>
+      mix.add((at + i) * beat, 1.2, kalimba(hz(notes[pick])), { gain: i === 0 ? 0.15 : 0.11, pan: -0.35, send: 0.3 }));
+    if (bar >= 8) for (const i of [1.5, 3.5]) mix.add((at + i) * beat, 0.07, hiss(5500, 11000, t => strike(t, 0.022)), { gain: 0.07, pan: 0.45, send: 0.1 });
+  });
+  const ring = (note, at) => mix.add(at * beat, 2.4, musicBox(hz(note)), { gain: 0.2, pan: 0.15, send: 0.4 });
+  const blow = (note, at, length) => mix.add(at * beat, length * beat + 0.08, flute(hz(note), length * beat + 0.08), { gain: 0.13, pan: 0.2, send: 0.5 });
+  tune(themeA, 0, ring);
+  tune(themeB, 32, blow);
+  tune(themeA, 64, ring);
+  tune(themeA, 64, (note, at, length) => mix.add(at * beat, 1.2, marimba(hz(note) / 2), { gain: 0.12, pan: -0.1, send: 0.3 }));
+  return mix.reverb(0.82);
 }
 
 function islandNight() {
@@ -244,6 +269,36 @@ function battle() {
   tune(themeB, 64, lead);
   tune(themeA, 96, lead);
   return mix.reverb(0.74);
+}
+
+/** Trận trùm: trống trầm dồn như bước chân, bè dây bò nửa cung, giai điệu ở quãng thấp rồi mới vút lên (D22.26). */
+function boss() {
+  const beat = 60 / 138, mix = new Mix(128 * beat, true);
+  const themeA = 'E4:1 E4:.5 G4:.5 B4:2 | C5:1.5 B4:.5 G4:2 | A4:1 A4:.5 C5:.5 E5:2 | D#5:2 B4:2 | E4:1 E4:.5 G4:.5 B4:2 | C5:1 E5:1 G5:2 | F5:1.5 E5:.5 C5:2 | D#5:1 F#5:1 B5:2';
+  const themeB = 'E5:3 D5:1 | C5:2 E5:1 G5:1 | A5:3 G5:1 | F#5:2 D#5:2 | G5:2 B5:1 G5:1 | E5:1 G5:1 C6:2 | A5:1 C6:1 F5:2 | B5:3 r:1';
+  const verse = 'Em C Am B Em C F B';
+  [verse, verse, verse, verse].join(' ').split(' ').forEach((name, bar) => {
+    const [low, root, third, fifth] = CHORDS[name], at = bar * 4;
+    // Nốt thứ tư và thứ tám nhấc lên nửa cung rồi trả về, nghe bồn chồn.
+    const root2 = hz(root), lift = root2 * 2 ** (1 / 12);
+    [root2, root2, hz(fifth), lift, root2, root2, hz(third), lift].forEach((f, i) =>
+      mix.add((at + i / 2) * beat, 0.42, strings(f), { gain: i % 4 === 0 ? 0.17 : i % 4 === 3 ? 0.07 : 0.11, pan: -0.3, send: 0.2 }));
+    for (const i of [0, 0.75, 1.5, 2.5, 3]) mix.add((at + i) * beat, 0.8, bass(hz(low)), { gain: 0.24, send: 0.05 });
+    for (const i of [0, 0.75, 2]) mix.add((at + i) * beat, 0.7, drum(118, 38, 0.26), { gain: i === 0.75 ? 0.32 : 0.5, send: 0.18 });
+    for (const i of [1, 3]) mix.add((at + i) * beat, 0.4, drum(230, 105, 0.11), { gain: 0.26, pan: 0.2, send: 0.3 });
+    if (bar >= 16) for (let i = 0; i < 8; i++) mix.add((at + i / 2) * beat, 0.06, hiss(6000, 12000, t => strike(t, 0.018)), { gain: i % 2 ? 0.09 : 0.05, pan: 0.5, send: 0.05 });
+    if (bar % 8 === 7) [1, 1.5, 2, 2.5, 3, 3.25, 3.5, 3.75].forEach((i, n) => mix.add((at + i) * beat, 0.5, drum(140 + n * 14, 60 + n * 7, 0.15), { gain: 0.22 + n * 0.015, pan: n / 7 - 0.5, send: 0.28 }));
+    if (bar >= 8) [root, fifth].forEach((note, i) => mix.add(at * beat, 4.3 * beat, pad(hz(note), 4.3 * beat), { gain: 0.07, pan: i - 0.5, send: 0.45 }));
+  });
+  const low = (note, at, length) => {
+    mix.add(at * beat, length * beat + 0.05, flute(hz(note), length * beat + 0.05), { gain: 0.17, pan: 0.15, send: 0.35 });
+    mix.add(at * beat, 0.6, strings(hz(note)), { gain: 0.14, pan: 0.15, send: 0.3 });
+  };
+  const high = (note, at, length) => { low(note, at, length); mix.add(at * beat, 0.8, marimba(hz(note)), { gain: 0.13, pan: 0.25, send: 0.25 }); };
+  tune(themeA, 32, low);
+  tune(themeB, 64, high);
+  tune(themeA, 96, high);
+  return mix.reverb(0.78);
 }
 
 /** Ra khơi: nhịp ba đong đưa như mạn thuyền, sáo gọi rồi kalimba đáp. */
@@ -463,7 +518,7 @@ const NEAR = {
   stroke: [0.24, sfx(0.4, add => add(0, 0.34, soft(0.34, 1200, 4800)), 0.5)],
 };
 
-const MUSIC = { island_day: [0.42, islandDay], island_night: [0.36, islandNight], explore: [0.42, explore], battle: [0.44, battle], sea: [0.14, sea], storm: [0.2, storm], night: [0.12, night], day: [0.075, day] };
+const MUSIC = { island_day: [0.42, islandDay], island_day_2: [0.35, islandDay2], island_night: [0.36, islandNight], explore: [0.42, explore], battle: [0.44, battle], boss: [0.44, boss], sea: [0.14, sea], storm: [0.2, storm], night: [0.12, night], day: [0.075, day] };
 
 function write(file, mix, quality) {
   mkdirSync(dirname(file), { recursive: true });
