@@ -36,6 +36,7 @@ const LIFT: Vector2 = Vector2(0, -80)
 const EDGE: float = 54.0
 const EDGE_SPEED: float = 330.0
 const GLIDE_SECONDS: float = 0.3
+const MAX_DRAG_MS: int = 100
 const DOUBLE_TAP_MS: int = 250
 const SAME_SPOT_MS: int = 1000
 const CENTER: Vector3 = Vector3(32, 0, -32)
@@ -67,7 +68,7 @@ var _hold_timer: Timer = Timer.new()
 var _edge_timer: Timer = Timer.new()
 ## Vận tốc kéo gần nhất, mét mỗi giây, để đảo trôi thêm một chút khi nhả tay.
 var _speed: Vector3 = Vector3.ZERO
-var _dragged_ms: int = 0
+var _dragged_ms: int = -1
 var _tapped_ms: int = -SAME_SPOT_MS
 var _tapped_at: Vector2
 var _tapped_ground: bool = false
@@ -245,6 +246,7 @@ func _on_touch(touch: InputEventScreenTouch) -> void:
 		_pressed_frame = Engine.get_process_frames()
 		_drop()
 		_speed = Vector3.ZERO
+		_dragged_ms = -1
 		if not _dragging and not painting:
 			if placing:
 				_carrying = grab.is_valid() and grab.call(touch.position)
@@ -361,7 +363,12 @@ func _on_drag(drag: InputEventScreenDrag) -> void:
 		_dragging = true
 		var shift: Vector3 = ground_at(before) - ground_at(drag.position)
 		var now: int = Time.get_ticks_msec()
-		_speed = _speed.lerp(shift * 1000.0 / clampi(now - _dragged_ms, 4, 100), 0.5)
+		# Mẫu đầu chưa có mốc để đo tốc độ. Giữ đà nhẹ như khi vuốt sau một lúc nghỉ.
+		var elapsed := MAX_DRAG_MS if _dragged_ms < 0 else clampi(now - _dragged_ms, 4, MAX_DRAG_MS)
+		# Sau khi giữ yên, bỏ đà cũ để đảo không trôi ngược hướng kéo mới.
+		if elapsed == MAX_DRAG_MS:
+			_speed = Vector3.ZERO
+		_speed = _speed.lerp(shift * 1000.0 / elapsed, 0.5)
 		_dragged_ms = now
 		_set_view(_focus + shift, _distance)
 		return
