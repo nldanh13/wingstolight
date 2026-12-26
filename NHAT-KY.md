@@ -13,6 +13,12 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 27/12/2026 · Da rồng liền màu, hết mảng tam giác
+
+- Da rồng ghép từ hàng trăm mảnh ảnh, hai mảnh cạnh nhau hay lệch màu nên nhìn gần thấy mảng tam giác và đường ráp. Công cụ mới (`tools/art/heal_seams.py`) bù màu thật êm cho hai bên khớp nhau ở 29 loài. DRG_001 có ảnh màu vẽ riêng nên không cần.
+- Vây và chân trước DRG_029 hết các mảng tối tô nhầm.
+- Chỉ ảnh màu thay đổi. Nét vảy, hình, xương và chuyển động giữ nguyên.
+
 ## 27/12/2026 · Phối lại màu cả 30 loài rồng
 
 - Theo ảnh mẫu Duy Anh gửi: mặt sáng và ấm, lưng sẫm hơn cùng tông, bụng kem, má hồng. Rồng Sét, Núi Lửa, Hắc Xà và Vực Sâu không có má hồng.
