@@ -52,7 +52,7 @@ func _init() -> void:
 	_spray.one_shot = false
 
 
-static func _drops(amount: int, life: float, burst: float) -> CPUParticles3D:
+func _drops(amount: int, life: float, burst: float) -> CPUParticles3D:
 	var out: CPUParticles3D = CPUParticles3D.new()
 	var ball: SphereMesh = SphereMesh.new()
 	ball.radius = 0.5
@@ -79,13 +79,8 @@ static func _drops(amount: int, life: float, burst: float) -> CPUParticles3D:
 	fade.add_point(Vector2(0.3, 1.0))
 	fade.add_point(Vector2(1, 0.0))
 	out.scale_amount_curve = fade
+	add_child(out)
 	return out
-
-
-func _enter_tree() -> void:
-	for drops: CPUParticles3D in [_splash, _small, _drips, _spray] as Array[CPUParticles3D]:
-		if drops.get_parent() == null:
-			add_child(drops)
 
 
 ## Con rồng cao [param tall] rơi tõm xuống [param at] trên mặt nước.
