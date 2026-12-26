@@ -1,8 +1,8 @@
 extends Node3D
-## Phòng thử hiệu ứng: chọn rồng và chiêu, xem lặp lại, kéo thanh chỉnh, bấm Lưu là ghi vào data/battle_fx.json.
+## Phòng thử hiệu ứng: chọn rồng hoặc kẻ địch và chiêu, xem lặp lại, kéo thanh chỉnh, bấm Lưu là ghi vào data/battle_fx.json.
 ## Sửa tay tệp json hoặc shader khi phòng đang mở thì phòng tự nạp lại. Mở bằng EFFECTS.bat hoặc:
 ## godot --path Client res://tools/fx_lab.tscn
-## Thêm "-- <ảnh.png> DRG_006:SKL_001 ..." thì chụp từng chiêu thành dải ảnh rồi thoát (cần GPU hoặc xvfb).
+## Thêm "-- <ảnh.png> DRG_006:SKL_001 ENM_016:basic ..." thì chụp từng chiêu thành dải ảnh rồi thoát (cần GPU hoặc xvfb).
 
 const WIND_UP: float = 0.5
 const BEAT: float = 0.4
@@ -21,6 +21,8 @@ const NAMES: Dictionary[String, String] = {
 	"outline": "Viền sẫm", "shine": "Phần sáng", "heat": "Ánh hắt xuống đất", "rough": "Độ gai", "pull": "Hạt bay lên (+) hay rơi (−)",
 	"size": "Cỡ", "seconds": "Lâu", "delay": "Trễ",
 }
+## Việc không phải kỹ năng: đòn thường và ba pha của trùm. Chọn kẻ địch thì chỉ có những việc này là có thật trong trận.
+const ACTS: Dictionary[String, String] = {"basic": "Đòn thường", "self_heal": "Pha trùm: hồi máu", "self_shield": "Pha trùm: khiên", "self_atk_buff": "Pha trùm: tăng sức"}
 ## Những số có sẵn trong mọi phong cách: [nhỏ nhất, lớn nhất].
 const PLAIN: Dictionary[String, Array] = {"heat": [0.0, 1.0], "rough": [0.0, 1.0], "pull": [-12.0, 6.0]}
 
@@ -88,16 +90,20 @@ func _open_arena() -> void:
 	Session.state = IslandState.new()
 	var dragon: DragonState = DragonState.new()
 	dragon.id = "lab"
-	dragon.species_id = _species
-	dragon.element = Catalog.p1().species(_species).element
+	dragon.species_id = _species if not _is_foe() else "DRG_006"
+	dragon.element = Catalog.p1().species(dragon.species_id).element
 	dragon.age = DragonState.Age.ADULT
 	Session.state.dragons.append(dragon)
 	var battle: BattleState = BattleState.new()
 	battle.stage_id = "PVE_006"
 	battle.team = ["lab"]
 	battle.enemy_maxima = [100, 100]
+	if _is_foe():
+		# Ải hai quân mà chỉ khai một quân thì sân dựng đúng con được chọn.
+		battle.enemy_id = _species
+		battle.enemy_maxima = [100]
 	var portrait: BattleState.Portrait = BattleState.Portrait.new()
-	portrait.species_id = _species
+	portrait.species_id = dragon.species_id
 	portrait.element = dragon.element
 	portrait.age = dragon.age
 	battle.portraits["lab"] = portrait
@@ -121,13 +127,39 @@ func _frame() -> void:
 
 func _move() -> BattleReplay.Move:
 	var move: BattleReplay.Move = BattleReplay.Move.new()
-	move.skill_id = _skill
-	move.actor = 0
+	move.actor = 1 if _is_foe() else 0
+	if _skill != "basic" and ACTS.has(_skill):
+		move.phase = PveCatalog.Phase.new()
+		move.phase.action = _skill
+		move.targets = [move.actor]
+		return move
+	move.skill_id = "" if _skill == "basic" else _skill
+	if _is_foe():
+		move.targets = [0]
+		return move
 	move.targets = PackedInt32Array([0]) if _helps() and PveCatalog.p1().skill(_skill).shape != "beam" else PackedInt32Array(range(1, _targets + 1))
 	return move
 
 
+func _is_foe() -> bool:
+	return _species.begins_with("ENM_")
+
+
+func _element() -> String:
+	return PveCatalog.p1().enemy(_species).element if _is_foe() else Catalog.p1().species(_species).element
+
+
+func _plan() -> String:
+	if not ACTS.has(_skill):
+		return FxLibrary.main().recipe_id(_skill)
+	if _skill != "basic":
+		return "phase"
+	return "shot" if arena.actors[_move().actor].ranged else "basic"
+
+
 func _helps() -> bool:
+	if ACTS.has(_skill):
+		return _skill != "basic"
 	var effect: String = PveCatalog.p1().skill(_skill).effect
 	return ["heal", "shield", "buff"].any(func(word: String) -> bool: return effect.contains(word))
 
@@ -140,8 +172,8 @@ func _land() -> void:
 	for target: int in move.targets:
 		var event: BattleState.Event = BattleState.Event.new()
 		event.amount = 10
-		event.skill_id = _skill
-		arena.react(0, target, event, BEAT)
+		event.skill_id = move.skill_id
+		arena.react(move.actor, target, event, BEAT)
 
 
 # ── Bảng chỉnh ──────────────────────────────────────────────────────────────
@@ -162,11 +194,13 @@ func _build_panel() -> void:
 	var species: PackedStringArray = []
 	for kind: Catalog.Species in Catalog.p1().species_list:
 		species.append(kind.id)
-	column.add_child(_picker("Rồng", species, _species, func(id: String) -> String: return "%s · %s" % [Catalog.p1().species(id).name.vi, Catalog.p1().species(id).element], func(id: String) -> void:
+	for foe: Dictionary in (load(PveCatalog.PATH) as JSON).data["enemies"]:
+		species.append(foe["id"])
+	column.add_child(_picker("Ai ra đòn", species, _species, _name_of, func(id: String) -> void:
 		_species = id
 		_open_arena()
 		_fill()))
-	column.add_child(_picker("Chiêu", _skills(), _skill, func(id: String) -> String: return "%s · %s" % [PveCatalog.p1().skill(id).name.vi, id], func(id: String) -> void:
+	column.add_child(_picker("Chiêu", PackedStringArray(ACTS.keys()) + _skills(), _skill, func(id: String) -> String: return ACTS[id] if ACTS.has(id) else "%s · %s" % [PveCatalog.p1().skill(id).name.vi, id], func(id: String) -> void:
 		_skill = id
 		_muted.clear()
 		_clock = LOOP
@@ -203,7 +237,7 @@ func _fill() -> void:
 		_side.add_child(_slider(style, key, PLAIN[key][0], PLAIN[key][1], style[key]))
 	for key: String in FxLibrary.KNOBS:
 		_side.add_child(_slider(style, key, FxLibrary.KNOBS[key][0], FxLibrary.KNOBS[key][1], FxLibrary.KNOBS[key][2]))
-	var plan: String = FxLibrary.main().recipe_id(_skill)
+	var plan: String = _plan()
 	_side.add_child(_title("Các lớp của công thức “%s”" % plan))
 	var others: PackedStringArray = _users(plan)
 	if others.size() > 1:
@@ -230,7 +264,7 @@ func _fill() -> void:
 
 func _style_id() -> String:
 	var library: FxLibrary = FxLibrary.main()
-	var kind: FxLibrary.Style = library.style_for(_move(), Catalog.p1().species(_species).element)
+	var kind: FxLibrary.Style = library.style_for(_move(), _element())
 	return library.styles.find_key(kind)
 
 
@@ -241,6 +275,11 @@ func _users(plan: String) -> PackedStringArray:
 		if FxLibrary.main().recipe_id(id) == plan:
 			out.append(id)
 	return out
+
+
+static func _name_of(id: String) -> String:
+	var foe: PveCatalog.Enemy = PveCatalog.p1().enemy(id)
+	return "Địch: %s · %s" % [foe.title(), foe.element] if foe != null else "%s · %s" % [Catalog.p1().species(id).name.vi, Catalog.p1().species(id).element]
 
 
 static func _skills() -> PackedStringArray:
@@ -266,7 +305,7 @@ func _change(row: Dictionary, key: String, value: Variant) -> void:
 ## Đưa số đang chỉnh vào trận mẫu, chưa ghi ra tệp.
 func _apply() -> void:
 	var shown: Dictionary = root.duplicate(true)
-	var plan: Dictionary = shown["recipes"][shown["skills"].get(_skill, PveCatalog.p1().skill(_skill).shape)]
+	var plan: Dictionary = shown["recipes"][_plan()]
 	for part: String in ["charge", "hit"]:
 		var left: Array = []
 		for i: int in (plan[part] as Array).size():

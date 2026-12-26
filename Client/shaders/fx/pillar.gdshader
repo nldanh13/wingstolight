@@ -2,7 +2,7 @@ shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, blend_premul_alpha, shadows_disabled;
 #include "fx_common.gdshaderinc"
 #include "fx_matte.gdshaderinc"
-// Ánh sáng nâng lên quanh người: cột mỏng trong, các vệt thuôn vọt lên và hai vành ôm phía trước. Ở giữa để thoáng cho thấy người.
+// Ánh sáng nâng lên quanh người: các vệt thuôn vọt lên và hai vành ôm phía trước. Ở giữa để thoáng cho thấy người.
 void fragment() {
 	vec2 p = UV * 2.0 - 1.0;
 	float h = 1.0 - UV.y;
@@ -29,8 +29,7 @@ void fragment() {
 		deep = max(deep, q.y < 0.0 ? ring : -1.0);
 	}
 	float streaks = cut(deep, 0.0);
-	float column = cut(1.0 - abs(x), 0.0) * smoothstep(0.8, 0.0, h) * 0.3;
-	float body = max(streaks, column) * smoothstep(0.0, 0.03, h) * smoothstep(1.0, 0.7, t) * color.a;
-	ALBEDO = mix(mix(color.rgb, core.rgb, 0.5), matte(deep * 1.6 + 0.3, deep), streaks) * body;
+	float body = streaks * smoothstep(0.0, 0.03, h) * smoothstep(1.0, 0.7, t) * color.a;
+	ALBEDO = matte(deep * 1.6 + 0.3, deep) * body;
 	ALPHA = body;
 }
