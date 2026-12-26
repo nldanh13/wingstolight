@@ -1,33 +1,33 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, blend_premul_alpha, shadows_disabled;
 #include "fx_common.gdshaderinc"
-// Cột lốc xoáy rỗng: vẽ mặt sau rồi mặt trước của ống, dải gió quấn quanh nên thấy rõ nó đang xoay.
-uniform sampler2D grain : filter_linear, repeat_enable;
+#include "fx_matte.gdshaderinc"
+// Cột gió xoáy: các dải cong thuôn chạy vòng quanh một cái phễu trên rộng dưới hẹp, dải phía trước đậm, dải phía sau mờ.
+// Dải nghiêng đúng nửa khoảng cách hai dải, nên nối nhau thành một đường xoắn.
+const float SLANT = 0.031;
 
 void fragment() {
+	vec2 p = UV * 2.0 - 1.0;
 	float h = 1.0 - UV.y;
-	float life_ = live(0.14, 0.62);
-	float sway = (sin(h * 4.0 - t * 11.0) * 0.1 + sin(h * 9.0 - t * 17.0) * 0.03) * smoothstep(0.0, 0.3, h);
-	float wide = mix(0.16, 0.8, pow(h, 1.4)) * mix(0.5, 1.0, life_);
-	float x = (UV.x * 2.0 - 1.0 - sway) / wide;
-	float inside = smoothstep(1.0, 0.94, abs(x));
-	float round_ = asin(clamp(x, -1.0, 1.0)) / 6.28318;
-	float body = 0.0;
-	float hot = 0.0;
-	for (int i = 0; i < 2; i++) {
-		// 0 là mặt sau, 1 là mặt trước; hai mặt chạy ngược chiều nhau trên màn hình.
-		float turn = i == 0 ? 0.5 - round_ : round_;
-		vec2 at = vec2(turn + t * 2.6 + seed, h * 1.15 - turn * 0.55 - t * 0.7);
-		float gust = texture(grain, at * vec2(1.0, 1.3)).r;
-		float thread = texture(grain, at * vec2(1.0, 4.0) + 0.37).r;
-		float band = smoothstep(0.5, 0.54, gust * 0.65 + thread * 0.35);
-		float own = band * (i == 0 ? 0.45 : 0.9);
-		// Mép ống dày hơn vì nhìn xiên qua lớp gió.
-		own = max(own, smoothstep(0.93, 0.95, abs(x)) * 0.6);
-		body = mix(body, 1.0, own);
-		hot = mix(hot, i == 0 ? 0.0 : smoothstep(0.54, 0.58, thread) * 0.55 + 0.25, own);
+	float grown = live(0.18, 0.55);
+	float front = -1.0;
+	float back = -1.0;
+	for (float own = 0.0; own < 7.0; own++) {
+		float at = 0.1 + own * 0.125;
+		float wide = mix(0.16, 0.74, at * at + at * 0.2) * mix(0.6, 1.0, grown);
+		float x = (p.x - sin(at * 5.0 - t * 9.0 + seed * 6.0) * 0.12 * at) / wide;
+		float round_ = sqrt(max(0.0, 1.0 - x * x));
+		// Nửa vòng trước chạy sang phải, nửa sau chạy về.
+		float run = fract(t * 2.6 + own * 0.37 + seed) * 3.0 - 1.5;
+		float thick = 0.036 * grown * mix(0.7, 1.4, at);
+		float ahead = thick * pow(max(0.0, 1.0 - abs(x - run) / 1.7), 0.7) * step(abs(x), 0.995);
+		float behind = thick * 0.7 * pow(max(0.0, 1.0 - abs(x + run) / 1.7), 0.7) * step(abs(x), 0.995);
+		front = max(front, (ahead - abs(h - at + round_ * wide * 0.2 - x * SLANT)) * 14.0);
+		back = max(back, (behind - abs(h - at - round_ * wide * 0.2 + x * SLANT)) * 14.0);
 	}
-	body *= inside * smoothstep(1.0, 0.72, h) * smoothstep(0.0, 0.05, h) * life_ * color.a;
-	ALBEDO = mix(color.rgb, core.rgb, clamp(hot, 0.0, 1.0)) * body;
-	ALPHA = body * 0.92;
+	float near = cut(front, 0.0);
+	float far = cut(back, 0.0) * 0.5 * (1.0 - near);
+	float body = (near + far) * color.a;
+	ALBEDO = (matte(front * 1.1 + 0.25, front) * near + color.rgb * far) * color.a;
+	ALPHA = body;
 }

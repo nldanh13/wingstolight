@@ -12,6 +12,8 @@ const STREAMS: int = 4
 const MUZZLE: float = 0.3
 ## Số nấc của một đợt chạy trên đất, từ chân người đánh tới từng mục tiêu.
 const STEPS: int = 3
+## Các hình này chỉ đẹp khi ôm quanh một con (hố tối, cột sáng giống hồi máu), nên dọc đường thì thay bằng cú nổ của nguyên tố đó.
+const BURSTS: PackedStringArray = ["void", "pillar"]
 
 ## Máy thử chụp ảnh chậm vẫn cần đủ lớp.
 var always_full: bool = false
@@ -149,10 +151,6 @@ func _layer(move: BattleReplay.Move, layer: FxLibrary.Layer, kind: FxLibrary.Sty
 
 
 ## Đợt chạy trên đất: từng nấc nổi lên nối nhau từ chân người đánh tới sát mục tiêu, càng xa càng lớn.
-## Các hình này chỉ đẹp khi ôm quanh một con (hố tối, cột sáng giống hồi máu), nên dọc đường thì thay bằng cú nổ của nguyên tố đó.
-const BURSTS: PackedStringArray = ["void", "pillar"]
-
-
 ## "march" là hình riêng của nguyên tố (đá trồi, băng mọc), "roll" là khối bụi khói cuộn.
 func _march(move: BattleReplay.Move, layer: FxLibrary.Layer, kind: FxLibrary.Style, seconds: float, unit_seconds: float) -> void:
 	var from: Vector3 = _actors[move.actor].ground()
