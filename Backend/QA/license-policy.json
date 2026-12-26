@@ -30,7 +30,13 @@
       "scope": "test-only"
     }
   },
-  "godot_addons": {},
+  "godot_addons": {
+    "Client/addons/reminders": {
+      "source": "Wings to Light, viết trong repo",
+      "license": "Tự làm",
+      "receipt": "Mã nguồn trong repo, không dùng thư viện ngoài"
+    }
+  },
   "fonts": {
     "Client/assets/fonts/Baloo2-Bold.ttf": {
       "family": "Baloo 2",

@@ -41,11 +41,14 @@ test('flags copyleft npm, unlisted NuGet packages and Godot add-ons, restricted 
   const write = (path, value) => { mkdirSync(dirname(join(dir, path)), { recursive: true }); writeFileSync(join(dir, path), value); };
   write('Server/package-lock.json', JSON.stringify({ packages: { '': {}, 'node_modules/ok': { version: '1.0.0', license: 'MIT' } } }));
   write('Client/addons/good/plugin.cfg', '[plugin]');
+  write('Client/addons/ours/plugin.cfg', '[plugin]');
   write('Client/Fonts/A.ttf', font(0));
   write('Client/Fonts/OFL-A.txt', 'This Font Software is licensed under the SIL Open Font License, Version 1.1.');
   write('Client/assets/skins/v1/icon.png', 'png');
   write('Tests/T.csproj', '<PackageReference Include="NUnit" Version="3" />');
-  let result = checkLicenses(dir, policy());
+  const ours = policy();
+  ours.godot_addons['Client/addons/ours'] = { license: 'Tự làm', source: 'repo', receipt: 'repo' };
+  let result = checkLicenses(dir, ours);
   assert.deepEqual(result.errors, []);
   assert.equal(result.pending.length, 1);
 
@@ -57,9 +60,10 @@ test('flags copyleft npm, unlisted NuGet packages and Godot add-ons, restricted 
   write('Client/Audio/hit.wav', 'riff');
   write('Client/Plugins/vendor.aar', 'zip');
   write('Client/assets/skins/v2/icon.png', 'png');
-  result = checkLicenses(dir, policy());
+  delete ours.godot_addons['Client/addons/ours'].receipt;
+  result = checkLicenses(dir, ours);
   const text = result.errors.join('\n');
-  for (const marker of ['bad@2.0.0 license AGPL-3.0', 'none@1.0.0 license missing', 'addons/vendor: Godot add-on', 'Mystery.Lib',
+  for (const marker of ['bad@2.0.0 license AGPL-3.0', 'none@1.0.0 license missing', 'addons/vendor: Godot add-on', 'addons/ours: Godot add-on needs source', 'Mystery.Lib',
     'A.ttf: embedding restricted', 'B.otf: font not in license policy', 'hit.wav: audio needs', 'vendor.aar: bundled binary', 'skins/v2: art pack not'])
     assert.ok(text.includes(marker), marker + '\n' + text);
 });
