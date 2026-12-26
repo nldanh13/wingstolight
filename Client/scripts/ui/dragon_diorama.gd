@@ -83,7 +83,8 @@ func fit_rotation(extra_sweep: float = 0.0) -> void:
 	var span := box.position.abs().max(box.end.abs())
 	# Đo thêm tầm quét của đuôi khi mừng theo chiều cao thân.
 	# Xà long cuộn đuôi ở tư thế nghỉ nên cần chừa nhiều chỗ hơn.
-	var sweep := 0.48 if bones.find_bone("spine_04") >= 0 else 0.16
+	# Đuôi hải long được tạc cuộn ra trước, lúc sống thì duỗi ra sau.
+	var sweep := 0.48 if bones.find_bone("spine_04") >= 0 else 0.54 if bones.find_bone("fin_fl_upper") >= 0 else 0.16
 	var radius := (maxf(span.x, span.z) / box.end.y + sweep + extra_sweep) * model.height
 	var fit := _fit_width.bind(maxf(0.7 * reach, radius), _camera.position)
 	resized.connect(fit)

@@ -315,6 +315,25 @@ func test_dragons_breathe_with_the_chest_only() -> void:
 		model.free()
 
 
+## Hải long được tạc với đuôi cuộn ra trước. Ở mọi dáng, chót đuôi phải nằm sau vai, không vắt qua mặt.
+func test_water_tails_stay_behind_the_face() -> void:
+	for number: int in range(26, 31):
+		var id: String = "DRG_%03d" % number
+		var model: DragonModel = DragonModel.new(id)
+		Session.add_child(model)
+		var skeleton: Skeleton3D = model.find_child("Skeleton", true, false)
+		var tip: int = skeleton.find_bone("tail_06")
+		var chest: int = skeleton.find_bone("chest")
+		var player: AnimationPlayer = model.clips()
+		for clip: StringName in [&"idle", &"walk", &"guard", &"idle_sit", &"idle_lazy", &"sleep", &"eat", &"happy", &"attack", &"breathe", &"yawn", &"beg_food"]:
+			player.play(clip, 0.0)
+			for step: int in 9:
+				player.seek(player.current_animation_length * step / 9.0, true)
+				skeleton.force_update_all_bone_transforms()
+				check(skeleton.get_bone_global_pose(tip).origin.z < skeleton.get_bone_global_pose(chest).origin.z, "%s %s %d keeps its tail behind the shoulders" % [id, clip, step])
+		model.free()
+
+
 ## Bắp đùi phải đi theo chân, không dính vào hông: đó là lý do rồng từng bước như que cứng.
 func test_thighs_belong_to_the_legs() -> void:
 	for species: Catalog.Species in Catalog.p1().species_list:

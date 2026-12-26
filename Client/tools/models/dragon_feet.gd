@@ -211,6 +211,7 @@ func _fold_wings(clip: String, made: Animation) -> void:
 			_shut[wing] = _shut_wing(wing, 1.0 if title == "wing_l_upper" else -1.0)
 	# Loài có một cánh chưa gắn xương thì để cả hai cánh như cũ cho cân.
 	_closed = Clips.folded(clip, 0.0) > 0.5 and not _shut.is_empty() and not _shut.values().has(Quaternion.IDENTITY)
+	_laid = false
 	for side: float in [1.0, -1.0]:
 		var bone: int = _skeleton.find_bone("wing_l_upper" if side > 0.0 else "wing_r_upper")
 		if bone < 0 or Clips.folded(clip, 0.0) <= 0.0 or _shut.values().has(Quaternion.IDENTITY):
@@ -503,7 +504,7 @@ func _lay_down(clip: String, made: Animation, hips: int) -> void:
 	var share: Callable = func(t: float) -> float: return smoothstep(0.35, 0.86, t) if clip == "defeat" else 1.0
 	# Nằm nghỉ mà còn thức thì đầu vẫn ngẩng, chỉ không được chạm đất.
 	_settle(made, end, "neck", share, not clip.begins_with("idle"))
-	_settle(made, end, "tail", share, true)
+	_rest_tail(made, end, share)
 	_settle(made, end, "wings", share, false)
 
 ## Góc khép của mỗi cánh.
@@ -542,7 +543,7 @@ func _sit(made: Animation, hips: int) -> void:
 		for key: int in made.track_get_key_count(track):
 			made.track_set_key_value(track, key, Quaternion(Vector3.RIGHT, -deg_to_rad(angle * SEATED[title])) * (made.track_get_key_value(track, key) as Quaternion))
 	# Đuôi duỗi dọc mặt đất.
-	_settle(made, 0.0, "tail", func(_t: float) -> float: return 1.0, true)
+	_rest_tail(made, 0.0, func(_t: float) -> float: return 1.0)
 
 
 ## Cúi ăn thì mõm vừa tới đất, dù cổ dài hay ngắn.
@@ -563,6 +564,52 @@ func _joints(part: String) -> PackedInt32Array:
 		if _skeleton.find_bone(title) >= 0:
 			out.append(_skeleton.find_bone(title))
 	return out
+
+
+## Đuôi của clip đang làm đã được _rest_tail đặt lên đất.
+var _laid: bool = false
+
+
+## Hạ đuôi xuống đất theo [param share]. Đuôi hải long dày và dài nên đặt từng đốt ở từng khung hình: gốc xuôi theo hông, các đốt sau quét dọc mặt đất.
+func _rest_tail(made: Animation, at: float, share: Callable) -> void:
+	if _family != Specs.Rig.AQUATIC:
+		_settle(made, at, "tail", share, true)
+		return
+	_laid = true
+	var chain: PackedInt32Array = _joints("tail")
+	var frames: int = maxi(1, roundi(made.length * FPS))
+	for i: int in chain.size():
+		var bone: int = chain[i]
+		var next: int = chain[i + 1] if i + 1 < chain.size() else _skeleton.find_bone("tip")
+		var link: Vector3 = _skeleton.get_bone_global_rest(next).origin - _skeleton.get_bone_global_rest(bone).origin
+		var turns: Array[Quaternion] = []
+		for frame: int in frames + 1:
+			var t: float = made.length * frame / frames
+			var parent: Transform3D = _placed(made, _skeleton.get_bone_parent(bone), t)
+			var here: Transform3D = parent * _local(made, bone, t)
+			var way: Vector3 = here.basis * link
+			var flat: Vector3 = Vector3(way.x, 0, way.z)
+			# Ở dáng tạc, đuôi đã nằm trên đất: mỗi khớp không cần cao hơn thế.
+			var goal: float = minf(_skeleton.get_bone_global_rest(next).origin.y, maxf(here.origin.y, 0.1))
+			var wanted: float = asin(clampf((goal - here.origin.y) / way.length(), -0.7, 0.7))
+			var turn: Quaternion = Quaternion(flat.normalized().cross(Vector3.UP), wanted - atan2(way.y, flat.length()))
+			var inside: Quaternion = parent.basis.get_rotation_quaternion()
+			turns.append(Quaternion.IDENTITY.slerp(inside.inverse() * turn * inside, share.call(t) as float) * _local(made, bone, t).basis.get_rotation_quaternion())
+		_touched[bone] = true
+		var track: int = made.find_track(_path(bone), Animation.TYPE_ROTATION_3D)
+		for key: int in range(made.track_get_key_count(track) - 1, -1, -1):
+			made.track_remove_key(track, key)
+		for frame: int in frames + 1:
+			made.rotation_track_insert_key(track, made.length * frame / frames, turns[frame])
+
+
+## Chỗ của [param bone] trong khung xương ở giây [param t].
+func _placed(clip: Animation, bone: int, t: float) -> Transform3D:
+	var made: Transform3D = Transform3D.IDENTITY
+	while bone >= 0:
+		made = _local(clip, bone, t) * made
+		bone = _skeleton.get_bone_parent(bone)
+	return made
 
 
 ## Tìm góc gập thêm nhỏ nhất để điểm thấp nhất của [param part] ở giây [param at] vừa chạm đất, rồi cộng vào cả clip theo [param share].
@@ -592,7 +639,8 @@ func _keep_above(made: Animation) -> void:
 	var count: int = maxi(3, ceili(made.length * 10.0))
 	for part: String in ["neck", "tail", "wings"]:
 		var joints: PackedInt32Array = _joints(part)
-		if joints.is_empty() or _parts[part].is_empty():
+		# Đuôi đã đặt từng đốt lên đất thì phần bụng đuôi mềm được lún nhẹ, không dựng cả đuôi lên vì vài phân.
+		if joints.is_empty() or _parts[part].is_empty() or part == "tail" and _laid:
 			continue
 		var needed: PackedFloat32Array = []
 		var most: float = 0.0
@@ -658,11 +706,23 @@ func _bend(part: String, joint: int, count: int, angle: float) -> Quaternion:
 	if part == "tail":
 		# Đuôi chim là lông cứng nên nhấc cả đuôi từ gốc, không bẻ cong ở giữa.
 		# Có loài cuộn đuôi sang bên hoặc ra trước: nâng theo hướng từ khớp tới chót đuôi.
-		var from: Vector3 = _skeleton.get_bone_global_rest(_joints(part)[joint]).origin
-		var way: Vector3 = _skeleton.get_bone_global_rest(_skeleton.find_bone("tip")).origin - from
+		var way: Vector3 = _toward_tip(joint)
 		var side: Vector3 = way.cross(Vector3.UP)
 		return Quaternion(side.normalized() if side.length() > 0.02 else Vector3.RIGHT, deg_to_rad(angle) * (([0.8, 0.5, 0.2, 0.1][joint] if _family == Specs.Rig.FEATHERED else 1.6 / count) as float))
 	return Quaternion(Vector3.RIGHT, -deg_to_rad(angle) / count)
+
+
+## Từ khớp đuôi thứ [param joint] tới chót, nhìn từ xương đỡ nó. Đuôi hải long được mở ra (Clips.UNCURL) nên phải cộng từng đốt đã xoay.
+func _toward_tip(joint: int) -> Vector3:
+	var chain: PackedInt32Array = _joints("tail")
+	var opened: float = 0.0
+	var way: Vector3 = Vector3.ZERO
+	for i: int in range(joint, chain.size()):
+		var next: int = chain[i + 1] if i + 1 < chain.size() else _skeleton.find_bone("tip")
+		if _family == Specs.Rig.AQUATIC:
+			opened -= deg_to_rad(Clips.UNCURL[i])
+		way += (_skeleton.get_bone_global_rest(next).origin - _skeleton.get_bone_global_rest(chain[i]).origin).rotated(Vector3.UP, opened)
+	return way
 
 
 ## Điểm thấp nhất của [param part] ở giây [param t], khi các khớp [param joints] gập thêm [param angle] độ.

@@ -13,6 +13,12 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 27/12/2026 · Đuôi rồng nước không còn chắn mặt
+
+- Năm rồng hệ Nước (DRG_026 đến DRG_030) mở đuôi ra sau lưng, chót vây hếch lên. Trước đây đuôi cuộn vòng ra trước, nhìn như một dải nhọn ngang mặt. Lúc ngủ, ngồi, nằm và gục thì đuôi nằm sát đất.
+- Khung hồ sơ và khung trận chừa chỗ cho dáng đuôi mới.
+- Cả 30 loài chớp mắt gọn hơn, không còn thoáng lộ hốc mắt tối.
+
 ## 27/12/2026 · Lịch sử đấu và Câu hỏi thường gặp dễ lướt hơn
 
 - Mỗi trận cũ hiện mặt kẻ địch chính, dấu thắng thua ở góc hình và đội rồng đã đánh.
