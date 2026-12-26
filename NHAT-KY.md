@@ -13,6 +13,11 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 27/12/2026 · Màn Chế tạo có cảnh đặt món đồ
+
+- Món đang chọn đặt trên gốc cây giữa cảnh đảo (`CraftStand`), tự cao thấp theo chỗ còn trống nên nguyên liệu và giá luôn thấy đủ ở cỡ chữ thường.
+- Nút "Kiếm thêm ở đâu?" không còn bị cắt chữ khi đứng cạnh nút Mặc cho rồng.
+
 ## 27/12/2026 · Phối lại màu cả 30 loài rồng
 
 - Theo ảnh mẫu Duy Anh gửi: mặt sáng và ấm, lưng sẫm hơn cùng tông, bụng kem, má hồng. Rồng Sét, Núi Lửa, Hắc Xà và Vực Sâu không có má hồng.
