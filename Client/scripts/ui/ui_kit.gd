@@ -493,9 +493,10 @@ static func sticker(art: Control) -> Control:
 	var box: StyleBoxFlat = StyleBoxFlat.new()
 	box.draw_center = false
 	box.border_color = Palette.PANEL
-	box.set_border_width_all(5)
-	box.set_corner_radius_all(15)
-	box.set_expand_margin_all(2)
+	# Viền lấn ra đủ để che bốn góc vuông của ảnh.
+	box.set_border_width_all(7)
+	box.set_corner_radius_all(16)
+	box.set_expand_margin_all(5)
 	ring.add_theme_stylebox_override("panel", box)
 	art.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	art.add_child(ring)
