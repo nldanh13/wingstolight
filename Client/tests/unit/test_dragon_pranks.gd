@@ -192,3 +192,66 @@ func test_dropping_a_dragon_next_to_another_starts_a_prank() -> void:
 	check(not scene.pranks.is_busy(), "reduced motion: no pranks")
 	scene.host.free()
 	Settings.reduced_motion = before
+
+
+## Luồng trên đảo dùng chung hình và màu với hơi thở trong trận, dừng ở chỗ trúng rồi tự dọn.
+func test_the_stream_reaches_the_target_and_cleans_up() -> void:
+	var scene := Scene.new()
+	var joker := scene.add("DRG_006", Vector3.ZERO)
+	var to := joker.position + Vector3(2.5, 0.6, 0)
+	var stream := PrankStream.pour(scene.pranks, joker, to, 0.5)
+	var paint: ShaderMaterial = stream.material_override
+	equal(paint.get_shader_parameter(&"color"), FxLibrary.main().style("fire").color, "same colour as in battle")
+	var hit := stream.transform * Vector3(PrankStream.CONTACT * 2.0 - 1.0, 0, 0)
+	check(hit.distance_to(to) < 0.01, "the hit point sits on the target")
+	stream._process(0.5 + PrankStream.FADE)
+	check(stream.is_queued_for_deletion(), "gone after the breath")
+	scene.host.queue_free()
+
+
+## Bố mẹ được gọi về tổ giữa lúc bị chọc: thôi trò, tới nơi rồi mới chơi tiếp.
+func test_a_call_to_the_nest_ends_the_prank() -> void:
+	var before := Settings.reduced_motion
+	Settings.reduced_motion = false
+	var scene := Scene.new()
+	var joker := scene.add("DRG_015", Vector3.ZERO)
+	var victim := scene.add("DRG_001", Vector3(2.6, 0, 0))
+	scene.pranks.start(joker, victim)
+	var spot := victim.position + Vector3(2.0, 0, 0)
+	var came: Array[bool] = [false]
+	victim.come_to(spot, func() -> void: came[0] = true)
+	check(victim.held and victim.is_awaited(), "the call waits while the prank holds it")
+	scene.pranks._play._process(STEP)
+	check(not scene.pranks.is_busy() and not joker.held and not victim.held, "the prank gives way")
+	check(victim._is_walking() and not victim.is_playful(), "it is on its way and nobody can stop it to play")
+	for i: int in 600:
+		if victim._walk != null and victim._walk.is_valid():
+			victim._walk.custom_step(STEP)
+	check(came[0] and victim.position.distance_to(spot) < 0.1, "it arrives")
+	check(not victim.is_awaited(), "the call is answered once")
+	scene.host.free()
+	Settings.reduced_motion = before
+
+
+func test_a_dragon_leaving_the_island_ends_the_prank() -> void:
+	var before := Settings.reduced_motion
+	Settings.reduced_motion = false
+	for by_step: bool in [true, false]:
+		var scene := Scene.new()
+		var joker := scene.add("DRG_015", Vector3.ZERO)
+		var victim := scene.add("DRG_001", Vector3(2.6, 0, 0))
+		scene.pranks.start(joker, victim)
+		for i: int in 600:
+			if scene.pranks._play.ice != null:
+				break
+			scene.pranks._play.steps.custom_step(STEP)
+		check(scene.pranks._play.ice != null, "the victim is frozen")
+		scene.herd.erase(victim.dragon_id)
+		victim.free()
+		if by_step:
+			scene.pranks._play.steps.custom_step(60.0)
+		else:
+			scene.pranks._play._process(STEP)
+		check(not scene.pranks.is_busy() and not joker.held, "the joker goes back to its life")
+		scene.host.free()
+	Settings.reduced_motion = before
