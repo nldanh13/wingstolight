@@ -234,7 +234,7 @@ func _fill() -> void:
 		pick.color_changed.connect(func(value: Color) -> void: _change(style, key, value.to_html(false)))
 		_side.add_child(_row("Màu chính" if key == "color" else "Màu lõi sáng", pick))
 	for key: String in PLAIN:
-		_side.add_child(_slider(style, key, PLAIN[key][0], PLAIN[key][1], style[key]))
+		_side.add_child(_slider(style, key, PLAIN[key][0], PLAIN[key][1], FxLibrary.main().styles[id].get(key)))
 	for key: String in FxLibrary.KNOBS:
 		_side.add_child(_slider(style, key, FxLibrary.KNOBS[key][0], FxLibrary.KNOBS[key][1], FxLibrary.KNOBS[key][2]))
 	var plan: String = _plan()
