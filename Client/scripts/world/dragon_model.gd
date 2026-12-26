@@ -95,9 +95,11 @@ var _spirit: DragonSpirit
 var _stride_scale: float
 var _pace_scale: float
 var _breather: Skeleton3D
-var _head_bone: int
-## Từ khớp đầu tới chót mũi ở dáng nghỉ.
-var _snout: Vector3
+## Chót mõm ở dáng nghỉ, nhìn từ khớp mặt và từ khớp hàm. Loài chưa có khớp hàm thì cả hai theo đầu.
+var _upper: int
+var _lower: int
+var _upper_lip: Vector3
+var _lower_lip: Vector3
 var _species: Catalog.Species
 var _age: DragonState.Age
 
@@ -122,8 +124,15 @@ func _init(species_id: String, age: DragonState.Age = DragonState.Age.ADULT, for
 	var snout := maxf(0.0, front - skeleton.get_bone_global_rest(head_bone).origin.z)
 	_age = age
 	_breather = skeleton
-	_head_bone = head_bone
-	_snout = Vector3(0, 0, snout)
+	var jaw: int = skeleton.find_bone("jaw")
+	_upper = skeleton.get_bone_parent(jaw) if jaw >= 0 else head_bone
+	_lower = jaw if jaw >= 0 else head_bone
+	var lips: Vector3 = skeleton.get_bone_global_rest(head_bone).origin + Vector3(0, 0, snout)
+	if jaw >= 0 and DragonMouths.LIPS.has(id):
+		var lip: Vector2 = DragonMouths.LIPS[id]
+		lips = skeleton.get_bone_global_rest(jaw).origin + Vector3(0, -lip.y, lip.x)
+	_upper_lip = skeleton.get_bone_global_rest(_upper).affine_inverse() * lips
+	_lower_lip = skeleton.get_bone_global_rest(_lower).affine_inverse() * lips
 	reach = (front + snout * (AGE_HEAD[age] - 1.0)) * model.scale.z
 	_living = LivingSkin.dress(body, id, age)
 	EvolvedLook.dress(skeleton, body, Catalog.p1().evolution(form))
@@ -265,10 +274,12 @@ func clips() -> AnimationPlayer:
 	return _player
 
 
-## Miệng theo dáng đang diễn, trong không gian của nút cha: ngay trước mũi, bám xương đầu.
+## Miệng theo dáng đang diễn, trong không gian của nút cha: ở chót mõm, giữa hai hàm đang há.
 func muzzle() -> Vector3:
 	var skeleton: Skeleton3D = _breather
-	return transform * ((skeleton.get_parent() as Node3D).transform * (skeleton.get_bone_global_pose(_head_bone) * _snout))
+	var upper: Vector3 = skeleton.get_bone_global_pose(_upper) * _upper_lip
+	var lower: Vector3 = skeleton.get_bone_global_pose(_lower) * _lower_lip
+	return transform * ((skeleton.get_parent() as Node3D).transform * upper.lerp(lower, 0.5))
 
 
 ## Khi chụp chân dung, tính cả phần sừng cao thêm do tuổi và gen.
