@@ -9,6 +9,8 @@ class Work extends RefCounted:
 	var kind: JobState.Kind
 	## Mã loại công trình, rỗng với ấp và lai.
 	var type_id: String = ""
+	## Nhật ký cũ chỉ có mã loại, chưa có mã riêng của công trình.
+	var building_id: String = ""
 	var level: int = 0
 	var end_at: int = 0
 
@@ -26,7 +28,10 @@ static func write(state: IslandState, now: int, view: Vector3 = Vector3.ZERO) ->
 	var lines: PackedStringArray = []
 	for job: JobState in state.jobs:
 		var building: BuildingState = state.building(job.target_id)
-		lines.append("%d|%s|%d|%d" % [job.kind, building.type_id if building != null else "", job.target_level, job.end_at])
+		var line := "%d|%s|%d|%d" % [job.kind, building.type_id if building != null else "", job.target_level, job.end_at]
+		if job.is_construction():
+			line += "|" + job.target_id
+		lines.append(line)
 	if state.evolution != null:
 		var done: int = state.evolution.end_at
 		lines.append("%d||0|%d" % [JobState.Kind.EVOLVE, done])
@@ -50,14 +55,16 @@ static func read(uid: String) -> VisitLog:
 	var lines: Variant = file.get_value("visit", "work", PackedStringArray())
 	if lines is PackedStringArray:
 		for line: String in lines as PackedStringArray:
-			var parts: PackedStringArray = line.split("|")
-			if parts.size() != 4 or parts[0].to_int() < 0 or parts[0].to_int() > JobState.Kind.BREED:
+			var parts: PackedStringArray = line.split("|", true, 4)
+			if parts.size() < 4 or parts[0].to_int() < 0 or parts[0].to_int() > JobState.Kind.BREED:
 				continue
 			var item: Work = Work.new()
 			item.kind = parts[0].to_int() as JobState.Kind
 			item.type_id = parts[1]
 			item.level = parts[2].to_int()
 			item.end_at = parts[3].to_int()
+			if parts.size() == 5:
+				item.building_id = parts[4]
 			visit.work.append(item)
 	return visit
 
