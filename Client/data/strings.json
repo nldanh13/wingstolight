@@ -7707,9 +7707,29 @@
   "Thả {name} về tự nhiên?",
   "Release {name} to the wild?"
  ],
+ "ui.remind.blocked": [
+  "Điện thoại đang chặn thông báo",
+  "Blocked by your phone"
+ ],
  "ui.remind.body": [
   "Liên kết để giữ đảo và rồng khi đổi máy",
   "Link to keep your island and dragons when you change devices"
+ ],
+ "ui.remind.calm": [
+  "Nhiều nhất 3 lần một ngày, không báo từ 22:00 đến 08:00.",
+  "At most 3 a day, never between 22:00 and 08:00."
+ ],
+ "ui.remind.economy": [
+  "Kho trên đảo đã đầy, có thể thu hoạch.",
+  "Storage on your island is full and ready to collect."
+ ],
+ "ui.remind.evolve": [
+  "{n} rồng đã tiến hóa xong.",
+  "{n} {n|dragon has|dragons have} finished evolving."
+ ],
+ "ui.remind.hatch": [
+  "{n} quả trứng đã sẵn sàng nở.",
+  "{n} {n|egg is|eggs are} ready to hatch."
  ],
  "ui.remind.later": [
   "Để sau 7 ngày",
@@ -7718,6 +7738,38 @@
  "ui.remind.link": [
   "Liên kết",
   "Link"
+ ],
+ "ui.remind.many": [
+  "{n} việc trên đảo đã xong.",
+  "{n} {n|thing is|things are} ready on your island."
+ ],
+ "ui.remind.no": [
+  "Không cần",
+  "No thanks"
+ ],
+ "ui.remind.open_settings": [
+  "Mở cài đặt máy",
+  "Open phone settings"
+ ],
+ "ui.remind.quest": [
+  "Nhiệm vụ mới trong ngày đã có.",
+  "New daily quests are here."
+ ],
+ "ui.remind.research": [
+  "{n} nghiên cứu đã xong.",
+  "{n} {n|study is|studies are} complete."
+ ],
+ "ui.remind.title": [
+  "Nhắc bạn khi việc xong?",
+  "Want reminders?"
+ ],
+ "ui.remind.why": [
+  "Trứng của bạn cần thời gian để nở. Điện thoại có thể báo khi trứng nở hoặc kho đã đầy, để bạn khỏi phải mở game xem chừng.",
+  "Your egg needs time to hatch. Your phone can tell you when it hatches or when storage is full, so you don't have to keep checking."
+ ],
+ "ui.remind.yes": [
+  "Nhắc tôi",
+  "Remind me"
  ],
  "ui.rename.hint": [
   "3–16 chữ hoặc số. Để trống để dùng tên loài.",
@@ -8735,21 +8787,9 @@
   "Chính sách quyền riêng tư",
   "Privacy Policy"
  ],
- "ui.set.push.attack": [
-  "Đảo của bạn đang bị tấn công",
-  "Your island is under attack"
- ],
- "ui.set.push.critical.desc": [
-  "Cảnh báo khẩn, vẫn gửi trong giờ yên tĩnh. Mặc định tắt.",
-  "Urgent alert, sent even during quiet hours. Off by default."
- ],
  "ui.set.push.economy": [
   "Kho sản xuất đầy",
   "Production full"
- ],
- "ui.set.push.event": [
-  "Sự kiện",
-  "Events"
  ],
  "ui.set.push.evolve": [
   "Tiến hóa xong",
@@ -8759,29 +8799,17 @@
   "Ấp xong",
   "Hatching done"
  ],
- "ui.set.push.master_off": [
-  "Thông báo đẩy đang tắt",
-  "Push notifications are off"
- ],
  "ui.set.push.quest": [
-  "Nhiệm vụ",
-  "Quests"
- ],
- "ui.set.push.quiet": [
-  "Không gửi 22:00–08:00 giờ máy, trừ cảnh báo khẩn bạn đã bật · tin trong 30 phút gom thành một · tin kinh tế tối đa 1 lần/ngày",
-  "Nothing sent 22:00–08:00 device time except urgent alerts you turned on · alerts within 30 minutes are grouped · economy alerts at most once a day"
- ],
- "ui.set.push.rally": [
-  "Liên minh phát động tập kết",
-  "Your alliance starts a rally"
+  "Nhiệm vụ ngày mới",
+  "New daily quests"
  ],
  "ui.set.push.research": [
   "Nghiên cứu",
   "Research"
  ],
  "ui.set.push_master": [
-  "Thông báo đẩy",
-  "Push notifications"
+  "Nhắc khi việc xong",
+  "Reminders"
  ],
  "ui.set.quality": [
   "Chất lượng",

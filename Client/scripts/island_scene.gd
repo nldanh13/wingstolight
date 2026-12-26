@@ -242,6 +242,7 @@ func _ready() -> void:
 	Router.register("event", _make_event)
 	Router.register("scroll", ScrollScreen.new)
 	Router.register("reward", RewardScreen.new)
+	Router.register("remind", RemindScreen.new)
 	Router.opened.connect(_on_screen_opened)
 	Router.emptied.connect(_hud.show)
 	Session.state_changed.connect(_on_state)
@@ -261,6 +262,7 @@ func _ready() -> void:
 	get_tree().create_timer(2.0).timeout.connect(_prepare_portraits)
 	get_tree().create_timer(3.0).timeout.connect(_warm_art)
 	get_tree().create_timer(4.0).timeout.connect(_warm_effects)
+	add_child(Reminders.new())
 
 
 func _can_preload() -> bool:

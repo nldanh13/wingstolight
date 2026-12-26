@@ -39,6 +39,10 @@ var quality: String = "auto"
 var fps: int = 30 if OS.has_feature("mobile") else 60
 var battery_saver: bool = false
 var auto_performance: bool = true
+## Điện thoại nhắc khi việc trên đảo xong. Từng loại nằm trong [member _reminder_kinds].
+var reminders: bool = true
+var reminders_asked: bool = false
+var _reminder_kinds: Dictionary[ReminderRules.Kind, bool] = {}
 
 var _font_sizes: Dictionary[String, int] = {}
 
@@ -62,6 +66,10 @@ func _ready() -> void:
 		battle_speed = clampi(int(str(file.get_value("battle", "speed", 1))), 1, 4)
 		herd_sort = _one_of(HerdRules.SORTS, str(file.get_value("lists", "herd_sort", herd_sort)))
 		bag_sort = _one_of(BagRules.SORTS, str(file.get_value("lists", "bag_sort", bag_sort)))
+		reminders = str(file.get_value("notify", "on", true)) == "true"
+		reminders_asked = str(file.get_value("notify", "asked", false)) == "true"
+		for kind: ReminderRules.Kind in ReminderRules.Kind.values():
+			set_reminds(kind, str(file.get_value("notify", ReminderRules.name_of(kind), reminds(kind))) == "true")
 		set_text_scale(float(str(file.get_value("display", "text_scale", 1.0))))
 		I18n.set_language(str(file.get_value("display", "language", "vi")))
 	else:
@@ -98,6 +106,14 @@ func set_text_scale(next: float) -> void:
 	text_scaled.emit()
 
 
+func reminds(kind: ReminderRules.Kind) -> bool:
+	return _reminder_kinds.get(kind, not ReminderRules.OFF_AT_FIRST.has(kind))
+
+
+func set_reminds(kind: ReminderRules.Kind, on: bool) -> void:
+	_reminder_kinds[kind] = on
+
+
 func set_high_contrast(on: bool) -> void:
 	high_contrast = on
 	Contrast.apply(on)
@@ -131,5 +147,9 @@ func save() -> void:
 	file.set_value("battle", "speed", battle_speed)
 	file.set_value("lists", "herd_sort", herd_sort)
 	file.set_value("lists", "bag_sort", bag_sort)
+	file.set_value("notify", "on", reminders)
+	file.set_value("notify", "asked", reminders_asked)
+	for kind: ReminderRules.Kind in ReminderRules.Kind.values():
+		file.set_value("notify", ReminderRules.name_of(kind), reminds(kind))
 	file.save(PATH)
 	changed.emit()

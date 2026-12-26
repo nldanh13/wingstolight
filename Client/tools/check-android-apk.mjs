@@ -83,6 +83,9 @@ export function checkPackage(path, abi) {
     const badging = run(aapt2(), ['dump', 'badging', path]);
     if (!badging.includes("package: name='com.wingstolight.game'")) errors.push('Sai package id');
     if (Number(/targetSdkVersion:'(\d+)'/.exec(badging)?.[1] ?? 0) < 36) errors.push('targetSdkVersion dưới 36');
+    const receiver = 'com.wingstolight.reminders.ReminderReceiver';
+    if (!run(aapt2(), ['dump', 'xmltree', '--file', 'AndroidManifest.xml', path]).includes(receiver)) errors.push('Manifest thiếu phần nhắc việc');
+    if (!names.some(n => /^classes\d*\.dex$/.test(n) && readArchive(n).includes(receiver.replaceAll('.', '/')))) errors.push('APK thiếu mã nhắc việc');
     if (/application-debuggable/.test(badging)) errors.push('APK là bản debug');
   }
   return errors;

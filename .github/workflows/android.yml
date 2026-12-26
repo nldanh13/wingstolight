@@ -96,20 +96,21 @@ jobs:
           set -euo pipefail
           sudo chmod 666 /dev/kvm
           sed -i -e 's|architectures/arm64-v8a=true|architectures/arm64-v8a=false|' -e 's|architectures/x86_64=false|architectures/x86_64=true|' Client/export_presets.cfg
+          # Gradle còn chạy nền sau khi dựng và vẫn ghi vào ~/.gradle; phải tắt hẳn rồi mới xóa được.
+          rm -f Client/build/WingsToLight.aab
+          WINGS_ANDROID_ABI=x86_64 node Client/tools/build-android.mjs
+          pkill -f 'GradleDaemon|KotlinCompileDaemon' || true
+          timeout 60 bash -c 'while pgrep -f "[G]radleDaemon|[K]otlinCompileDaemon" > /dev/null; do sleep 1; done'
+          # Máy chạy còn ít chỗ: bỏ phần dựng rồi mới tải máy ảo, và thu nhỏ bộ nhớ máy ảo.
+          rm -rf Client/android "$HOME/.gradle"
           image='system-images;android-34;google_apis;x86_64'
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" emulator "$image" > /dev/null
           # avdmanager và emulator tìm thư mục máy ảo ở hai nơi khác nhau nếu không nói rõ.
           export ANDROID_AVD_HOME="$RUNNER_TEMP/avd" PATH="$ANDROID_HOME/platform-tools:$PATH"
           mkdir -p "$ANDROID_AVD_HOME" android-shots
           echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n phone -k "$image" -d pixel_6 --force
-          # Gradle còn chạy nền sau khi dựng AAB và vẫn ghi vào ~/.gradle; phải tắt hẳn rồi mới xóa được.
-          pkill -f 'GradleDaemon|KotlinCompileDaemon' || true
-          timeout 60 bash -c 'while pgrep -f "[G]radleDaemon|[K]otlinCompileDaemon" > /dev/null; do sleep 1; done'
-          # Máy chạy còn ít chỗ: bỏ phần dựng AAB và thu nhỏ bộ nhớ máy ảo.
-          rm -rf Client/android Client/build/WingsToLight.aab "$HOME/.gradle"
           sed -i '/^disk.dataPartition.size/d' "$ANDROID_AVD_HOME/phone.avd/config.ini"
           echo 'disk.dataPartition.size=3G' >> "$ANDROID_AVD_HOME/phone.avd/config.ini"
-          WINGS_ANDROID_ABI=x86_64 node Client/tools/build-android.mjs
           # swiftshader_indirect dùng bộ OpenGL cũ không vẽ được cảnh 3D của Godot; swangle là ANGLE trên Vulkan bằng CPU.
           "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -memory 3072 -gpu swangle_indirect > android-shots/emulator.log 2>&1 &
           emulator=$!

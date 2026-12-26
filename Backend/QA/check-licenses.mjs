@@ -78,7 +78,10 @@ export function checkLicenses(root, policy) {
   for (const addon of [...addons].sort()) {
     const entry = policy.godot_addons[addon];
     if (!entry) errors.push(`${addon}: Godot add-on not in license policy`);
-    else if (!spdxAllowed(entry.license, allowed, denied)) errors.push(`${addon}: Godot add-on license ${entry.license}`);
+    // Our own add-on, written in this repo: same wording as our own sounds.
+    else if (entry.license === 'Tự làm') {
+      if (!entry.source || !entry.receipt) errors.push(`${addon}: Godot add-on needs source and receipt`);
+    } else if (!spdxAllowed(entry.license, allowed, denied)) errors.push(`${addon}: Godot add-on license ${entry.license}`);
   }
 
   const scoped = files.filter(f => policy.assets_scan.some(s => f === s || f.startsWith(s + '/')));

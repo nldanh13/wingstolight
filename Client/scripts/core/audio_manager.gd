@@ -19,6 +19,10 @@ const UI_GAP_MS: int = 50
 const GAMEPLAY_GAP_MS: int = 150
 const CROSSFADE_SECONDS: float = 1.2
 const SILENT_DB: float = -60.0
+## Ban ngày trên đảo có hai bản, đổi nhau sau chừng này giây để đỡ lặp.
+const DAY_TUNE_SECONDS: int = 360
+## Nhạc của trận đánh: trận thường và trận có trùm (D22.26).
+const FIGHTS: Array[String] = ["battle", "boss"]
 ## Các màn nghe nhạc ra khơi.
 const MAP_SCREENS: Array[String] = ["world", "expedition"]
 ## Cue đi kèm rung: thời lượng mili giây và độ mạnh.
@@ -283,7 +287,7 @@ func play_island() -> void:
 ## Mở hoặc rời bản đồ quần đảo thì đổi bản; đang trong trận thì để yên nhạc trận.
 func follow_screens() -> void:
 	# Khi trở lại, cảnh đang chờ sẽ tự đọc bản đồ mới nhất.
-	if not _pending_music.is_valid() and not _track.is_empty() and _track != "battle":
+	if not _pending_music.is_valid() and not _track.is_empty() and not FIGHTS.has(_track):
 		play_island()
 
 
@@ -311,13 +315,13 @@ func _sync_ambience() -> void:
 
 
 ## Nhạc trận: tắt tiếng biển và ngừng đổi theo giờ. Xong trận gọi [method play_island].
-func play_battle() -> void:
+func play_battle(boss: bool = false) -> void:
 	if _paused:
-		_pending_music = play_battle
+		_pending_music = play_battle.bind(boss)
 		return
 	_clock.stop()
 	_sea.stop()
-	_play_music("battle")
+	_play_music("boss" if boss else "battle")
 	set_night(false)
 
 
@@ -325,7 +329,7 @@ func play_battle() -> void:
 func set_night(dark: bool) -> void:
 	if _paused:
 		return
-	var quiet: bool = _ambience == "storm" or _track == "battle" or MAP_SCREENS.any(Router.is_open)
+	var quiet: bool = _ambience == "storm" or FIGHTS.has(_track) or MAP_SCREENS.any(Router.is_open)
 	var wanted: String = "" if quiet else "night" if dark else "day"
 	if wanted == _life_wanted and (wanted.is_empty() or _life[wanted].playing):
 		return
@@ -360,7 +364,9 @@ func is_day_heard() -> bool:
 
 ## Nhạc đêm khi trời trên đảo tối (D22.05).
 static func island_track(now: int) -> String:
-	return "island_night" if MoodRules.is_night(now) else "island_day"
+	if MoodRules.is_night(now):
+		return "island_night"
+	return "island_day" if now / DAY_TUNE_SECONDS % 2 == 0 else "island_day_2"
 
 
 ## Chuyển bản êm; gọi lại cùng tên thì không phát lại từ đầu.

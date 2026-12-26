@@ -483,7 +483,7 @@ func _offline() -> void:
 
 ## Đổi mức hình bằng cú chạm phải tới được cảnh 3D ngay.
 func _settings() -> void:
-	for tab: String in SettingsScreen.TABS:
+	for tab: String in SettingsScreen.tabs_here():
 		await _press(I18n.t("ui.set.tab." + tab))
 		await _wait(0.1)
 		await _shot("screen_settings_" + tab)
