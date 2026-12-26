@@ -351,6 +351,40 @@ func test_a_new_swipe_is_independent_of_the_previous_release() -> void:
 	Settings.reduced_motion = before
 
 
+func test_turning_after_a_pause_only_coasts_in_the_new_direction() -> void:
+	var before := Settings.reduced_motion
+	Settings.reduced_motion = false
+	var host := SubViewport.new()
+	host.size = Vector2i(1280, 720)
+	host.own_world_3d = true
+	Session.add_child(host)
+	var camera := IslandCamera.new()
+	host.add_child(camera)
+	var start := Vector2(640, 360)
+	var turn := start + Vector2(224, 0)
+	var end := turn - Vector2(88, 0)
+	_touch(camera, start, true)
+	_move_finger(camera, 0, turn)
+	var paused := camera.view()
+	# Giữ yên một phần tư giây rồi kéo ngược lại, không nhấc ngón.
+	camera._dragged_ms -= 250
+	_move_finger(camera, 0, end)
+	_touch(camera, end, false)
+	var released := camera.view()
+	_finish_glide(camera)
+	var stopped := camera.view()
+	check((stopped - released).dot(released - paused) > 0.0, "coast follows the last drag")
+
+	camera.restore(paused)
+	_touch(camera, turn, true)
+	_move_finger(camera, 0, end)
+	_touch(camera, end, false)
+	_finish_glide(camera)
+	check(camera.view().is_equal_approx(stopped), "same coast as starting at the turn")
+	host.free()
+	Settings.reduced_motion = before
+
+
 func test_leaving_app_stops_momentum_but_keeps_navigation() -> void:
 	var before := Settings.reduced_motion
 	Settings.reduced_motion = false

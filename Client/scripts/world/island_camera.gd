@@ -365,6 +365,9 @@ func _on_drag(drag: InputEventScreenDrag) -> void:
 		var now: int = Time.get_ticks_msec()
 		# Mẫu đầu chưa có mốc để đo tốc độ. Giữ đà nhẹ như khi vuốt sau một lúc nghỉ.
 		var elapsed := MAX_DRAG_MS if _dragged_ms < 0 else clampi(now - _dragged_ms, 4, MAX_DRAG_MS)
+		# Sau khi giữ yên, bỏ đà cũ để đảo không trôi ngược hướng kéo mới.
+		if elapsed == MAX_DRAG_MS:
+			_speed = Vector3.ZERO
 		_speed = _speed.lerp(shift * 1000.0 / elapsed, 0.5)
 		_dragged_ms = now
 		_set_view(_focus + shift, _distance)
