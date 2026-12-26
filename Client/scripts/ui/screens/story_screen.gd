@@ -76,18 +76,31 @@ func _shown_quest(chapter: StoryCatalog.Chapter, state: IslandState) -> StoryCat
 
 func _chapter_cell(chapter: StoryCatalog.Chapter, chosen: bool, state: IslandState) -> Control:
 	var info: VBoxContainer = UiKit.column(0)
-	info.add_child(UiKit.trimmed(UiKit.label(I18n.name_of(chapter.name), "NumberLabel")))
+	var title: Label = UiKit.paragraph(I18n.name_of(chapter.name), "NumberLabel")
+	title.max_lines_visible = 2
+	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_WORD_ELLIPSIS
+	info.add_child(title)
 	var note: String = I18n.t("ui.story.chapter_n", {"n": str(chapter.number)})
 	if StoryRules.is_done(chapter, state):
 		note = I18n.t("ui.story.chapter_done", {"n": str(chapter.number)})
 	elif state.account.hq_level < chapter.hq:
 		note = I18n.t("ui.story.suggest_hq", {"n": str(chapter.hq)})
 	info.add_child(UiKit.paragraph(note, "SoftLabel"))
-	var cell: Button = UiKit.cell(info, _pick_chapter.bind(chapter.id), chosen)
+	var line: HBoxContainer = UiKit.row(10)
+	# Chữ lớn cần trọn bề ngang cho tên chương.
+	if not Settings.is_large_text():
+		var face: TextureRect = UiKit.image(Art.npc(chapter.id), 60)
+		face.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		if StoryRules.is_done(chapter, state):
+			UiKit.badge(face, "check", Palette.MOSS)
+		line.add_child(face)
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	line.add_child(info)
+	var cell: Button = UiKit.cell(line, _pick_chapter.bind(chapter.id), chosen, 10)
 	cell.accessibility_name = I18n.name_of(chapter.name)
 	# Chương chưa tới chỉ mờ đi: vẫn mở ra xem được.
 	if state.account.hq_level < chapter.hq and not chosen:
-		info.modulate.a = 0.7
+		line.modulate.a = 0.7
 	return cell
 
 
@@ -159,6 +172,9 @@ func _next() -> void:
 func _quest_row(quest: StoryCatalog.Quest, chosen: bool, state: IslandState) -> Control:
 	var status: QuestRules.Status = StoryRules.status(quest, state)
 	var content: HBoxContainer = UiKit.row(14)
+	var picture: TextureRect = UiKit.image(Art.texture(QuestScreen.ICONS.get(quest.event, "icon.hud.quest") as String), 48)
+	picture.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	content.add_child(picture)
 	var info: VBoxContainer = UiKit.column(2)
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	info.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -170,12 +186,13 @@ func _quest_row(quest: StoryCatalog.Quest, chosen: bool, state: IslandState) -> 
 			if state.account.tutorial_done:
 				before = I18n.t("ui.story.after", {"name": I18n.name_of(StoryCatalog.load_once().quest(quest.previous).name)})
 			info.add_child(UiKit.trimmed(UiKit.label(before, "SoftLabel")))
-			content.add_child(UiKit.clay("lock", 40))
+			UiKit.badge(picture, "lock", Palette.WOOD)
 			content.modulate.a = 0.75
 			return UiKit.panel("CardPanel", content)
 		QuestRules.Status.CLAIMED:
+			UiKit.badge(picture, "check", Palette.MOSS)
 			content.add_child(UiKit.label(I18n.t("ui.quest.claimed"), "SoftLabel"))
-			var cell: Button = UiKit.cell(content, _pick_quest.bind(quest.id), chosen)
+			var cell: Button = UiKit.cell(content, _pick_quest.bind(quest.id), chosen, 8)
 			cell.accessibility_name = I18n.name_of(quest.name)
 			return cell
 	info.add_child(UiKit.trimmed(UiKit.label(I18n.name_of(quest.task), "SoftLabel")))

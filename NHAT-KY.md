@@ -13,6 +13,20 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 27/12/2026 · Hành trình đảo có mặt từng nhân vật
+
+- Mỗi chương hiện chân dung người kể chuyện của chương đó, và mỗi nhiệm vụ có hình của việc phải làm. Đã xong và còn khóa là dấu nhỏ ở góc hình.
+
+## 27/12/2026 · Hồ sơ thủ lĩnh gọn trong một màn
+
+- Rồng đại diện có thẻ riêng kèm chân dung. Nhà chính, số rồng, Sách rồng và ngày chơi thành bốn ô có hình; chạm ô Nhà chính để mở Tiến trình.
+- Ở Bố cục đảo, ô còn khóa có hình ổ khóa và ô trống có dấu cộng, thay cho khung xanh trơn.
+
+## 27/12/2026 · Tiến trình cho thấy đường phía trước
+
+- Màn Tiến trình có cảnh Nhà chính trên đảo. Những gì sắp mở là thẻ có hình: màn PvE hiện mặt kẻ địch, công trình hiện đúng công trình.
+- Kể thêm ba cấp sau mốc kế tiếp, để người chơi biết đang hướng tới điều gì.
+
 ## 27/12/2026 · Mỗi nghiên cứu có hình của việc nó làm
 
 - 52 nghiên cứu ở Học viện dùng hình người chơi đã quen (quả mọng, đồng vàng, búa, tổ ấp, tháp canh) thay cho cùng một quyển sách. Khóa, đang chạy và đã xong là dấu nhỏ ở góc hình.
@@ -196,6 +210,10 @@
 - Android coi đây là ứng dụng mới: gỡ bản cũ rồi chạy `play-android.mjs --new`. Đảo chơi thử trên máy tính giữ nguyên.
 - Trên máy tính, lần mở đầu tiên game tự chuyển cài đặt và lệnh chưa gửi sang thư mục mới.
 - Sau khi cập nhật phải dựng lại máy chủ: `dotnet build -c Release Backend/IslandServer`. Secret ký thử đổi thành `WINGS_TRIAL_KEYSTORE`.
+
+## 27/12/2026 · Đảo không khựng khi hiệu ứng hiện lần đầu
+
+- Lần đầu rồng phun, đóng băng bạn hay rơi tõm xuống biển, máy phải dịch cách vẽ mới nên hình đứng lại một nhịp. Nay đảo vẽ sẵn mỗi hiệu ứng một lần dưới mặt đất, vài giây sau khi vào (`first_draw.gd`). Thêm hiệu ứng mới cho đảo có shader riêng thì thêm một dòng vào `FirstDraw.samples()`.
 
 ## 26/12/2026 · Lời báo và nút việc kế tiếp đọc được trọn
 
