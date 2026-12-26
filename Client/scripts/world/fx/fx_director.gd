@@ -12,6 +12,8 @@ const STREAMS: int = 4
 const MUZZLE: float = 0.3
 ## Số nấc của một đợt chạy trên đất, từ chân người đánh tới từng mục tiêu.
 const STEPS: int = 3
+## Các hình này chỉ đẹp khi ôm quanh một con (hố tối, cột sáng giống hồi máu), nên dọc đường thì thay bằng cú nổ của nguyên tố đó.
+const BURSTS: PackedStringArray = ["void", "pillar"]
 
 ## Máy thử chụp ảnh chậm vẫn cần đủ lớp.
 var always_full: bool = false
@@ -155,10 +157,15 @@ func _march(move: BattleReplay.Move, layer: FxLibrary.Layer, kind: FxLibrary.Sty
 	for target: int in move.targets.slice(0, STREAMS):
 		var way: Vector3 = _actors[target].ground() - from
 		for i: int in STEPS:
-			var foot: Vector3 = from + way * (0.24 + 0.22 * i)
+			# So le hai bên đường chạy, để không thành hàng thẳng tắp.
+			var aside: float = 0.16 if (i + target) % 2 == 0 else -0.16
+			var foot: Vector3 = from + way * (0.24 + 0.22 * i) + way.cross(Vector3.UP).normalized() * aside
 			var size: float = layer.size * kind.knobs["scale"] * (0.6 + 0.2 * i)
 			var late: float = (layer.delay + layer.stagger * i) * unit_seconds
-			if layer.draw == "roll" or kind.signature == "blast":
+			if kind.signature == "blast":
+				# Lửa không cuộn thành khối mà bén dọc mặt đất.
+				_pool.place("flame", foot, foot + Vector3(0, 0.6, 0), size, kind, seconds, late)
+			elif layer.draw == "roll" or kind.signature in BURSTS:
 				_pool.blast(foot + Vector3(0, size * 0.3, 0), way, size * 1.5, kind, seconds, late)
 			else:
 				_pool.place(kind.signature, foot, foot + Vector3(0, 0.6, 0), size, kind, seconds, late)

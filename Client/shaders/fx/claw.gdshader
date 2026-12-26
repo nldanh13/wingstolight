@@ -14,10 +14,10 @@ void fragment() {
 		float back = smoothstep(0.35, 0.95, t) * 1.05;
 		// Bề rộng thuôn giữa đuôi và đầu đang chạy.
 		float part = clamp((along - back) / max(head - back, 0.01), 0.0, 1.0);
-		float wide = 0.15 * pow(sin(part * PI), 0.8) * (i == 0 ? 1.25 : 0.9) * step(back, along);
-		deep = max(deep, (wide - abs(q.y + q.x * q.x * 0.22 - 0.12 - own * 0.38)) * 5.0);
+		float wide = 0.085 * pow(sin(part * PI), 0.8) * (i == 0 ? 1.25 : 0.9) * step(back, along);
+		deep = max(deep, (wide - abs(q.y + q.x * q.x * 0.22 - 0.12 - own * 0.34)) * 7.0);
 	}
 	float body = cut(deep, 0.0) * color.a;
-	ALBEDO = matte(deep * 1.7 + 0.12, deep) * body;
+	ALBEDO = matte(deep * 1.35 + 0.1, deep) * body;
 	ALPHA = body;
 }

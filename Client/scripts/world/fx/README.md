@@ -40,7 +40,7 @@ Sửa tay tệp json hoặc shader khi phòng đang mở thì phòng tự nạp 
 
 | Khóa | Ý nghĩa |
 |---|---|
-| `draw` | Tên hình, hoặc `signature`, `mark`, hoặc hạt: `gather`, `dust`, `rise`, `bolt` (đạn bay), `march` và `roll` (chạy trên đất từ chân người đánh tới mục tiêu: hình riêng của nguyên tố, hoặc cục bụi). `breath` là mỗi mục tiêu một luồng, `roar` là một luồng rộng |
+| `draw` | Tên hình, hoặc `signature`, `mark`, hoặc hạt: `gather`, `dust`, `rise`, `bolt` (đạn bay), `march` và `roll` (chạy trên đất từ chân người đánh tới mục tiêu: hình riêng của nguyên tố, hoặc cục bụi; lửa luôn dùng `flame`). `breath` là mỗi mục tiêu một luồng, `roar` là một luồng rộng |
 | `at` | `caster`, `target` (mục tiêu chính), `each` (từng mục tiêu), `middle` (giữa các mục tiêu), `mouth` (miệng người ra đòn, đi theo đầu) |
 | `size` | Bán kính hoặc nửa chiều cao, mét, tự co giãn theo vóc đơn vị. Có `reach` thì cộng thêm khoảng cách tới mục tiêu xa nhất |
 | `seconds`, `delay`, `stagger` | Bội số của lúc lấy đà (`charge`) hoặc của 0,4 giây (`hit`); `stagger` là độ trễ thêm cho mỗi mục tiêu kế tiếp |
