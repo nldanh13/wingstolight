@@ -56,6 +56,12 @@
 - Đòn đánh có lấy đà, chạm đúng lúc trúng rồi thu về. Trúng đòn thì giật lùi. Bàn chân đứng yên trên đất.
 - Hình và màu giữ nguyên, số lần vẽ không tăng. Bật giảm chuyển động thì đứng yên. Chưa thử trên điện thoại thật.
 
+## 27/12/2026 · Mỗi loài rồng một nét riêng, bóng mềm dưới chân đủ 30 loài
+
+- Theo góp ý của Duy Anh: bóng mềm nằm sát đất dưới chân cả 30 loài, trước đây chỉ 6 loài chạy thử có. Cỡ bóng theo khoảng bàn chân từng loài, đậm nhạt như nhau, rồng nhún thì bóng vẫn nằm yên trên đất.
+- 20 loài chung khung thân có thế đầu và cỡ sừng, mào, tai, cánh, chót đuôi riêng (`dragon_bearing.gd`): Rồng Sét ngẩng cao, Hắc Xà rình thấp, rồng 025 nghiêng đầu. Chỉ kéo giãn phần có sẵn trên lưới, không gắn thêm vật.
+- Mỗi rồng thêm một lượt vẽ khi nhìn gần. Chưa đo trên điện thoại thật.
+
 ## 27/12/2026 · Da rồng liền màu, hết mảng tam giác
 
 - Da rồng ghép từ hàng trăm mảnh ảnh, hai mảnh cạnh nhau hay lệch màu nên nhìn gần thấy mảng tam giác và đường ráp. Công cụ mới (`tools/art/heal_seams.py`) bù màu thật êm cho hai bên khớp nhau ở 29 loài. DRG_001 có ảnh màu vẽ riêng nên không cần.
