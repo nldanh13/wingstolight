@@ -22,6 +22,8 @@ class Unlock extends RefCounted:
 	var icon: String
 	var target: String
 	var text: String
+	## Màn PvE vừa mở, null với thứ khác.
+	var stage: PveCatalog.Stage
 
 	func _init(picture: String, line: String, id: String = "") -> void:
 		icon = picture
@@ -76,6 +78,7 @@ static func unlocks(level: int, state: IslandState) -> Array[Unlock]:
 	for stage: PveCatalog.Stage in PveCatalog.p1().stages:
 		if maxi(stage.unlock_hq, TodoRules.PVE_HQ) == level:
 			out.append(Unlock.new("pve", I18n.t("ui.progress.u.pve", {"name": stage.title()})))
+			out[-1].stage = stage
 	for id: String in DOORS:
 		if DOORS[id] == level and (id != "world" or state.world.enabled):
 			var bar: String = "main" if id == "pve" or id == "world" else "side"
