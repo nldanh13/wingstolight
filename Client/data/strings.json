@@ -7511,13 +7511,13 @@
   "Chờ việc đang tạm dừng",
   "Waits for the paused work"
  ],
- "ui.queue.all_free": [
-  "Mọi thợ đang rảnh.",
-  "Every builder is free."
- ],
  "ui.queue.empty": [
   "Khi hết thợ, chọn công trình để nâng hoặc xây mới rồi bấm Xếp hàng. Thợ xong việc sẽ tự làm tiếp, kể cả lúc bạn vắng mặt.",
   "When every builder is busy, pick an upgrade or a new building and tap Queue. Builders carry on by themselves, even while you are away."
+ ],
+ "ui.queue.free": [
+  "Thợ rảnh",
+  "Free builder"
  ],
  "ui.queue.held": [
   "Tài nguyên đã giữ sẵn. Bỏ khỏi hàng thì nhận lại đủ, kể cả các cấp sau của công trình đó.",
@@ -7526,6 +7526,10 @@
  "ui.queue.hud": [
   "chờ {n}",
   "{n} queued"
+ ],
+ "ui.queue.open": [
+  "Chỗ trống",
+  "Open place"
  ],
  "ui.queue.places": [
   "Hàng chờ {a}/{b} · thợ rảnh tự làm tiếp",

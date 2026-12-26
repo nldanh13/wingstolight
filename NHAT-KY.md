@@ -17,6 +17,7 @@
 
 - Mỗi trận cũ hiện mặt kẻ địch chính, dấu thắng thua ở góc hình và đội rồng đã đánh.
 - Mỗi câu hỏi thường gặp có hình riêng, cả ở danh sách lẫn câu trả lời.
+- Hàng chờ xây hiện từng thợ rảnh kèm nút Xây và từng chỗ chờ còn trống, thay cho khoảng trống lớn.
 
 ## 27/12/2026 · Hành trình đảo có mặt từng nhân vật
 
