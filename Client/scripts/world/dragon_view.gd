@@ -417,6 +417,15 @@ func is_playful() -> bool:
 	return not held and mood == MoodRules.Mood.FREE and roaming and _model.rest.begins_with("idle")
 
 
+## Đã nằm xuống ngủ, không phải đang trên đường về chỗ ngủ.
+func is_asleep() -> bool:
+	return not held and mood == MoodRules.Mood.ASLEEP and _model.rest.begins_with("sleep") and not _is_walking()
+
+
+func is_at_work() -> bool:
+	return not held and mood == MoodRules.Mood.WORKING and _model.rest == &"work" and not _is_walking()
+
+
 ## Người chơi đang chọn trò: đứng lại chờ chừng [param seconds] giây.
 func attend(seconds: float) -> void:
 	if not is_playful():

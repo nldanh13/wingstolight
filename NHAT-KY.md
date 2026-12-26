@@ -133,6 +133,12 @@
 - Bảy núm chỉnh mới cho mỗi nguyên tố nằm trong `Client/data/battle_fx.json`, không phải sửa code. Bảng "muốn đổi gì thì sửa ở đâu" nằm trong `Client/scripts/world/fx/README.md`.
 - Hồi máu, khiên, dải chuyền máu, tia sét, chớp trúng đòn, lốc xoáy và vệt dưới đất cũng chuyển sang mảng phẳng cạnh gọn. Hồi máu không còn cột trắng che kín rồng.
 
+## 27/12/2026 · Khều rồng ngủ, cổ vũ rồng đang làm
+
+- Chạm con đang ngủ thì có nút Khều: lần đầu nó ngáp, lần hai quay đi dỗi, lần ba phì một hơi theo hệ, rồi lại ngủ tiếp. Chờ hơn 12 giây thì nó quên.
+- Chạm con đang làm việc thì có nút Cổ vũ: nó nhảy mừng rồi làm hăng hơn vài giây. Chỉ là hình ảnh, tốc độ sản xuất không đổi.
+- Mã ở `dragon_pranks.gd`, `dragon_menu.gd`, `dragon_view.gd`, bài kiểm ở `test_dragon_menu.gd`.
+
 ## 26/12/2026 · Ném bóng cho rồng nhặt
 
 - Thêm nút Ném bóng trên đầu con rồng vừa chạm. Bóng bay vòng cung rồi nảy hai cái, rồng dõi theo, chạy tới cúi ngậm, mang về chỗ cũ, nhả ra và mừng.
