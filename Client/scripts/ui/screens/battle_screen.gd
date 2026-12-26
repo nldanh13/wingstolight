@@ -121,7 +121,7 @@ func _start() -> void:
 	if not Settings.reduced_motion:
 		_delay = OPENING_SECONDS
 		_arena.open(OPENING_SECONDS)
-	AudioManager.play_battle()
+	AudioManager.play_battle(_replay.stage != null and _replay.stage.main_enemy().boss)
 	AudioManager.play(AudioManager.Cue.BATTLE_START)
 	set_process(true)
 
