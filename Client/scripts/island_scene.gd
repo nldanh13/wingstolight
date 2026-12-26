@@ -194,6 +194,7 @@ func _ready() -> void:
 	add_child(_near)
 	_pranks = DragonPranks.new(_camera, _terrain, _paths, _dragons, _edge, _near)
 	_objects.add_child(_pranks)
+	_pranks.caress = _people.pet_now
 	_call = HerdCall.new(_paths, _dragons)
 	_objects.add_child(_call)
 	_menu = DragonMenu.new(_camera, _pranks, _card)

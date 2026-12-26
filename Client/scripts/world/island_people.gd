@@ -146,13 +146,51 @@ func _visit_dragon() -> bool:
 			best = dragon
 	if best == null:
 		return false
-	var side: Vector3 = (leader.position - best.position).normalized()
+	var spot: Vector3 = _beside(best)
+	if spot == Vector3.INF:
+		return false
+	leader.travel(spot, _pet.bind(best.dragon_id))
+	return true
+
+
+## Chỗ đứng vừa tầm tay cạnh con rồng mà thủ lĩnh đi tới được, INF khi bị quây kín.
+func _beside(dragon: DragonView) -> Vector3:
+	var side: Vector3 = (leader.position - dragon.position).normalized()
+	if side.is_zero_approx():
+		side = Vector3.RIGHT
 	for turn: float in [0.0, PI / 2, -PI / 2, PI]:
-		var spot: Vector3 = best.position + side.rotated(Vector3.UP, turn) * best.arm_length()
+		var spot: Vector3 = dragon.position + side.rotated(Vector3.UP, turn) * dragon.arm_length()
 		if _paths.is_free(IslandPaths.cell_of(spot)) and not _paths.route(leader.position, spot).is_empty():
-			leader.travel(spot, _pet.bind(best.dragon_id))
-			return true
-	return false
+			return spot
+	return Vector3.INF
+
+
+## Người chơi bảo vuốt con này: thủ lĩnh bỏ việc đang làm mà tới. Tay chạm vào thì gọi [param then].
+## Trả về false khi không tới được.
+func pet_now(dragon: DragonView, then: Callable) -> bool:
+	if leader == null or Settings.reduced_motion or leader.position.distance_to(dragon.position) > PET_REACH:
+		return false
+	var spot: Vector3 = _beside(dragon)
+	if spot == Vector3.INF:
+		return false
+	_rest.stop()
+	leader.travel(spot, _pet_asked.bind(dragon.dragon_id, then), true)
+	return true
+
+
+func _pet_asked(id: String, then: Callable) -> void:
+	_wait()
+	var dragon: DragonView = _dragons.get(id)
+	if dragon == null or dragon.held or leader.position.distance_to(dragon.position) > dragon.arm_length() * 1.6:
+		return
+	_next_pet = Time.get_ticks_msec() + int(pet_gap * 1000)
+	leader.model.rest = &"idle"
+	leader.look_at_point(dragon.position)
+	leader.model.play(&"pet")
+	# Con đang ngủ hay đang làm thì để yên, chỉ xoa nhẹ.
+	if dragon.is_playful():
+		dragon.be_petted(leader.position)
+	then.call()
 
 
 func _pet(id: String) -> void:

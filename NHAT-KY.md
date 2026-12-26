@@ -133,6 +133,11 @@
 - Bảy núm chỉnh mới cho mỗi nguyên tố nằm trong `Client/data/battle_fx.json`, không phải sửa code. Bảng "muốn đổi gì thì sửa ở đâu" nằm trong `Client/scripts/world/fx/README.md`.
 - Hồi máu, khiên, dải chuyền máu, tia sét, chớp trúng đòn, lốc xoáy và vệt dưới đất cũng chuyển sang mảng phẳng cạnh gọn. Hồi máu không còn cột trắng che kín rồng.
 
+## 27/12/2026 · Thủ lĩnh tới vuốt rồng tận tay
+
+- Bấm Vuốt ve thì thủ lĩnh đang ở trong 16 m chạy tới cạnh con rồng, xoa đầu nó, rồng đứng chờ rồi quay lại mừng. Rồng đang ngủ thì được xoa mà không tỉnh.
+- Thủ lĩnh ở xa hoặc không có đường tới thì như cũ, chỉ có tim bay lên. Mã ở `island_people.gd` (`pet_now`), bài kiểm ở `test_dragon_menu.gd`.
+
 ## 27/12/2026 · Chạm bãi cỏ gọi rồng lại
 
 - Khi không mở thẻ nào, chạm bãi cỏ trống thì có vòng sáng lan ra, tối đa ba con rồng rảnh trong 10 m chạy tới đứng quanh chỗ đó rồi mừng. Chạm chỗ khác giữa chừng thì chúng đổi hướng theo.

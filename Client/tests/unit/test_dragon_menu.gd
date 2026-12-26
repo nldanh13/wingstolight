@@ -170,3 +170,34 @@ func test_a_sleeping_dragon_can_be_poked_and_a_working_one_cheered() -> void:
 	equal(PackedStringArray(one._clips.get_queue()), PackedStringArray(["work"]), "and goes on working")
 	scene.host.free()
 	Settings.reduced_motion = before
+
+
+func test_the_leader_comes_to_stroke_the_dragon() -> void:
+	var before := Settings.reduced_motion
+	Settings.reduced_motion = false
+	var scene := PranksTest.Scene.new()
+	var one := scene.add("DRG_006", Vector3.ZERO)
+	var people := IslandPeople.new(scene.paths, scene.herd)
+	scene.host.add_child(people)
+	people.leader = PersonView.new(PersonModel.Look.LEADER_F, scene.paths, one.position + Vector3(5, 0, 0))
+	people.add_child(people.leader)
+	scene.pranks.caress = people.pet_now
+	scene.pranks.ask(one, "stroke")
+	check(people.leader.is_walking(), "the leader sets off")
+	check(not one._is_walking() and one._rest.time_left > 3.0, "the dragon waits")
+	people.leader._walk.custom_step(20.0)
+	check(people.leader.position.distance_to(one.position) < one.arm_length() * 1.2, "stands within reach")
+	equal(people.leader.model.find_child("Clips", true, false).current_animation, "pet", "strokes")
+	equal(one._clips.current_animation, "happy", "the dragon enjoys it")
+	# Con ngủ thì được xoa nhẹ mà không tỉnh.
+	one.mood = MoodRules.Mood.ASLEEP
+	one.model().rest = &"sleep"
+	one.model().play(&"sleep")
+	scene.pranks.ask(one, "stroke")
+	if people.leader.is_walking():
+		people.leader._walk.custom_step(20.0)
+	equal(one._clips.current_animation, "sleep", "sleeps on")
+	people.leader.position = one.position + Vector3(40, 0, 0)
+	check(not people.pet_now(one, func() -> void: pass), "too far away: only hearts")
+	scene.host.free()
+	Settings.reduced_motion = before

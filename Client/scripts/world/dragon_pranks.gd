@@ -17,6 +17,7 @@ const RACE_FROM: float = 6.0
 const RACE_LAG: float = 0.3
 const RACE_PACE: float = 0.92
 const LINGER: float = 7.0
+const WAIT_FOR_HAND: float = 6.0
 ## Khều tiếp trong chừng này mili giây thì nó còn nhớ mà cáu.
 const PATIENCE: int = 12000
 ## Được cổ vũ thì làm nhanh tay hơn, trong mấy giây.
@@ -51,6 +52,8 @@ var _clock: Timer = Timer.new()
 var _random: RandomNumberGenerator = RandomNumberGenerator.new()
 ## Trò đang diễn; mỗi lúc chỉ một trò.
 var _play: Prank
+## Nhờ thủ lĩnh tới vuốt: func(view: DragonView, then: Callable) -> bool.
+var caress: Callable
 ## Mã rồng → số lần vừa bị khều và lúc khều gần nhất.
 var _nudged: Dictionary[String, Vector2i] = {}
 
@@ -303,9 +306,17 @@ func _stroke(view: DragonView) -> void:
 	_sounds.play_prank("stroke", view)
 	if Settings.reduced_motion:
 		return
-	PrankFx.burst(self, PrankFx.Kind.HEART, view.position + Vector3.UP * view.model().height * 0.7, 1.0, 9, 0.7)
+	_love(view)
+	# Thủ lĩnh ở gần thì tới vuốt tận tay; rồng đứng chờ.
+	if caress.is_valid() and caress.call(view, _love.bind(view)):
+		view.attend(WAIT_FOR_HAND)
+		return
 	if view.is_playful():
 		view.gesture_at(deg_to_rad(DragonView.REST_YAW), &"happy" if _random.randf() < 0.6 else &"stretch")
+
+
+func _love(view: DragonView) -> void:
+	PrankFx.burst(self, PrankFx.Kind.HEART, view.position + Vector3.UP * view.model().height * 0.7, 1.0, 9, 0.7)
 
 
 ## Khều con đang ngủ: lần đầu ngáp, lần hai quay đi dỗi, lần ba phì một hơi. Lần nào xong cũng ngủ tiếp.
