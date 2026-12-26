@@ -94,6 +94,21 @@ func _late_retry(uid: String) -> void:
 		return
 	_check(Session.state.account.uid == uid and _receipts.size() == 1, "deferred retry restores the same island once")
 
+	# Hộp mất mạng vẫn mở khi Main thử ngầm. Người chơi bấm Thử lại trước lần hẹn kế tiếp.
+	Session._socket.close()
+	Session._retry.stop()
+	Session._set_link(Session.Link.BLOCKED, "DISCONNECTED")
+	Session.retry_now()
+	Session._socket._fail("SERVER_BUSY")
+	if not _check(not Session._retry.is_stopped(), "busy server schedules a retry"):
+		return
+	Session.retry_now()
+	if not _check(Session._retry.is_stopped(), "manual retry cancels the previous timer"):
+		return
+	if not await _online():
+		return
+	_check(Session.state.account.uid == uid and _receipts.size() == 1, "manual retry restores the same island")
+
 	# Lệnh đang chờ khi kênh đóng. Lỗi lưu của máy chủ đến sau tín hiệu mất mạng.
 	if not _check(Session.send("leader.create", "", "template=f&name=Mộc Lan"), "second request sent"):
 		return
