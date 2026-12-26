@@ -60,6 +60,12 @@
 - Đòn đánh có lấy đà, chạm đúng lúc trúng rồi thu về. Trúng đòn thì giật lùi. Bàn chân đứng yên trên đất.
 - Hình và màu giữ nguyên, số lần vẽ không tăng. Bật giảm chuyển động thì đứng yên. Chưa thử trên điện thoại thật.
 
+## 27/12/2026 · Mỗi loài rồng một nét riêng, bóng mềm dưới chân đủ 30 loài
+
+- Theo góp ý của Duy Anh: bóng mềm nằm sát đất dưới chân cả 30 loài, trước đây chỉ 6 loài chạy thử có. Cỡ bóng theo khoảng bàn chân từng loài, đậm nhạt như nhau, rồng nhún thì bóng vẫn nằm yên trên đất.
+- 20 loài chung khung thân có thế đầu và cỡ sừng, mào, tai, cánh, chót đuôi riêng (`dragon_bearing.gd`): Rồng Sét ngẩng cao, Hắc Xà rình thấp, rồng 025 nghiêng đầu. Chỉ kéo giãn phần có sẵn trên lưới, không gắn thêm vật.
+- Mỗi rồng thêm một lượt vẽ khi nhìn gần. Chưa đo trên điện thoại thật.
+
 ## 27/12/2026 · Da rồng liền màu, hết mảng tam giác
 
 - Da rồng ghép từ hàng trăm mảnh ảnh, hai mảnh cạnh nhau hay lệch màu nên nhìn gần thấy mảng tam giác và đường ráp. Công cụ mới (`tools/art/heal_seams.py`) bù màu thật êm cho hai bên khớp nhau ở 29 loài. DRG_001 có ảnh màu vẽ riêng nên không cần.
@@ -132,6 +138,12 @@
 - Bấm đúp `EFFECTS.bat` để mở: chọn rồng, chọn chiêu, kéo thanh chỉnh màu, cỡ, độ bung, tốc độ, viền và thấy ngay, bấm Lưu là vào game. Xem chậm được tới 0,1×.
 - Bảy núm chỉnh mới cho mỗi nguyên tố nằm trong `Client/data/battle_fx.json`, không phải sửa code. Bảng "muốn đổi gì thì sửa ở đâu" nằm trong `Client/scripts/world/fx/README.md`.
 - Hồi máu, khiên, dải chuyền máu, tia sét, chớp trúng đòn, lốc xoáy và vệt dưới đất cũng chuyển sang mảng phẳng cạnh gọn. Hồi máu không còn cột trắng che kín rồng.
+
+## 27/12/2026 · Khều rồng ngủ, cổ vũ rồng đang làm
+
+- Chạm con đang ngủ thì có nút Khều: lần đầu nó ngáp, lần hai quay đi dỗi, lần ba phì một hơi theo hệ, rồi lại ngủ tiếp. Chờ hơn 12 giây thì nó quên.
+- Chạm con đang làm việc thì có nút Cổ vũ: nó nhảy mừng rồi làm hăng hơn vài giây. Chỉ là hình ảnh, tốc độ sản xuất không đổi.
+- Mã ở `dragon_pranks.gd`, `dragon_menu.gd`, `dragon_view.gd`, bài kiểm ở `test_dragon_menu.gd`.
 
 ## 26/12/2026 · Ném bóng cho rồng nhặt
 

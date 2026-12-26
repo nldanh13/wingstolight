@@ -3347,9 +3347,17 @@
   "Tắm biển",
   "Swim"
  ],
+ "ui.dplay.cheer_on": [
+  "Cổ vũ",
+  "Cheer"
+ ],
  "ui.dplay.fetch": [
   "Ném bóng",
   "Fetch"
+ ],
+ "ui.dplay.nudge": [
+  "Khều",
+  "Poke"
  ],
  "ui.dplay.show_off": [
   "Trổ tài",
