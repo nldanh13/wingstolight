@@ -13,6 +13,11 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 27/12/2026 · Hồ sơ thủ lĩnh gọn trong một màn
+
+- Rồng đại diện có thẻ riêng kèm chân dung. Nhà chính, số rồng, Sách rồng và ngày chơi thành bốn ô có hình; chạm ô Nhà chính để mở Tiến trình.
+- Ở Bố cục đảo, ô còn khóa có hình ổ khóa và ô trống có dấu cộng, thay cho khung xanh trơn.
+
 ## 27/12/2026 · Tiến trình cho thấy đường phía trước
 
 - Màn Tiến trình có cảnh Nhà chính trên đảo. Những gì sắp mở là thẻ có hình: màn PvE hiện mặt kẻ địch, công trình hiện đúng công trình.

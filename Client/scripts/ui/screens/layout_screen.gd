@@ -34,7 +34,13 @@ func _render(state: IslandState) -> void:
 func _card(slot: int, state: IslandState, waiting: bool) -> Control:
 	var plan: LayoutRules.Plan = LayoutRules.plan(slot, state)
 	var line: HBoxContainer = UiKit.row(14)
-	line.add_child(LayoutMap.new(plan, state, MAP_SIDE))
+	var map: LayoutMap = LayoutMap.new(plan, state, MAP_SIDE)
+	line.add_child(map)
+	if plan == null:
+		# Mảnh đất trống nói ngay là còn khóa hay đang chờ lưu.
+		var mark: Glyph = Glyph.new("plus", Palette.MOSS, 56) if LayoutRules.is_unlocked(slot, state) else Glyph.new("lock", Palette.WOOD, 56)
+		map.add_child(mark)
+		mark.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	var info: VBoxContainer = UiKit.column(8)
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	info.alignment = BoxContainer.ALIGNMENT_CENTER
