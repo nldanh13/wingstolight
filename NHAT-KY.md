@@ -13,6 +13,20 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 27/12/2026 · Phối lại màu cả 30 loài rồng
+
+- Theo ảnh mẫu Duy Anh gửi: mặt sáng và ấm, lưng sẫm hơn cùng tông, bụng kem, má hồng. Rồng Sét, Núi Lửa, Hắc Xà và Vực Sâu không có má hồng.
+- Màu cũ gắt vì nắng trên đảo làm da sáng gấp rưỡi ảnh gốc. Bảng màu mới ghi màu muốn thấy trên đảo, công cụ tự bù phần nắng (`tools/art/blend_colors.py`).
+- Chỉ ảnh màu thay đổi. Hình, xương và chuyển động giữ nguyên.
+
+## 26/12/2026 · Màn chuẩn bị trận có bãi biển, thẻ ải thấy trọn phần thưởng
+
+- Màn chuẩn bị trận: sân là bãi biển cùng màu với vùng sắp đánh (`BeachBox`), ô đội mình viền xanh, ô địch viền đỏ như trên sân đấu. Chân dung rồng có viền trắng bo góc. Nút Bắt đầu trận luôn ở góc phải.
+- Thẻ ải trên bản đồ PvE: cả 20 ải thấy đủ phần thưởng ở cỡ chữ thường, trước đây hầu hết bị khuất. Gợi ý cấp nằm ngay dưới tên ải.
+- Lời giải thích khái niệm nằm trong thanh tiêu đề cửa sổ, không che nội dung và nút đóng.
+- Màn ấp và lai tạo: trứng nằm trong tổ giữa cảnh đảo (`EggNest`), thay cho biểu tượng trơ trên nền trống. Chân dung rồng ở mọi thẻ có viền trắng bo góc (`UiKit.sticker`).
+- Hồ sơ rồng chưa trưởng thành: ba chân dung tuổi lớn hơn, thẻ tổng quan bớt trống.
+
 ## 26/12/2026 · Rồng thở và bước bằng cả đùi, vai
 
 - Ngực và bụng phồng xẹp theo hơi thở, khớp với từng động tác: ngủ thở sâu, thủ thế nín hơi, hít căng ngực rồi mới phun. Là một phép đẩy da trong shader, không thêm khớp.
@@ -41,6 +55,18 @@
 - Chạm một con rồng thì trên đầu nó hiện các nút: Vuốt ve, Trổ tài (phà hơi theo hệ), Trêu bạn (chọc con khác hệ ở gần) và Tắm biển (chạy ra biển bơi rồi vào rũ khô). Thẻ nhanh ở dưới giữ nguyên.
 - Chỉ hiện trò con rồng làm được ngay lúc đó. Rồng đang ngủ, đang làm việc hoặc khi bật Giảm chuyển động thì còn Vuốt ve. Con rồng đứng lại chờ trong lúc bạn chọn.
 - Chỉ để vui, không đổi chỉ số và không gửi gì lên máy chủ. Mã ở `Client/scripts/ui/dragon_menu.gd`, bài kiểm ở `test_dragon_menu.gd`.
+
+## 26/12/2026 · Hiệu ứng chọc phá trên đảo cùng một chất với trong trận
+
+- Rồng phun nhau trên đảo giờ dùng đúng luồng hơi trong trận: hẹp ở miệng, dừng ở con bị trúng, mỗi hệ một dáng. Chỉnh màu trong `EFFECTS.bat` thì trên đảo đổi theo.
+- Khói, hơi nước, bụi và hơi thở là cục đất sét gọn cạnh có mặt sáng mặt tối, mòn dần rồi hết, không còn đám mờ (`Client/shaders/fx/puff.gdshader`).
+- Mã: `Client/scripts/world/prank_stream.gd`, `prank_fx.gd`. Chưa thử trên điện thoại thật.
+
+## 26/12/2026 · Phòng thử hiệu ứng
+
+- Bấm đúp `EFFECTS.bat` để mở: chọn rồng, chọn chiêu, kéo thanh chỉnh màu, cỡ, độ bung, tốc độ, viền và thấy ngay, bấm Lưu là vào game. Xem chậm được tới 0,1×.
+- Bảy núm chỉnh mới cho mỗi nguyên tố nằm trong `Client/data/battle_fx.json`, không phải sửa code. Bảng "muốn đổi gì thì sửa ở đâu" nằm trong `Client/scripts/world/fx/README.md`.
+- Hồi máu, khiên, dải chuyền máu, tia sét, chớp trúng đòn, lốc xoáy và vệt dưới đất cũng chuyển sang mảng phẳng cạnh gọn. Hồi máu không còn cột trắng che kín rồng.
 
 ## 26/12/2026 · Ném bóng cho rồng nhặt
 
@@ -112,6 +138,12 @@
 - Android coi đây là ứng dụng mới: gỡ bản cũ rồi chạy `play-android.mjs --new`. Đảo chơi thử trên máy tính giữ nguyên.
 - Trên máy tính, lần mở đầu tiên game tự chuyển cài đặt và lệnh chưa gửi sang thư mục mới.
 - Sau khi cập nhật phải dựng lại máy chủ: `dotnet build -c Release Backend/IslandServer`. Secret ký thử đổi thành `WINGS_TRIAL_KEYSTORE`.
+
+## 26/12/2026 · Lời báo và nút việc kế tiếp đọc được trọn
+
+- Thẻ quà và dòng báo ở mép trên thay phiên nhau, không còn đè lên nhau lúc nhận thưởng nhiệm vụ. Câu báo lỗi khi vừa chạm thì hiện ngay.
+- Nút việc kế tiếp trên đảo ghi trọn việc phải làm, dài thì xuống hai dòng. Bước thứ mấy của Hành trình xem trong màn Nhiệm vụ.
+- Máy khựng một nhịp đúng lúc chạm thì cú chạm vẫn được nhận. Trước đây game tưởng là nhấn giữ nên bỏ qua, có lúc làm phần hướng dẫn đứng lại.
 
 ## 26/12/2026 · Bản đồ quần đảo thoáng hơn
 

@@ -25,6 +25,9 @@ func test_only_offers_what_the_dragon_can_do_now() -> void:
 	one.mood = MoodRules.Mood.FREE
 	scene.pranks.start(other, one)
 	check(scene.pranks.offers(one).is_empty(), "busy in a prank")
+	scene.pranks._clock.stop()
+	scene.pranks._think()
+	check(not scene.pranks._clock.is_stopped(), "keeps thinking of pranks after this one")
 	scene.pranks._stop()
 	Settings.reduced_motion = true
 	equal(scene.pranks.offers(one), PackedStringArray(["stroke"]), "reduced motion")
