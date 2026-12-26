@@ -8,6 +8,7 @@ func test_every_island_effect_is_drawn_ahead() -> void:
 	var water: bool = false
 	var bits: int = 0
 	for make: Callable in FirstDraw.samples():
+		var before: int = Node.get_orphan_node_ids().size()
 		var node: Node3D = make.call()
 		check(node != null, "a sample builds nothing")
 		ice = ice or node is IceBlock
@@ -17,6 +18,7 @@ func test_every_island_effect_is_drawn_ahead() -> void:
 		elif node is MeshInstance3D and (node as MeshInstance3D).material_override is ShaderMaterial:
 			shaders.append(((node as MeshInstance3D).material_override as ShaderMaterial).shader)
 		node.free()
+		equal(Node.get_orphan_node_ids().size(), before, "%s left orphan nodes" % make.get_method())
 	equal(bits, PrankFx.LOOKS.size())
 	check(ice, "the ice block is not drawn ahead")
 	check(water, "the splash is not drawn ahead")
