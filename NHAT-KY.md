@@ -19,6 +19,10 @@
 - Khung hồ sơ và khung trận chừa chỗ cho dáng đuôi mới.
 - Cả 30 loài chớp mắt gọn hơn, không còn thoáng lộ hốc mắt tối.
 
+## 27/12/2026 · Hành trình đảo có mặt từng nhân vật
+
+- Mỗi chương hiện chân dung người kể chuyện của chương đó, và mỗi nhiệm vụ có hình của việc phải làm. Đã xong và còn khóa là dấu nhỏ ở góc hình.
+
 ## 27/12/2026 · Hồ sơ thủ lĩnh gọn trong một màn
 
 - Rồng đại diện có thẻ riêng kèm chân dung. Nhà chính, số rồng, Sách rồng và ngày chơi thành bốn ô có hình; chạm ô Nhà chính để mở Tiến trình.
