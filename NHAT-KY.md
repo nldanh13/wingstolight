@@ -13,6 +13,11 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 27/12/2026 · Lịch sử đấu và Câu hỏi thường gặp dễ lướt hơn
+
+- Mỗi trận cũ hiện mặt kẻ địch chính, dấu thắng thua ở góc hình và đội rồng đã đánh.
+- Mỗi câu hỏi thường gặp có hình riêng, cả ở danh sách lẫn câu trả lời.
+
 ## 27/12/2026 · Hành trình đảo có mặt từng nhân vật
 
 - Mỗi chương hiện chân dung người kể chuyện của chương đó, và mỗi nhiệm vụ có hình của việc phải làm. Đã xong và còn khóa là dấu nhỏ ở góc hình.
