@@ -15,26 +15,37 @@ func _render(state: IslandState) -> void:
 	var left: VBoxContainer = UiKit.column(10)
 	columns.add_child(UiKit.share(left, 50))
 	left.add_child(UiKit.section(I18n.t("ui.queue.working"), "%d/%d" % [state.busy_builders(), state.account.builders_owned]))
-	if not state.jobs.any(func(job: JobState) -> bool: return job.is_construction()):
-		left.add_child(UiKit.empty(UiKit.image(Art.hud("build"), 110), I18n.t("ui.queue.all_free")))
-	else:
-		var working: VBoxContainer = UiKit.column(8)
-		for job: JobState in state.jobs:
-			if job.is_construction():
-				working.add_child(_working(job, state))
-		left.add_child(keep_scroll("working", working))
+	var working: VBoxContainer = UiKit.column(8)
+	for job: JobState in state.jobs:
+		if job.is_construction():
+			working.add_child(_working(job, state))
+	# Mỗi thợ rảnh là một thẻ, để thấy còn việc giao được.
+	for i: int in state.free_builders():
+		var go: Button = UiKit.button(I18n.t("ui.hud.main.build"), Router.open.bind("build"))
+		working.add_child(_blank(UiKit.image(Art.hud("build"), 64), I18n.t("ui.queue.free"), go))
+	left.add_child(keep_scroll("working", working))
 	var right: VBoxContainer = UiKit.column(10)
 	columns.add_child(UiKit.share(right, 50))
 	right.add_child(UiKit.section(I18n.t("ui.queue.waiting"), "%d/%d" % [state.build_orders.size(), BuildRules.queue_capacity(state)]))
-	if state.build_orders.is_empty():
-		right.add_child(UiKit.empty(Glyph.new("clock", Palette.PLANK, 110), I18n.t("ui.queue.empty")))
-		return
 	var waiting: VBoxContainer = UiKit.column(8)
 	var starts: Array[int] = BuildRules.queue_starts(state, Session.server_now())
 	for i: int in state.build_orders.size():
 		waiting.add_child(_waiting(i, starts[i], state))
+	for i: int in BuildRules.queue_capacity(state) - state.build_orders.size():
+		waiting.add_child(_blank(Glyph.new("clock", Palette.PLANK, 64), I18n.t("ui.queue.open")))
+	waiting.add_child(UiKit.paragraph(I18n.t("ui.queue.empty" if state.build_orders.is_empty() else "ui.queue.held"), "SoftLabel", 200))
 	right.add_child(keep_scroll("waiting", waiting))
-	right.add_child(UiKit.paragraph(I18n.t("ui.queue.held"), "SoftLabel", 200))
+
+
+## Thẻ mờ cho một chỗ chưa có việc.
+static func _blank(art: Control, text: String, action: Button = null) -> Control:
+	var line: HBoxContainer = UiKit.row(12)
+	art.modulate.a = 0.6
+	line.add_child(art)
+	line.add_child(UiKit.paragraph(text, "SoftLabel", 100))
+	if action != null:
+		line.add_child(action)
+	return _card(line)
 
 
 func _working(job: JobState, state: IslandState) -> Control:
