@@ -149,6 +149,10 @@ func _layer(move: BattleReplay.Move, layer: FxLibrary.Layer, kind: FxLibrary.Sty
 
 
 ## Đợt chạy trên đất: từng nấc nổi lên nối nhau từ chân người đánh tới sát mục tiêu, càng xa càng lớn.
+## Các hình này chỉ đẹp khi ôm quanh một con (hố tối, cột sáng giống hồi máu), nên dọc đường thì thay bằng cú nổ của nguyên tố đó.
+const BURSTS: PackedStringArray = ["void", "pillar"]
+
+
 ## "march" là hình riêng của nguyên tố (đá trồi, băng mọc), "roll" là khối bụi khói cuộn.
 func _march(move: BattleReplay.Move, layer: FxLibrary.Layer, kind: FxLibrary.Style, seconds: float, unit_seconds: float) -> void:
 	var from: Vector3 = _actors[move.actor].ground()
@@ -163,7 +167,7 @@ func _march(move: BattleReplay.Move, layer: FxLibrary.Layer, kind: FxLibrary.Sty
 			if kind.signature == "blast":
 				# Lửa không cuộn thành khối mà bén dọc mặt đất.
 				_pool.place("flame", foot, foot + Vector3(0, 0.6, 0), size, kind, seconds, late)
-			elif layer.draw == "roll":
+			elif layer.draw == "roll" or kind.signature in BURSTS:
 				_pool.blast(foot + Vector3(0, size * 0.3, 0), way, size * 1.5, kind, seconds, late)
 			else:
 				_pool.place(kind.signature, foot, foot + Vector3(0, 0.6, 0), size, kind, seconds, late)
