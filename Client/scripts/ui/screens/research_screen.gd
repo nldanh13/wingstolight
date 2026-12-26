@@ -8,6 +8,25 @@ const STATES: Dictionary[ResearchRules.Status, String] = {
 	ResearchRules.Status.DONE: "ui.research.done", ResearchRules.Status.RUNNING: "ui.research.running", ResearchRules.Status.QUEUED: "ui.research.queued",
 	ResearchRules.Status.READY: "ui.research.ready", ResearchRules.Status.LATER: "ui.research.later",
 }
+## Hình theo tác dụng (nút chưa có tác dụng thì theo mã nút), dùng lại hình người chơi đã quen ở màn khác.
+const BRANCHES: Dictionary[String, String] = {"economy": "build", "dragon": "dragons", "combat": "pve", "exploration": "world"}
+const BUILDINGS: Dictionary[String, String] = {
+	"production_buffer": "BLD_008", "building_specialization": "BLD_005", "research_slots": ResearchCatalog.ACADEMY, "gather_speed": "BLD_006",
+	"hatch_slots": "BLD_003", "TEC_019": "BLD_012", "TEC_025": "BLD_008", "TEC_030": "BLD_013", "TEC_031": IslandState.HQ,
+	"TEC_035": "BLD_008", "TEC_039": "BLD_014", "TEC_043": "BLD_011", "TEC_048": "BLD_015",
+}
+const ITEMS: Dictionary[String, String] = {
+	"growth_speed": "ITM_087", "hatch_speed": "ITM_087", "evolution_queue_slots": "ITM_007", "potential_analysis": "ITM_006",
+	"dragon_attack": "ITM_014", "dragon_defense": "ITM_015", "expedition_cargo": "ITM_012",
+	"ruins_tier_2": "ITM_081", "ruins_tier_3": "ITM_083", "ruins_tier_4": "ITM_085",
+	"TEC_032": "ITM_012", "TEC_038": "ITM_014", "TEC_040": "ITM_012", "TEC_049": "ITM_012",
+}
+const SIGNS: Dictionary[String, Array] = {
+	"hunger_decay": ["food", Palette.HUNGER], "energy_recovery": ["bolt", Palette.ENERGY], "gene_analysis_level": ["helix", Palette.XP],
+	"advanced_gene_prediction": ["helix", Palette.XP], "complete_genome_analysis": ["helix", Palette.XP],
+	"element_resistance": ["shield", Palette.ENERGY], "resource_scan_range_tiles": ["search", Palette.WOOD], "expedition_travel_speed": ["fast", Palette.MOSS],
+	"TEC_029": ["shield", Palette.PLANK], "TEC_046": ["shield", Palette.XP],
+}
 
 var _tab: String = ResearchCatalog.BRANCHES[0]
 var _picked: String = ""
@@ -112,7 +131,7 @@ func _slot(slot: ResearchState.Slot, index: int, state: IslandState) -> Control:
 		content.add_child(free)
 		return UiKit.panel("ChipPanel", content)
 	var running: VBoxContainer = null
-	content.add_child(UiKit.clay("book" if not slot.tech_id.is_empty() else "clock", 40))
+	content.add_child(picture(ResearchCatalog.p2().tech(slot.tech_id), 48) if not slot.tech_id.is_empty() else UiKit.clay("clock", 40))
 	if not slot.tech_id.is_empty():
 		var bar: ProgressBar = UiKit.bar(0.0, " ")
 		var caption: Label = bar.get_child(0)
@@ -211,8 +230,13 @@ func _cell(tech: ResearchCatalog.Tech, state: IslandState) -> Control:
 	if status == ResearchRules.Status.READY:
 		note.add_theme_color_override("font_color", Contrast.ink(Palette.SUCCESS_TEXT))
 	var line: HBoxContainer = UiKit.row(8)
-	line.add_child(_mark(status))
-	line.add_child(UiKit.caption(ResearchRules.name_of(tech.id), UiKit.trimmed(note)))
+	line.add_child(_marked(tech, status))
+	var words: VBoxContainer = UiKit.column(0)
+	words.alignment = BoxContainer.ALIGNMENT_CENTER
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words.add_child(_two_lines(ResearchRules.name_of(tech.id), "NumberLabel"))
+	words.add_child(UiKit.trimmed(note))
+	line.add_child(words)
 	if status == ResearchRules.Status.LATER:
 		line.modulate = Color(1, 1, 1, 0.62)
 	var node: Button = UiKit.cell(line, _pick.bind(tech.id), tech.id == _picked, 8)
@@ -221,12 +245,42 @@ func _cell(tech: ResearchCatalog.Tech, state: IslandState) -> Control:
 	return node
 
 
-static func _mark(status: ResearchRules.Status) -> Glyph:
+## Hình của việc nghiên cứu này làm, để nhận ra không cần đọc tên. Tác dụng chưa có thì lấy hình của nhánh.
+static func picture(tech: ResearchCatalog.Tech, side: float) -> Control:
+	var stat: String = tech.effects[0].stat if not tech.effects.is_empty() else tech.id
+	if stat.ends_with("_production"):
+		return UiKit.image(Art.resource_icon(stat.trim_suffix("_production")) if tech.effects.size() == 1 else Art.building(IslandState.HQ), side)
+	if BUILDINGS.has(stat):
+		return UiKit.image(Art.building(BUILDINGS[stat]), side)
+	if ITEMS.has(stat):
+		return UiKit.item(Catalog.p1().item(ITEMS[stat]), side)
+	if SIGNS.has(stat):
+		return Glyph.new(SIGNS[stat][0], SIGNS[stat][1], side)
+	return UiKit.image(Art.hud(BRANCHES[tech.branch]), side)
+
+
+## Hình kèm dấu nhỏ ở góc: khóa, đang chạy hay đã xong. Sẵn sàng và sắp có thì chữ đã nói.
+static func _marked(tech: ResearchCatalog.Tech, status: ResearchRules.Status) -> Control:
+	var art: Control = picture(tech, 48)
+	art.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var mark: Glyph = null
 	match status:
-		ResearchRules.Status.DONE: return Glyph.new("check", Palette.MOSS, 34)
-		ResearchRules.Status.RUNNING, ResearchRules.Status.QUEUED: return Glyph.new("clock", Palette.ENERGY, 34)
-		ResearchRules.Status.READY: return Glyph.new("book", Palette.MOSS, 34)
-	return Glyph.new("lock", Palette.PLANK, 34)
+		ResearchRules.Status.DONE: mark = Glyph.new("check", Palette.MOSS, 26)
+		ResearchRules.Status.RUNNING, ResearchRules.Status.QUEUED: mark = Glyph.new("clock", Palette.ENERGY, 26)
+		ResearchRules.Status.READY, ResearchRules.Status.LATER: return art
+		_: mark = Glyph.new("lock", Palette.WOOD, 26)
+	var plate: Panel = Panel.new()
+	var box: StyleBoxFlat = StyleBoxFlat.new()
+	box.bg_color = Palette.PANEL
+	box.set_corner_radius_all(16)
+	plate.add_theme_stylebox_override("panel", box)
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mark.add_child(plate)
+	plate.show_behind_parent = true
+	plate.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	art.add_child(mark)
+	mark.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	return art
 
 
 # ── Chi tiết ────────────────────────────────────────────────────────────────
@@ -237,6 +291,8 @@ func _detail(side: VBoxContainer, state: IslandState, tech: ResearchCatalog.Tech
 	var title: Label = UiKit.paragraph(ResearchRules.name_of(tech.id), "HeadingLabel")
 	var level_text: String = I18n.t("ui.research.level", {"a": str(state.research.level_of(tech.id)), "b": str(tech.levels.size())})
 	var head: HBoxContainer = UiKit.row()
+	if not Settings.is_large_text():
+		head.add_child(picture(tech, 56))
 	head.add_child(title)
 	head.add_child(UiKit.label(level_text, "SoftLabel"))
 	info.add_child(head)
