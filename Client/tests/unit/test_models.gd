@@ -180,19 +180,23 @@ func test_wings_horns_and_tail_fire_grow_with_age() -> void:
 			model.free()
 
 
-## Hình tạm của hai bậc đầu: rồng nào cũng có đủ hai nhánh, đủ xương để gắn, thân không đổi cỡ.
-func test_every_evolution_has_a_look() -> void:
+## Hình tiến hóa lớn lên từ chính con rồng: không gắn thêm vật, sừng lớn dần theo bậc, hai nhánh khác màu, thân không đổi cỡ.
+func test_every_evolution_grows_from_the_dragon_itself() -> void:
+	var reached: Dictionary[String, float] = {}
 	for node: Catalog.Evolution in Catalog.p1().evolutions:
 		var plain: DragonModel = DragonModel.new(node.species_id)
 		var evolved: DragonModel = DragonModel.new(node.species_id, DragonState.Age.ADULT, node.id)
+		var usual: Skeleton3D = plain.find_child("Skeleton", true, false)
 		var skeleton: Skeleton3D = evolved.find_child("Skeleton", true, false)
-		var worn: MeshInstance3D = skeleton.get_node("Evolved")
-		var held: Dictionary[int, bool] = {}
-		for bone: int in worn.mesh.surface_get_arrays(0)[Mesh.ARRAY_BONES] as PackedInt32Array:
-			held[bone] = true
-		check(held.has(skeleton.find_bone("head")), node.id + " wears nothing on its head")
-		held.erase(0)
-		equal(held.size(), 1 + node.tier, node.id)
+		equal(skeleton.find_children("*", "MeshInstance3D", true, false).size(), usual.find_children("*", "MeshInstance3D", true, false).size(), node.id + " wears nothing extra")
+		var horns: int = skeleton.find_bone("horns")
+		var line: String = node.species_id + node.branch
+		var tall: float = skeleton.get_bone_pose_scale(horns).y
+		check(tall > (reached[line] if reached.has(line) else usual.get_bone_pose_scale(horns).y), node.id + " horns grow with the tier")
+		reached[line] = tall
+		var skin: ShaderMaterial = (skeleton.get_node("Body") as MeshInstance3D).material_override
+		check(skin.get_shader_parameter(&"evolved_turn") as float > 0.0, node.id + " changes colour")
+		check((usual.get_node("Body") as MeshInstance3D).material_override != skin, node.id + " leaves the plain skin alone")
 		equal(evolved.height, plain.height, "size stays")
 		plain.free()
 		evolved.free()
@@ -630,6 +634,18 @@ func test_portraits_keep_ears_whiskers_and_crown() -> void:
 				var bounds := _projected_bounds(model, host._camera, true)
 				check(bounds.has_area() and frame.encloses(bounds), "%s cropped at age %d, long horns %s: %s" % [id, age, long_horns, bounds])
 				model.free()
+	for node: Catalog.Evolution in Catalog.p1().evolutions:
+		for long_horns: bool in [false, true]:
+			var genes: Dictionary[String, String] = {}
+			if long_horns:
+				genes["horn"] = "variant"
+			var model := DragonModel.new(node.species_id, DragonState.Age.ADULT, node.id, genes)
+			model.still = true
+			host._shot.add_child(model)
+			host._frame(model)
+			var bounds := _projected_bounds(model, host._camera, true)
+			check(bounds.has_area() and frame.encloses(bounds), "%s %s tier %d cropped, long horns %s: %s" % [node.species_id, node.branch, node.tier, long_horns, bounds])
+			model.free()
 	host.free()
 
 
@@ -1104,8 +1120,11 @@ func test_evolved_dragon_keeps_its_tint_with_genes() -> void:
 	var node: Catalog.Evolution = Catalog.p1().evolutions[0]
 	var evolved: DragonModel = DragonModel.new(node.species_id, DragonState.Age.ADULT, node.id)
 	var both: DragonModel = DragonModel.new(node.species_id, DragonState.Age.ADULT, node.id, {"base_color": "palette_b"})
-	var tint: Color = ((evolved.find_child("Body", true, false) as MeshInstance3D).material_override as StandardMaterial3D).albedo_color
-	equal(((both.find_child("Body", true, false) as MeshInstance3D).material_override as ShaderMaterial).get_shader_parameter(&"tint"), tint, "tint")
+	var skin: ShaderMaterial = (evolved.find_child("Body", true, false) as MeshInstance3D).material_override
+	var mixed: ShaderMaterial = (both.find_child("Body", true, false) as MeshInstance3D).material_override
+	check(mixed != skin, "own colours")
+	for knob: StringName in [&"evolved_pole", &"evolved_turn", &"evolved_rich", &"evolved_light", &"rim_strength"]:
+		equal(mixed.get_shader_parameter(knob), skin.get_shader_parameter(knob), knob)
 	evolved.free()
 	both.free()
 
@@ -1386,40 +1405,6 @@ func test_farewell_keeps_feet_and_shadows_on_the_beach() -> void:
 				check(shadow == null or not shadow.visible, id + " ground shadow must not fly")
 			scene.free()
 	Settings.reduced_motion = previous
-
-
-func test_old_forms_spend_less_on_ground_shadows_at_low_quality() -> void:
-	var previous := Settings.quality
-	Settings.quality = PaceKeeper.LOW
-	var plain := DragonModel.new("DRG_001")
-	var form := EvolutionRules.branches("DRG_001")[0].id
-	var dressed := DragonModel.new("DRG_001", DragonState.Age.ADULT, form)
-	Settings.add_child(plain)
-	Settings.add_child(dressed)
-	var normal := plain.find_child("Contact", true, false) as MeshInstance3D
-	var shadow := dressed.find_child("Contact", true, false) as MeshInstance3D
-	check(dressed.find_child("Evolved", true, false) != null, "The ornament uses its own draw")
-	equal(shadow.mesh, normal.mesh, "Base and evolved share geometry")
-	check(normal.visibility_range_end > IslandCamera.START_DISTANCE, "Base shadow at normal zoom")
-	check(shadow.visibility_range_end <= IslandCamera.NEAR_DISTANCE, "Cull extra draw at island zoom")
-	var short := shadow.material_override as ShaderMaterial
-	check(short != null and normal.material_override == null, "Short fade only on the evolved instance")
-	if short != null:
-		var fade: Vector2 = short.get_shader_parameter("fade_range")
-		check(fade.x > 16.0 and fade.x < fade.y, "Close views retain contact")
-		check(fade.y <= shadow.visibility_range_end - shadow.visibility_range_end_margin, "Fade before culling")
-	Settings.quality = PaceKeeper.MEDIUM
-	Settings.changed.emit()
-	equal(shadow.visibility_range_end, normal.visibility_range_end, "Restore distance")
-	check(shadow.material_override == null, "Restore shared material")
-	Settings.quality = PaceKeeper.LOW
-	Settings.changed.emit()
-	check(shadow.visibility_range_end <= IslandCamera.NEAR_DISTANCE, "Reduce distance on a live model")
-	equal(shadow.material_override, short, "Reuse the short fade")
-	plain.free()
-	dressed.free()
-	Settings.quality = previous
-	Settings.changed.emit()
 
 
 func test_flight_leaves_the_contact_shadow_with_the_grounded_dragon() -> void:

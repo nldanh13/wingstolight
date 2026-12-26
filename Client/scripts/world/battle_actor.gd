@@ -69,7 +69,7 @@ func _allow_idle_motion(body: MeshInstance3D, family: String) -> void:
 	var skeleton := body.get_parent() as Skeleton3D
 	# Sân chưa vào cây. Dùng độ dài từ khớp sừng đến đỉnh như khi căn ảnh chân dung.
 	var horns := skeleton.find_bone("horns")
-	if body.has_meta("hand_painted") and horns >= 0:
+	if horns >= 0:
 		var top := body.mesh.get_aabb().end.y
 		var length := maxf(0.0, top - skeleton.get_bone_global_rest(horns).origin.y)
 		var growth := maxf(0.0, skeleton.get_bone_pose_scale(horns).y - 1.0)

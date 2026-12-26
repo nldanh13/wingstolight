@@ -2,7 +2,6 @@ extends RefCounted
 ## Bóng dưới bàn chân và dưới thân. Phần đặt bàn chân xuống đất nằm ở tools/models/dragon_feet.gd.
 
 static var _shadows: Dictionary[String, ArrayMesh] = {}
-static var _short_fade: ShaderMaterial
 
 
 ## Một lưới nhỏ dùng chung theo loài. GPU ép bóng xuống sàn sau khi biến dạng
@@ -31,7 +30,8 @@ static func shadow(skeleton: Skeleton3D, body: MeshInstance3D, id: String) -> Me
 	contact.skin = body.skin
 	contact.skeleton = ^".."
 	contact.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	shadow_range(contact, false)
+	contact.visibility_range_end = 68.0
+	contact.visibility_range_end_margin = 2.0
 	skeleton.add_child(contact)
 	return contact
 
@@ -46,18 +46,6 @@ static func _stance(skeleton: Skeleton3D) -> Rect2:
 			var spot := Rect2(at.x, at.z, 0, 0)
 			feet = spot if feet == Rect2() else feet.merge(spot)
 	return feet.grow_individual(0.45, 0.6, 0.45, 0.6)
-
-
-## Bộ mào tiến hóa đã thêm một lượt vẽ. Trên máy yếu chỉ giữ bóng của
-## những con này khi nhìn gần, mờ hết trước cả ngưỡng cắt khi zoom vào.
-static func shadow_range(contact: MeshInstance3D, near_only: bool) -> void:
-	contact.visibility_range_end = 28.0 if near_only else 68.0
-	contact.visibility_range_end_margin = 1.0 if near_only else 2.0
-	if near_only and _short_fade == null:
-		_short_fade = ShaderMaterial.new()
-		_short_fade.shader = preload("res://assets/shaders/dragon_ground.gdshader")
-		_short_fade.set_shader_parameter(&"fade_range", Vector2(22.0, 27.0))
-	contact.material_override = _short_fade if near_only else null
 
 
 static func _spot(tool: SurfaceTool, skin: Skin, bone: int, center: Vector2, radius: Vector2 = Vector2(0.235, 0.27), paw: bool = true) -> void:

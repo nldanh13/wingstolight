@@ -49,11 +49,16 @@ static func shape(skeleton: Skeleton3D, id: String) -> void:
 			else:
 				var size: float = own[part]
 				share *= size
-			var titles: Array = PARTS[part]
-			for title: String in titles:
-				var bone: int = skeleton.find_bone(title)
-				if bone >= 0:
-					skeleton.set_bone_pose_scale(bone, skeleton.get_bone_pose_scale(bone) * share)
+			grow(skeleton, part, share)
+
+
+## Nhân thêm [param share] vào cỡ sẵn có của phần [param part] trong [constant PARTS]; loài không có phần ấy thì thôi.
+static func grow(skeleton: Skeleton3D, part: String, share: Vector3) -> void:
+	var titles: Array = PARTS[part]
+	for title: String in titles:
+		var bone: int = skeleton.find_bone(title)
+		if bone >= 0:
+			skeleton.set_bone_pose_scale(bone, skeleton.get_bone_pose_scale(bone) * share)
 
 
 ## Bản của [param clip] với cổ và đầu mang thế riêng của loài.

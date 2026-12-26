@@ -87,6 +87,7 @@ var still: bool = false
 var _player: AnimationPlayer
 var _body: MeshInstance3D
 var _look: ShaderMaterial
+var _evolved_horns: bool = false
 var _contact: MeshInstance3D
 var _fire: TailFire
 var _living: ShaderMaterial
@@ -135,12 +136,14 @@ func _init(species_id: String, age: DragonState.Age = DragonState.Age.ADULT, for
 	_lower_lip = skeleton.get_bone_global_rest(_lower).affine_inverse() * lips
 	reach = (front + snout * (AGE_HEAD[age] - 1.0)) * model.scale.z
 	_living = LivingSkin.dress(body, id, age)
-	EvolvedLook.dress(skeleton, body, Catalog.p1().evolution(form))
 	var paint: ShaderMaterial
-	if form.is_empty() and body.has_meta("hand_painted"):
+	var evolution: Catalog.Evolution = Catalog.p1().evolution(form)
+	if body.has_meta("hand_painted"):
 		paint = body.get_meta("hand_painted")
-	elif form.is_empty():
+	else:
 		paint = _paint(id, body.material_override as StandardMaterial3D)
+	if evolution != null:
+		paint = _evolved(paint, evolution)
 	if paint != null:
 		for eye: StringName in [&"eye_left", &"eye_right"]:
 			if body.has_meta(eye):
@@ -161,6 +164,8 @@ func _init(species_id: String, age: DragonState.Age = DragonState.Age.ADULT, for
 	var tip_scale := AGE_TIP[age] if pilot else STANDARD_TIP[age]
 	_grow(skeleton, "tip", tip_scale)
 	DragonBearing.shape(skeleton, id)
+	EvolvedLook.shape(skeleton, evolution)
+	_evolved_horns = evolution != null
 	_fire = TailFire.light(skeleton, id, age)
 	if _fire != null:
 		# Lửa gắn dưới xương tip và đã có chiều cao riêng cho từng tuổi.
@@ -248,6 +253,17 @@ static func _paint(id: String, source: StandardMaterial3D) -> ShaderMaterial:
 	return paint
 
 
+## Những con cùng một hình tiến hóa dùng chung vật liệu.
+static func _evolved(plain: ShaderMaterial, evolution: Catalog.Evolution) -> ShaderMaterial:
+	if _paints.has(evolution.id):
+		var existing := _paints[evolution.id].get_ref() as ShaderMaterial
+		if existing != null:
+			return existing
+	var paint: ShaderMaterial = EvolvedLook.tint(plain, evolution)
+	_paints[evolution.id] = weakref(paint)
+	return paint
+
+
 ## Nhân thêm vào cỡ gen đã đặt cho xương.
 static func _grow(skeleton: Skeleton3D, title: String, share: float) -> void:
 	var bone: int = skeleton.find_bone(title)
@@ -305,7 +321,7 @@ func hold(thing: Node3D, ahead: float) -> Node3D:
 func portrait_height() -> float:
 	var skeleton: Skeleton3D = find_child("Skeleton", true, false)
 	var body: MeshInstance3D = skeleton.get_node("Body")
-	if not body.has_meta("hand_painted"):
+	if not body.has_meta("hand_painted") and not _evolved_horns:
 		return height
 	var horns := skeleton.find_bone("horns")
 	if horns < 0:
@@ -313,7 +329,9 @@ func portrait_height() -> float:
 	var rest := skeleton.get_bone_global_rest(horns)
 	var tip := Vector3.UP * body.mesh.get_aabb().end.y
 	var posed := skeleton.get_bone_global_pose(horns) * (rest.affine_inverse() * tip)
-	return maxf(height, posed.y * (skeleton.get_parent() as Node3D).scale.y)
+	var tall := maxf(height, posed.y * (skeleton.get_parent() as Node3D).scale.y)
+	# Sừng và mào tiến hóa còn dày và rộng thêm, nên lùi máy ra một chút.
+	return tall * 1.07 if _evolved_horns else tall
 
 
 func _ready() -> void:
@@ -322,13 +340,6 @@ func _ready() -> void:
 	if _player.is_playing():
 		# Mỗi con thở và ngó nghiêng lệch nhịp nhau, khỏi như một đội đồng diễn.
 		_player.seek(randf() * _player.current_animation_length)
-	if _contact != null and _contact.get_parent().has_node(^"Evolved"):
-		Settings.changed.connect(_adjust_shadow)
-		_adjust_shadow()
-
-
-func _adjust_shadow() -> void:
-	WoodPaws.shadow_range(_contact, PaceKeeper.level(Settings.quality, PaceKeeper.memory()) == PaceKeeper.LOW)
 
 
 ## Bóng gắn với xương chân chỉ dùng khi còn đứng trên mặt đất.
