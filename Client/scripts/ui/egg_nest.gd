@@ -21,7 +21,7 @@ func _init(species_id: String, height: float) -> void:
 	UiKit.fill(view)
 	var back: Control = Control.new()
 	back.draw.connect(_weave.bind(back, true))
-	_egg = UiKit.egg(species_id, height * 0.66)
+	_egg = UiKit.egg(species_id, height * 0.66) if species != null else UiKit.clay("egg", height * 0.66)
 	var front: Control = Control.new()
 	front.draw.connect(_weave.bind(front, false))
 	for part: Control in [back, _egg, front]:

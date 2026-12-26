@@ -44,7 +44,7 @@ func _render(state: IslandState) -> void:
 	match phase:
 		CoreRules.Phase.CALM: _calm(right, state, now)
 		CoreRules.Phase.STORM: _storm(right, state, now)
-		_: right.add_child(UiKit.empty(Glyph.new("shield", Palette.ENERGY, 110), I18n.t(CoreRules.phase_key(phase) + ".note")))
+		_: right.add_child(UiKit.empty(UiKit.clay("shield", 110), I18n.t(CoreRules.phase_key(phase) + ".note")))
 
 
 static func _first_tender(state: IslandState, now: int) -> String:
