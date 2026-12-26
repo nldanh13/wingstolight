@@ -155,7 +155,14 @@ func _draw(clip: String, t: float, part: float, pose: Pose) -> void:
 			pose.turn = Vector4(-6, -9, -5, 0) * sin(TAU * part)
 			pose.head = Vector3(-10.0 + 8.0 * sin(TAU * part - 0.5), -8.0 * sin(TAU * part), 7.0 * sin(TAU * part * 2.0))
 		"guard":
-			_guard(pose, 1.0, part)
+			# Lắc lư dò xét hai nhịp, giữa vòng rướn cổ dọa một cái rồi rụt về.
+			var draw: float = _ramp(t, [Vector2(1.3, 0), Vector2(1.7, 1), Vector2(1.95, 0), Vector2(4.8, 0)])
+			var feint: float = _ramp(t, [Vector2(1.75, 0), Vector2(1.95, 1.08), Vector2(2.1, 1), Vector2(2.5, 0.85), Vector2(3.1, 0)])
+			_guard(pose, 1.0 + 0.12 * draw, part * 2.0)
+			_lunge(pose, 0.34 * feint, Vector4(62, 48, 20, 2), 0.2)
+			pose.turn += Vector4(4, 7, 8, 5) * sin(TAU * part * 2.0) * (1.0 - feint)
+			pose.head += Vector3(6.0 * draw - 3.0 * feint, 0, 6.0 * sin(TAU * part * 2.0 - 0.6))
+			_wag(pose, 0.12 * feint * sin(TAU * t / 0.8))
 		"idle_sit":
 			# Thong thả: vòng cuộn làm đế, cổ dựng cao đu đưa, đầu nhìn quanh.
 			_guard(pose, 0.55, part)

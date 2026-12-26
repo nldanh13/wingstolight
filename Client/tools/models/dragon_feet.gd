@@ -322,6 +322,11 @@ func _solve(clip: String, source: Animation, leg: Leg, t: float, parent: Transfo
 	elif clip == "guard":
 		# Thế thủ: chân dạng rộng cho vững, chân trước nhích lên.
 		goal = Vector3(home.x * 1.14, home.y, home.z + (0.05 if leg.front else -0.05))
+		if leg.front and leg.left:
+			# Cào đất một cái trước khi vào vòng mới.
+			var scrape: float = clampf((t - 3.5) / 0.9, 0.0, 1.0)
+			var tall: float = _skeleton.get_bone_global_rest(leg.upper).origin.y
+			goal += Vector3(0, 0.16 * sin(PI * minf(scrape * 2.0, 1.0)), 0.13 * sin(PI * scrape)) * tall
 	else:
 		# Phần nhấc chân đọc từ góc gập trong clip chung; thân nảy lên thì chân rời đất theo.
 		var thigh: Quaternion = _turn_at(source, leg.upper, t)
